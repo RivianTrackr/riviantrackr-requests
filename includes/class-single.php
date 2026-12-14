@@ -79,10 +79,14 @@ final class Single {
 				</div>
 			</div>
 
-			<?php if ( '' !== $source['url'] && ( 'planned' === $v['status'] || ( 'shipped' === $v['status'] && '' === $v['update_url'] ) ) ) : ?>
+			<?php if ( ( '' !== $source['url'] || '' !== $source['label'] ) && ( 'planned' === $v['status'] || ( 'shipped' === $v['status'] && '' === $v['update_url'] ) ) ) : ?>
 				<p class="rtr-note">
 					<?php 'planned' === $v['status'] ? esc_html_e( 'Planned, according to', 'riviantrackr-requests' ) : esc_html_e( 'Shipped, according to', 'riviantrackr-requests' ); ?>
-					<a href="<?php echo esc_url( $source['url'] ); ?>" rel="nofollow noopener"><?php echo esc_html( '' !== $source['label'] ? $source['label'] : wp_parse_url( $source['url'], PHP_URL_HOST ) ); ?></a>.
+					<?php if ( '' !== $source['url'] ) : ?>
+						<a href="<?php echo esc_url( $source['url'] ); ?>" rel="nofollow noopener"><?php echo esc_html( '' !== $source['label'] ? $source['label'] : wp_parse_url( $source['url'], PHP_URL_HOST ) ); ?></a>.
+					<?php else : ?>
+						<?php echo esc_html( $source['label'] ); ?>.
+					<?php endif; ?>
 				</p>
 			<?php elseif ( 'closed' === $v['status'] ) : ?>
 				<p class="rtr-note">

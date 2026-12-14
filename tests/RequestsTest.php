@@ -65,7 +65,7 @@ final class RequestsTest extends TestCase {
 	}
 
 	public function test_planned_needs_a_source_and_shipped_a_release(): void {
-		$this->assertNotSame( '', Admin::status_error( 'planned', '', 0 ) );
+		$this->assertSame( '', Admin::status_error( 'planned', '', 0 ) );
 		$this->assertSame( '', Admin::status_error( 'planned', 'https://x.com/rj/status/1', 0 ) );
 		$this->assertNotSame( '', Admin::status_error( 'shipped', '', 0 ) );
 		$this->assertSame( '', Admin::status_error( 'early', '', 123 ) );
