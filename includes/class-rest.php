@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * POST riviantrackr-requests/v1/check    {type, title, details}
  * POST riviantrackr-requests/v1/submit   {type, title, details, vehicle}
  * POST riviantrackr-requests/v1/report   {kind, id}
+ * POST riviantrackr-requests/v1/edit     {id, type, title, details}
  */
 final class Rest {
 
@@ -35,7 +36,7 @@ final class Rest {
 
 	public function routes(): void {
 		$member = static fn(): bool => is_user_logged_in();
-		foreach ( [ 'vote', 'check', 'submit', 'report' ] as $route ) {
+		foreach ( [ 'vote', 'check', 'submit', 'report', 'edit' ] as $route ) {
 			register_rest_route(
 				RTR_REST_NAMESPACE,
 				'/' . $route,
@@ -62,6 +63,7 @@ final class Rest {
 			$out['nonce']    = wp_create_nonce( 'wp_rest' );
 			$out['votes']    = Votes::mine( $user_id );
 			$out['vehicles'] = self::vehicles( $user_id );
+			$out['userId']   = $user_id;
 		}
 		wp_send_json_success( $out );
 	}
@@ -277,6 +279,51 @@ final class Rest {
 				'url'    => 'publish' === $status ? get_permalink( $id ) : '',
 			]
 		);
+	}
+
+	/** Authors can edit a request while it is still Open. Pure. */
+	public static function editable( string $status ): bool {
+		return 'open' === $status;
+	}
+
+	/**
+	 * The author changes the type, title or details of their own request.
+	 * Votes, comments and the slug stay.
+	 */
+	public function edit( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$id   = absint( $request->get_param( 'id' ) );
+		$user = wp_get_current_user();
+		if ( ! self::is_live( $id ) || (int) get_post_field( 'post_author', $id ) !== (int) $user->ID ) {
+			return new \WP_Error( 'rtr_not_yours', __( 'You can only edit your own requests.', 'riviantrackr-requests' ), [ 'status' => 403 ] );
+		}
+		if ( ! self::editable( Requests::status( $id ) ) ) {
+			return new \WP_Error( 'rtr_locked', __( 'This request can’t be edited anymore because it’s already Planned or further along.', 'riviantrackr-requests' ), [ 'status' => 409 ] );
+		}
+		$draft = self::draft( $request );
+		if ( is_wp_error( $draft ) ) {
+			return $draft;
+		}
+		if ( ! RateLimit::hit( $user->ID, 'edit', HOUR_IN_SECONDS, 10 ) ) {
+			return self::slow_down();
+		}
+		if ( ! user_can( $user, 'edit_others_posts' ) && Spam::is_spam( $user, $draft['title'], $draft['details'] ) ) {
+			return new \WP_Error( 'rtr_spam', __( 'That edit couldn’t be saved. Try different wording.', 'riviantrackr-requests' ), [ 'status' => 400 ] );
+		}
+		$saved = wp_update_post(
+			[
+				'ID'           => $id,
+				'post_title'   => $draft['title'],
+				'post_content' => $draft['details'],
+			],
+			true
+		);
+		if ( is_wp_error( $saved ) ) {
+			return new \WP_Error( 'rtr_save', __( 'That didn’t save. Try again in a minute.', 'riviantrackr-requests' ), [ 'status' => 500 ] );
+		}
+		update_post_meta( $id, Requests::META_TYPE, $draft['type'] );
+		update_post_meta( $id, '_rtr_edited', time() );
+		Requests::flush_index();
+		return new \WP_REST_Response( [ 'url' => (string) get_permalink( $id ) ] );
 	}
 
 	private static function posted_today( int $user_id ): int {

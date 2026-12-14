@@ -29,7 +29,7 @@
 		return t.value;
 	};
 
-	let state = { signedIn: false, votes: new Set(), counts: {}, vehicles: [], nonce: '' };
+	let state = { signedIn: false, votes: new Set(), counts: {}, vehicles: [], nonce: '', userId: 0 };
 
 	/* ───────────── State ───────────── */
 
@@ -43,7 +43,9 @@
 				counts: d.counts || {},
 				vehicles: d.vehicles || [],
 				nonce: d.nonce || '',
+				userId: Number(d.userId || 0),
 			};
+			showEdit();
 			paintVotes();
 			fillVehicles();
 			if (root.matches('[data-rtr-board]')) {
@@ -259,6 +261,51 @@
 			toast(err.message !== 'error' ? err.message : text('error'));
 		}
 	});
+
+	/* ───────────── Edit (request page, author only) ───────────── */
+
+	function showEdit() {
+		const btn = $('[data-rtr-edit]');
+		if (btn && state.userId > 0 && Number(btn.dataset.author) === state.userId) {
+			btn.hidden = false;
+		}
+	}
+
+	document.addEventListener('click', (e) => {
+		const btn = e.target.closest('[data-rtr-edit]');
+		const dialog = $('[data-rtr-edit-dialog]');
+		if (!btn || !dialog || typeof dialog.showModal !== 'function') {
+			return;
+		}
+		e.preventDefault();
+		dialog.showModal();
+	});
+
+	const editForm = $('[data-rtr-edit-form]');
+	if (editForm) {
+		editForm.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const msg = $('[data-rtr-msg]', editForm);
+			const save = $('button[type="submit"]', editForm);
+			msg.hidden = true;
+			save.disabled = true;
+			try {
+				const res = await post('edit', {
+					id: Number(editForm.dataset.id),
+					type: editForm.elements.type.value,
+					title: editForm.elements.title.value,
+					details: editForm.elements.details.value,
+				});
+				const url = new URL(res.url || window.location.href);
+				url.searchParams.set('edited', String(Date.now()));
+				window.location.href = url.toString();
+			} catch (err) {
+				save.disabled = false;
+				msg.textContent = decode(err.message !== 'error' ? err.message : text('error'));
+				msg.hidden = false;
+			}
+		});
+	}
 
 	/* ───────────── Board ───────────── */
 

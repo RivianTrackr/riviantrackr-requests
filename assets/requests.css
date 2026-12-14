@@ -266,6 +266,16 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	text-decoration-thickness: 1px;
 }
 
+.rtr-row__desc {
+	margin: 2px 0 0;
+	overflow: hidden;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--rtr-muted);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
 .rtr-meta {
 	display: flex;
 	flex-wrap: wrap;
@@ -1087,4 +1097,16 @@ html:has(.rtr-dialog[open]) {
 	.rtr-link {
 		display: none;
 	}
+}
+
+/* Edit dialog on a request page: the post form's fields without its panel. */
+.rtr-sheet .rtr-form--edit {
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.rtr-single__foot {
+	display: flex;
+	gap: 16px;
 }

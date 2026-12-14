@@ -25,8 +25,10 @@ final class Board {
 	}
 
 	public function register_assets(): void {
-		wp_register_style( self::HANDLE, RTR_URL . 'assets/requests.css', [], RTR_VERSION );
-		wp_register_script( self::HANDLE, RTR_URL . 'assets/requests.js', [], RTR_VERSION, [ 'in_footer' => true, 'strategy' => 'defer' ] );
+		// The file time keeps browsers and Cloudflare from serving old assets after a fix within one version.
+		$ver = static fn( string $file ): string => RTR_VERSION . '.' . (string) (int) @filemtime( RTR_DIR . 'assets/' . $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to 0.
+		wp_register_style( self::HANDLE, RTR_URL . 'assets/requests.css', [], $ver( 'requests.css' ) );
+		wp_register_script( self::HANDLE, RTR_URL . 'assets/requests.js', [], $ver( 'requests.js' ), [ 'in_footer' => true, 'strategy' => 'defer' ] );
 	}
 
 	public static function enqueue(): void {
@@ -125,6 +127,7 @@ final class Board {
 	public static function row( int $id ): string {
 		$v    = Requests::view( $id );
 		$done = Requests::is_done( $v['status'] );
+		$desc = Requests::excerpt( (string) get_post_field( 'post_content', $id ), 160 );
 		$text = mb_strtolower( $v['title'] . ' ' . Requests::excerpt( (string) get_post_field( 'post_content', $id ), 400 ) );
 		ob_start();
 		?>
@@ -132,8 +135,14 @@ final class Board {
 			<?php echo self::vote_button( $id, $v['title'], $v['votes'], $done ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 			<div class="rtr-row__main">
 				<a class="rtr-row__title" href="<?php echo esc_url( $v['url'] ); ?>"><?php echo esc_html( $v['title'] ); ?></a>
+				<?php if ( '' !== $desc ) : ?>
+					<p class="rtr-row__desc"><?php echo esc_html( $desc ); ?></p>
+				<?php endif; ?>
 				<div class="rtr-meta">
 					<?php echo self::tags( $v ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
+					<?php if ( '' !== $v['vehicle'] ) : ?>
+						<span class="rtr-tag"><?php echo esc_html( $v['vehicle'] ); ?></span>
+					<?php endif; ?>
 					<?php if ( $v['comments'] > 0 ) : ?>
 						<span>
 						<?php
