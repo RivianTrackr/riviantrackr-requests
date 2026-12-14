@@ -40,6 +40,14 @@ final class Requests {
 	public const META_OUTSIDE   = '_rtr_votes_outside';
 
 	public const META_CLOSED_NOTE = '_rtr_closed_note';
+	/** When a request first became Planned or In early access (Unix time), for the newsletter. */
+	public const META_PLANNED_AT = '_rtr_planned_at';
+	/** A reply from RivianTrackr, shown on the request page. */
+	public const META_OFFICIAL = '_rtr_official';
+	public const OFFICIAL_MAX  = 600;
+	/** Members who follow a request without voting (post meta), and what a member follows (user meta). */
+	public const META_FOLLOWERS = '_rtr_followers';
+	public const META_FOLLOWING = '_rtr_following';
 	public const CLOSED_NOTE_MAX  = 280;
 
 	public const INDEX_TRANSIENT = 'rtr_index';
@@ -172,6 +180,48 @@ final class Requests {
 		];
 	}
 
+	/** The reply from RivianTrackr: plain text, paragraphs kept, trimmed to OFFICIAL_MAX. Pure apart from sanitizing. */
+	public static function clean_official( string $text ): string {
+		$text = (string) preg_replace( "/\n{3,}/", "\n\n", str_replace( "\r", '', sanitize_textarea_field( $text ) ) );
+		return trim( mb_substr( trim( $text ), 0, self::OFFICIAL_MAX ) );
+	}
+
+	public static function set_official( int $id, string $text ): void {
+		$text = self::clean_official( $text );
+		'' !== $text ? update_post_meta( $id, self::META_OFFICIAL, $text ) : delete_post_meta( $id, self::META_OFFICIAL );
+	}
+
+	/**
+	 * A list of user IDs with one added or taken away, unique and positive. Pure.
+	 *
+	 * @param mixed $list
+	 * @return int[]
+	 */
+	public static function toggle_id( $list, int $id, bool $on ): array {
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', is_array( $list ) ? $list : [] ), static fn( int $i ): bool => $i > 0 ) ) );
+		$ids = array_values( array_diff( $ids, [ $id ] ) );
+		if ( $on && $id > 0 ) {
+			$ids[] = $id;
+		}
+		return $ids;
+	}
+
+	/** Follow or unfollow: kept on the request and on the member, so either side is one read. */
+	public static function set_follow( int $id, int $user_id, bool $on ): void {
+		update_post_meta( $id, self::META_FOLLOWERS, self::toggle_id( get_post_meta( $id, self::META_FOLLOWERS, true ), $user_id, $on ) );
+		update_user_meta( $user_id, self::META_FOLLOWING, self::toggle_id( get_user_meta( $user_id, self::META_FOLLOWING, true ), $id, $on ) );
+	}
+
+	/** @return int[] */
+	public static function followers( int $id ): array {
+		return self::toggle_id( get_post_meta( $id, self::META_FOLLOWERS, true ), 0, false );
+	}
+
+	/** @return int[] */
+	public static function following( int $user_id ): array {
+		return self::toggle_id( get_user_meta( $user_id, self::META_FOLLOWING, true ), 0, false );
+	}
+
 	/** A one-line note shown on a closed request, trimmed to CLOSED_NOTE_MAX. Pure apart from sanitizing. */
 	public static function clean_closed_note( string $note ): string {
 		return trim( mb_substr( sanitize_text_field( $note ), 0, self::CLOSED_NOTE_MAX ) );
@@ -255,6 +305,9 @@ final class Requests {
 		}
 		$old = self::status( $id );
 		update_post_meta( $id, self::META_STATUS, $status );
+		if ( in_array( $status, [ 'planned', 'early' ], true ) && ! get_post_meta( $id, self::META_PLANNED_AT, true ) ) {
+			update_post_meta( $id, self::META_PLANNED_AT, time() );
+		}
 		if ( $update_id > 0 ) {
 			update_post_meta( $id, self::META_UPDATE, $update_id );
 		} elseif ( in_array( $status, [ 'open', 'planned' ], true ) ) {

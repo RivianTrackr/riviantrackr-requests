@@ -154,6 +154,16 @@ final class RequestsTest extends TestCase {
 		$this->assertSame( '<strong>&lt;b&gt;</strong> voted for this.', Votes::sentence( [ '<b>' ], 0, 0 ) );
 	}
 
+	public function test_follow_list_and_official_reply(): void {
+		$this->assertSame( [ 3, 5 ], Requests::toggle_id( [ 3, '5', 0, -2, 3 ], 0, false ) );
+		$this->assertSame( [ 3, 5, 9 ], Requests::toggle_id( [ 3, 5 ], 9, true ) );
+		$this->assertSame( [ 5, 3 ], Requests::toggle_id( [ 3, 5 ], 3, true ) );
+		$this->assertSame( [ 5 ], Requests::toggle_id( [ 3, 5 ], 3, false ) );
+		$this->assertSame( [], Requests::toggle_id( 'junk', 0, false ) );
+		$this->assertSame( "One\n\nTwo", Requests::clean_official( "  One\r\n\n\n\nTwo  " ) );
+		$this->assertSame( Requests::OFFICIAL_MAX, mb_strlen( Requests::clean_official( str_repeat( 'a', 900 ) ) ) );
+	}
+
 	public function test_report_reasons(): void {
 		$this->assertSame( 'duplicate', Requests::report_reason( 'duplicate', 'request' ) );
 		$this->assertSame( '', Requests::report_reason( 'duplicate', 'comment' ) );

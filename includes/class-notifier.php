@@ -129,13 +129,15 @@ final class Notifier {
 		}
 		update_post_meta( $id, '_rtr_shipped_mailed', time() );
 		$view       = Requests::view( $id );
-		$recipients = self::recipients( (int) get_post_field( 'post_author', $id ), Votes::voters( $id ) );
+		$voters     = Votes::voters( $id );
+		$recipients = self::recipients( (int) get_post_field( 'post_author', $id ), array_merge( $voters, Requests::followers( $id ) ) );
 		foreach ( $recipients as $user_id ) {
 			$user = get_userdata( $user_id );
 			if ( ! $user instanceof \WP_User || '' === $user->user_email ) {
 				continue;
 			}
-			self::send( $user->user_email, self::shipped_mail( $view, $user_id === (int) get_post_field( 'post_author', $id ), Settings::account_url() . '#requests' ) );
+			$author = $user_id === (int) get_post_field( 'post_author', $id );
+			self::send( $user->user_email, self::shipped_mail( $view, $author, Settings::account_url() . '#requests', ! $author && ! in_array( $user_id, $voters, true ) ) );
 		}
 	}
 
@@ -157,12 +159,15 @@ final class Notifier {
 	 * @param array<string,mixed> $view Requests::view().
 	 * @return array<string,string>
 	 */
-	public static function shipped_mail( array $view, bool $is_author, string $prefs_url ): array {
+	public static function shipped_mail( array $view, bool $is_author, string $prefs_url, bool $following = false ): array {
 		$body = $is_author
 			/* translators: 1: request title, 2: status like "Shipped in 2026.42" */
 			? sprintf( __( 'Good news. Your request "%1$s" is now marked %2$s.', 'riviantrackr-requests' ), $view['title'], $view['status_label'] )
-			/* translators: 1: request title, 2: status like "Shipped in 2026.42" */
-			: sprintf( __( 'Good news. "%1$s", which you voted for, is now marked %2$s.', 'riviantrackr-requests' ), $view['title'], $view['status_label'] );
+			: ( $following
+				/* translators: 1: request title, 2: status like "Shipped in 2026.42" */
+				? sprintf( __( 'Good news. "%1$s", which you follow, is now marked %2$s.', 'riviantrackr-requests' ), $view['title'], $view['status_label'] )
+				/* translators: 1: request title, 2: status like "Shipped in 2026.42" */
+				: sprintf( __( 'Good news. "%1$s", which you voted for, is now marked %2$s.', 'riviantrackr-requests' ), $view['title'], $view['status_label'] ) );
 		if ( '' !== (string) ( $view['update_url'] ?? '' ) ) {
 			$body .= "\n\n" . __( 'Release notes:', 'riviantrackr-requests' ) . ' ' . $view['update_url'];
 		} elseif ( '' !== (string) ( $view['source_url'] ?? '' ) ) {
@@ -174,7 +179,7 @@ final class Notifier {
 			'body'        => $body,
 			'link'        => (string) $view['url'],
 			'button'      => __( 'View request', 'riviantrackr-requests' ),
-			'footnote'    => __( 'You get an email when something you posted or voted for ships.', 'riviantrackr-requests' ),
+			'footnote'    => __( 'You get an email when something you posted, voted for or follow ships.', 'riviantrackr-requests' ),
 			'unsubscribe' => $prefs_url,
 		];
 	}

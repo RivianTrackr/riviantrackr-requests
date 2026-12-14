@@ -107,6 +107,7 @@ final class Board {
 	public function render(): string {
 		self::enqueue();
 		$posts  = self::published();
+		$recent = Votes::recent( time() - self::TRENDING_DAYS * DAY_IN_SECONDS );
 		$counts = self::counts( array_map( static fn( \WP_Post $p ): string => Requests::status( (int) $p->ID ), $posts ) );
 		$labels = [
 			/* translators: %s: number of requests */
@@ -141,6 +142,7 @@ final class Board {
 			<div class="rtr-bar">
 				<div class="rtr-seg" role="group" aria-label="<?php esc_attr_e( 'Show', 'riviantrackr-requests' ); ?>">
 					<button type="button" aria-pressed="true" data-rtr-tab="top"><?php esc_html_e( 'Top', 'riviantrackr-requests' ); ?></button>
+					<button type="button" aria-pressed="false" data-rtr-tab="trending"><?php esc_html_e( 'Trending', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-tab="new"><?php esc_html_e( 'New', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-tab="planned"><?php esc_html_e( 'Planned', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-tab="shipped"><?php esc_html_e( 'Shipped', 'riviantrackr-requests' ); ?></button>
@@ -165,7 +167,7 @@ final class Board {
 					if ( 'closed' === Requests::status( (int) $post->ID ) ) {
 						continue; // Closed requests keep their page, which says why, but leave the board.
 					}
-					echo self::row( (int) $post->ID ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
+					echo self::row( (int) $post->ID, $recent[ (int) $post->ID ] ?? 0 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
 				}
 				?>
 			</ol>
@@ -176,6 +178,7 @@ final class Board {
 			<p class="rtr-empty" data-rtr-empty<?php echo [] === $posts ? '' : ' hidden'; ?>>
 				<span data-rtr-empty-for="open"><?php esc_html_e( 'Nothing here yet. Be the first to post one.', 'riviantrackr-requests' ); ?></span>
 				<span data-rtr-empty-for="shipped" hidden><?php esc_html_e( 'Nothing has shipped yet. Requests show here once a release brings them.', 'riviantrackr-requests' ); ?></span>
+				<span data-rtr-empty-for="trending" hidden><?php esc_html_e( 'Nothing has picked up votes lately.', 'riviantrackr-requests' ); ?></span>
 				<span data-rtr-empty-for="planned" hidden><?php esc_html_e( 'Nothing is planned yet. Requests show here once Rivian says they’re coming.', 'riviantrackr-requests' ); ?></span>
 			</p>
 
@@ -195,8 +198,11 @@ final class Board {
 		return (string) ob_get_clean();
 	}
 
-	/** One row of the list. */
-	public static function row( int $id ): string {
+	/** Trending counts member votes from the last this many days. */
+	public const TRENDING_DAYS = 21;
+
+	/** One row of the list. $trend is its votes in the last TRENDING_DAYS. */
+	public static function row( int $id, int $trend = 0 ): string {
 		$v    = Requests::view( $id );
 		$done = Requests::is_done( $v['status'] );
 		// A closed row says why (merged into another request, or the reason) in place of its details.
@@ -204,7 +210,7 @@ final class Board {
 		$text = mb_strtolower( $v['title'] . ' ' . Requests::excerpt( (string) get_post_field( 'post_content', $id ), 400 ) );
 		ob_start();
 		?>
-		<li class="rtr-row" data-id="<?php echo esc_attr( (string) $id ); ?>" data-type="<?php echo esc_attr( $v['type'] ); ?>" data-vehicle="<?php echo esc_attr( str_replace( ', ', ' ', Requests::vehicles( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ) ) ); ?>" data-status="<?php echo esc_attr( $v['status'] ); ?>" data-votes="<?php echo esc_attr( (string) $v['votes'] ); ?>" data-date="<?php echo esc_attr( $v['date'] ); ?>" data-text="<?php echo esc_attr( $text ); ?>"<?php echo $done ? ' hidden' : ''; ?>>
+		<li class="rtr-row" data-id="<?php echo esc_attr( (string) $id ); ?>" data-type="<?php echo esc_attr( $v['type'] ); ?>" data-vehicle="<?php echo esc_attr( str_replace( ', ', ' ', Requests::vehicles( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ) ) ); ?>" data-status="<?php echo esc_attr( $v['status'] ); ?>" data-votes="<?php echo esc_attr( (string) $v['votes'] ); ?>" data-trend="<?php echo esc_attr( (string) $trend ); ?>" data-date="<?php echo esc_attr( $v['date'] ); ?>" data-text="<?php echo esc_attr( $text ); ?>"<?php echo $done ? ' hidden' : ''; ?>>
 			<?php echo self::vote_button( $id, $v['title'], $v['votes'], $done ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 			<div class="rtr-row__main">
 				<a class="rtr-row__title" href="<?php echo esc_url( $v['url'] ); ?>"><?php echo esc_html( $v['title'] ); ?></a>
