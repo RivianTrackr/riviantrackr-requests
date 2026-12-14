@@ -5,7 +5,7 @@ The changes readers can see on the board, newest first, in plain language.
 ## 1.2.0 - 2026-12-14
 
 - **Trending.** A new tab for the requests owners are voting on right now, so newer ideas don't get buried under older ones.
-- **Follow a request.** Want to hear when something ships without voting for it? Tap Follow on the request.
+- **Follow a request.** Want to hear when something ships without voting for it? Tap Follow on the request, and find everything you follow under Requests in My account.
 - **Replies from RivianTrackr.** Some requests now carry a note from us, like what Rivian has said about it.
 - **Better links.** Sharing a request on X or Threads now shows a card with its title, votes and status.
 - **In the newsletter.** RivianTrackr Weekly now lists newly planned and new requests from the board.

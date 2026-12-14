@@ -19,6 +19,46 @@
 		});
 	});
 
+	// Account tab: Unfollow takes the row away.
+	document.querySelectorAll('[data-rtr-following]').forEach((box) => {
+		box.addEventListener('click', async (e) => {
+			const btn = e.target.closest('[data-rtr-unfollow]');
+			if (!btn || btn.disabled) {
+				return;
+			}
+			btn.disabled = true;
+			try {
+				const res = await fetch(box.dataset.rest, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': box.dataset.nonce },
+					body: JSON.stringify({ id: Number(btn.dataset.rtrUnfollow), on: 0 }),
+				});
+				if (!res.ok) {
+					throw new Error(String(res.status));
+				}
+				btn.closest('li').remove();
+				const list = box.querySelector('.rtr-acct-list');
+				const more = box.querySelector('[data-rtr-more]');
+				// Keep the same number of rows showing: the next hidden one moves up.
+				const next = list.querySelector('li[data-rtr-extra][hidden]');
+				if (next) {
+					next.hidden = false;
+					next.removeAttribute('data-rtr-extra');
+				}
+				if (more && !list.querySelector('li[data-rtr-extra]')) {
+					more.remove();
+				}
+				if (!list.children.length) {
+					list.remove();
+					box.querySelector('[data-rtr-following-empty]').hidden = false;
+				}
+			} catch (err) {
+				btn.disabled = false;
+			}
+		});
+	});
+
 	const root = document.querySelector('[data-rtr-board], [data-rtr-single]');
 	if (!root) {
 		return;
