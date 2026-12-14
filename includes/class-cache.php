@@ -11,8 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Cloudflare. The site's Cloudflare plugin purges a post's own URL when it
  * is published or edited. This adds the board to that list for requests,
  * and asks for the same purge when a status changes (statuses live in post
- * meta, which the Cloudflare plugin doesn't watch). Votes need no purge:
- * counts load fresh after the page does.
+ * meta, which the Cloudflare plugin doesn't watch). A vote purges its
+ * request's page too, since the page names recent voters (counts themselves
+ * load fresh after the page does).
  */
 final class Cache {
 

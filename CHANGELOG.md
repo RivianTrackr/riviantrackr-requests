@@ -5,6 +5,9 @@
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
+- Request page: names up to three members who voted most recently (first names, the author left out), then the other members and the X and Threads votes as counts. Replaces the X and Threads line when anyone is named.
+- My account, Requests: Your name on requests, on by default, lets members vote without their name shown. Changing it purges the pages that named them.
+- A vote purges its request's page, so the names stay current.
 - Phone: Top / New / Shipped spans the board's width, matching Type in the post sheet.
 - My account, Requests: Email when it ships is a plain section under a divider instead of a bordered box inside the card.
 - iPhone: dates and vote counts use the system mono font instead of falling back to Courier.

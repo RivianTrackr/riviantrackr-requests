@@ -31,6 +31,9 @@ function _n( $single, $plural, $number, $domain = '' ) {
 function esc_html( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 }
+function esc_html__( $text, $domain = '' ) {
+	return esc_html( $text );
+}
 function esc_attr( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 }
