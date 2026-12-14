@@ -1,0 +1,482 @@
+/**
+ * Owner requests: board filters, votes, the post form with its duplicate
+ * check, and reports. Pages are cached for everyone, so this asks
+ * admin-ajax rtr_state who is signed in before anything personal shows.
+ */
+(() => {
+	'use strict';
+
+	const root = document.querySelector('[data-rtr-board], [data-rtr-single]');
+	if (!root) {
+		return;
+	}
+
+	const cfg = {
+		ajax: root.dataset.rtrAjax,
+		rest: root.dataset.rtrRest,
+		login: root.dataset.rtrLogin,
+		signup: root.dataset.rtrSignup,
+	};
+	const $ = (sel, el = root) => el.querySelector(sel);
+	const $$ = (sel, el = root) => Array.from(el.querySelectorAll(sel));
+	const text = (key, el = root) => {
+		const t = el.querySelector('template[data-rtr-t="' + key + '"]') || document.querySelector('template[data-rtr-t="' + key + '"]');
+		return t ? t.innerHTML.trim() : '';
+	};
+	const decode = (html) => {
+		const t = document.createElement('textarea');
+		t.innerHTML = html;
+		return t.value;
+	};
+
+	let state = { signedIn: false, votes: new Set(), counts: {}, vehicles: [], nonce: '' };
+
+	/* ───────────── State ───────────── */
+
+	const ready = fetch(cfg.ajax + '?action=rtr_state', { credentials: 'same-origin', cache: 'no-store' })
+		.then((r) => r.json())
+		.then((json) => {
+			const d = (json && json.data) || {};
+			state = {
+				signedIn: !!d.signedIn,
+				votes: new Set((d.votes || []).map(Number)),
+				counts: d.counts || {},
+				vehicles: d.vehicles || [],
+				nonce: d.nonce || '',
+			};
+			paintVotes();
+			fillVehicles();
+			if (root.matches('[data-rtr-board]')) {
+				apply();
+			}
+			resume();
+		})
+		.catch(() => {});
+
+	function paintVotes() {
+		$$('[data-rtr-vote]', document).forEach((btn) => {
+			const id = Number(btn.dataset.rtrVote);
+			btn.setAttribute('aria-pressed', state.votes.has(id) ? 'true' : 'false');
+			if (id in state.counts) {
+				setCount(id, state.counts[id]);
+			}
+		});
+	}
+
+	function setCount(id, n) {
+		$$('[data-rtr-vote="' + id + '"] [data-rtr-count]', document).forEach((el) => {
+			el.textContent = String(n);
+		});
+		const row = $('.rtr-row[data-id="' + id + '"]');
+		if (row) {
+			row.dataset.votes = String(n);
+		}
+	}
+
+	async function post(route, body) {
+		const res = await fetch(cfg.rest + route, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': state.nonce },
+			body: JSON.stringify(body),
+		});
+		const json = await res.json().catch(() => ({}));
+		if (!res.ok) {
+			const err = new Error((json && json.message) || 'error');
+			err.status = res.status;
+			throw err;
+		}
+		return json;
+	}
+
+	function toast(msg) {
+		const el = $('[data-rtr-toast]');
+		if (!el || !msg) {
+			return;
+		}
+		el.textContent = decode(msg);
+		el.hidden = false;
+		clearTimeout(toast.timer);
+		toast.timer = setTimeout(() => {
+			el.hidden = true;
+		}, 4000);
+	}
+
+	/* ───────────── Sign in ───────────── */
+
+	function here(param, value) {
+		const url = new URL(window.location.href);
+		url.hash = '';
+		if (param) {
+			url.searchParams.set(param, value);
+		}
+		return url.toString();
+	}
+
+	function withRedirect(base, back) {
+		const url = new URL(base, window.location.href);
+		url.searchParams.set('redirect_to', back);
+		return url.toString();
+	}
+
+	function askToSignIn(param, value, titleKey) {
+		const dialog = $('[data-rtr-dialog]');
+		const back = here(param, value);
+		if (!dialog || typeof dialog.showModal !== 'function') {
+			window.location.href = withRedirect(cfg.login, back);
+			return;
+		}
+		$('[data-rtr-signin]', dialog).href = withRedirect(cfg.login, back);
+		$('[data-rtr-join]', dialog).href = withRedirect(cfg.signup, back);
+		const title = $('[data-rtr-dialog-title]', dialog);
+		title.dataset.default = title.dataset.default || title.innerHTML;
+		title.innerHTML = titleKey ? text(titleKey) || title.dataset.default : title.dataset.default;
+		dialog.showModal();
+	}
+
+	document.addEventListener('click', (e) => {
+		if (e.target.closest('[data-rtr-close]')) {
+			e.target.closest('dialog').close();
+		} else if (e.target.matches('dialog.rtr-dialog')) {
+			e.target.close(); // Backdrop.
+		}
+	});
+
+	/** Finish what a signed-out reader started, once they're back. */
+	function resume() {
+		const url = new URL(window.location.href);
+		const voteId = Number(url.searchParams.get('rtr_vote'));
+		const wantsPost = url.searchParams.get('rtr_post') === '1';
+		if (!voteId && !wantsPost) {
+			return;
+		}
+		url.searchParams.delete('rtr_vote');
+		url.searchParams.delete('rtr_post');
+		history.replaceState(null, '', url.toString());
+		if (!state.signedIn) {
+			return;
+		}
+		if (voteId) {
+			const btn = $('[data-rtr-vote="' + voteId + '"]', document);
+			if (btn) {
+				btn.scrollIntoView({ block: 'center' });
+				if (!state.votes.has(voteId) && !btn.disabled) {
+					vote(voteId, true);
+				}
+			}
+		}
+		if (wantsPost) {
+			openForm();
+		}
+	}
+
+	/* ───────────── Votes ───────────── */
+
+	async function vote(id, on, note = '') {
+		const before = state.votes.has(id);
+		const count = Number(($('[data-rtr-vote="' + id + '"] [data-rtr-count]', document) || {}).textContent || 0);
+		on ? state.votes.add(id) : state.votes.delete(id);
+		setCount(id, Math.max(0, count + (on === before ? 0 : on ? 1 : -1)));
+		paintVotes();
+		try {
+			const res = await post('vote', { id, on: on ? 1 : 0, note });
+			setCount(id, res.votes);
+			return res;
+		} catch (err) {
+			before ? state.votes.add(id) : state.votes.delete(id);
+			setCount(id, count);
+			paintVotes();
+			toast(err.message !== 'error' ? err.message : text('error'));
+			throw err;
+		}
+	}
+
+	document.addEventListener('click', async (e) => {
+		const btn = e.target.closest('[data-rtr-vote]');
+		if (!btn || btn.disabled) {
+			return;
+		}
+		e.preventDefault();
+		await ready;
+		const id = Number(btn.dataset.rtrVote);
+		if (!state.signedIn) {
+			askToSignIn('rtr_vote', id);
+			return;
+		}
+		vote(id, !state.votes.has(id)).catch(() => {});
+	});
+
+	/* ───────────── Reports ───────────── */
+
+	document.addEventListener('click', async (e) => {
+		const btn = e.target.closest('[data-rtr-report]');
+		if (!btn) {
+			return;
+		}
+		e.preventDefault();
+		await ready;
+		if (!state.signedIn) {
+			askToSignIn('', '', 'report-title');
+			return;
+		}
+		btn.disabled = true;
+		try {
+			await post('report', { kind: btn.dataset.rtrReport, id: Number(btn.dataset.id) });
+			toast(text('reported'));
+		} catch (err) {
+			btn.disabled = false;
+			toast(err.message !== 'error' ? err.message : text('error'));
+		}
+	});
+
+	/* ───────────── Board ───────────── */
+
+	const board = root.matches('[data-rtr-board]') ? root : null;
+	const view = { tab: 'top', type: '', q: '' };
+
+	function apply() {
+		const list = $('[data-rtr-rows]');
+		if (!list) {
+			return;
+		}
+		const words = view.q.toLowerCase().split(/\s+/).filter(Boolean);
+		const rows = $$('.rtr-row', list);
+		const shown = rows.filter((row) => {
+			const done = row.dataset.status === 'shipped' || row.dataset.status === 'closed';
+			const ok =
+				(view.tab === 'shipped' ? done : !done) &&
+				(!view.type || row.dataset.type === view.type) &&
+				words.every((w) => row.dataset.text.includes(w));
+			row.hidden = !ok;
+			return ok;
+		});
+		const byVotes = (a, b) => Number(b.dataset.votes) - Number(a.dataset.votes) || b.dataset.date.localeCompare(a.dataset.date);
+		const byDate = (a, b) => b.dataset.date.localeCompare(a.dataset.date);
+		rows.sort(view.tab === 'top' ? byVotes : byDate).forEach((row) => list.appendChild(row));
+		$('[data-rtr-empty]').hidden = shown.length > 0;
+	}
+
+	if (board) {
+		const initial = new URL(window.location.href).searchParams.get('tab');
+		if (initial === 'new' || initial === 'shipped') {
+			view.tab = initial;
+			$$('[data-rtr-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rtrTab === initial)));
+		}
+		apply();
+
+		$$('[data-rtr-tab]').forEach((btn) =>
+			btn.addEventListener('click', () => {
+				view.tab = btn.dataset.rtrTab;
+				$$('[data-rtr-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+				const url = new URL(window.location.href);
+				view.tab === 'top' ? url.searchParams.delete('tab') : url.searchParams.set('tab', view.tab);
+				history.replaceState(null, '', url.toString());
+				apply();
+			})
+		);
+		$$('[data-rtr-type]').forEach((btn) =>
+			btn.addEventListener('click', () => {
+				view.type = view.type === btn.dataset.rtrType ? '' : btn.dataset.rtrType;
+				$$('[data-rtr-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rtrType === view.type)));
+				apply();
+			})
+		);
+		const q = $('[data-rtr-q]');
+		q.addEventListener('input', () => {
+			view.q = q.value.trim();
+			apply();
+		});
+	}
+
+	/* ───────────── Post form ───────────── */
+
+	const form = $('[data-rtr-form]');
+	let checkedFor = '';
+
+	function fillVehicles() {
+		if (!form || !state.vehicles.length) {
+			return;
+		}
+		const select = form.elements.vehicle;
+		select.innerHTML = '';
+		const none = new Option(decode(text('no-vehicle')), '');
+		select.add(none);
+		state.vehicles.forEach((v) => select.add(new Option(v.label, v.id, v.default, v.default)));
+		$('[data-rtr-vehicle]', form).hidden = false;
+	}
+
+	function message(msg) {
+		const el = $('[data-rtr-msg]', form);
+		el.textContent = msg ? decode(msg) : '';
+		el.hidden = !msg;
+	}
+
+	function draft() {
+		return {
+			type: form.elements.type.value,
+			title: form.elements.title.value.trim(),
+			details: form.elements.details.value.trim(),
+			vehicle: form.elements.vehicle.value,
+		};
+	}
+
+	const key = (d) => [d.type, d.title, d.details].join('\u0000');
+
+	function openForm() {
+		form.hidden = false;
+		$('[data-rtr-open]').hidden = true;
+		form.elements.title.focus();
+	}
+
+	function closeForm() {
+		form.hidden = true;
+		$('[data-rtr-open]').hidden = false;
+		$('[data-rtr-sim]', form).hidden = true;
+		message('');
+		checkedFor = '';
+		setSubmit('continue');
+	}
+
+	function setSubmit(mode) {
+		const btn = $('[data-rtr-submit]', form);
+		btn.dataset.mode = mode;
+		// With matches showing, the choice is Vote instead or Mine is different.
+		btn.hidden = mode === 'post';
+	}
+
+	function busy(on) {
+		$$('button', form).forEach((b) => (b.disabled = on));
+		form.setAttribute('aria-busy', String(on));
+	}
+
+	if (form) {
+		$('[data-rtr-open]').addEventListener('click', async () => {
+			await ready;
+			state.signedIn ? openForm() : askToSignIn('rtr_post', '1', 'post-title');
+		});
+		$('[data-rtr-cancel]', form).addEventListener('click', closeForm);
+		$('[data-rtr-different]', form).addEventListener('click', () => submit());
+		form.addEventListener('input', () => {
+			if (checkedFor && checkedFor !== key(draft())) {
+				$('[data-rtr-sim]', form).hidden = true;
+				checkedFor = '';
+				setSubmit('continue');
+			}
+		});
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const d = draft();
+			if (d.title.length < 10 || d.details.length < 20) {
+				message(text(d.title.length < 10 ? 'short-title' : 'short-details'));
+				return;
+			}
+			if (checkedFor === key(d)) {
+				if ($('[data-rtr-submit]', form).dataset.mode !== 'post') {
+					submit(); // A retry after a failed post.
+				}
+				return;
+			}
+			message('');
+			busy(true);
+			const head = $('[data-rtr-sim-head]', form);
+			$('[data-rtr-sim]', form).hidden = false;
+			head.textContent = decode(text('checking'));
+			$('[data-rtr-sim-list]', form).innerHTML = '';
+			$('[data-rtr-sim-by]', form).textContent = '';
+			try {
+				const res = await post('check', d);
+				checkedFor = key(d);
+				if (!res.matches || !res.matches.length) {
+					$('[data-rtr-sim]', form).hidden = true;
+					busy(false);
+					submit();
+					return;
+				}
+				showMatches(res, d);
+				setSubmit('post');
+			} catch (err) {
+				$('[data-rtr-sim]', form).hidden = true;
+				message(err.message !== 'error' ? err.message : text('error'));
+			}
+			busy(false);
+		});
+	}
+
+	function showMatches(res, d) {
+		const same = res.matches.some((m) => m.relation === 'same');
+		$('[data-rtr-sim-head]', form).textContent = decode(text(same ? 'same' : 'related'));
+		$('[data-rtr-sim-by]', form).textContent = decode(text(res.source === 'claude' ? 'claude' : 'keywords'));
+		const list = $('[data-rtr-sim-list]', form);
+		list.innerHTML = '';
+		res.matches.forEach((m) => {
+			const row = document.createElement('div');
+			row.className = 'rtr-sim__row';
+			const info = document.createElement('div');
+			const a = document.createElement('a');
+			a.href = m.url;
+			a.textContent = m.title;
+			a.target = '_blank';
+			a.rel = 'noopener';
+			const meta = document.createElement('span');
+			meta.className = 'rtr-small';
+			meta.textContent = m.votes + ' ' + (m.votes === 1 ? 'vote' : 'votes') + (m.status !== 'open' ? ' · ' + m.status_label : '');
+			info.append(a, meta);
+			if (m.reason) {
+				const why = document.createElement('span');
+				why.className = 'rtr-sim__why';
+				why.textContent = m.reason;
+				info.append(why);
+			}
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'rtr-btn rtr-btn--ghost';
+			btn.textContent = decode(text('instead'));
+			btn.disabled = state.votes.has(Number(m.id)) || m.status === 'shipped' || m.status === 'closed';
+			btn.addEventListener('click', () => voteInstead(m, d));
+			row.append(info, btn);
+			list.append(row);
+		});
+		let note = $('[data-rtr-note]', form);
+		if (!note) {
+			const label = document.createElement('label');
+			label.className = 'rtr-check';
+			label.innerHTML = '<input type="checkbox" data-rtr-note checked> <span></span>';
+			label.querySelector('span').textContent = decode(text('note'));
+			list.after(label);
+			note = $('[data-rtr-note]', form);
+		}
+	}
+
+	async function voteInstead(m, d) {
+		busy(true);
+		const note = $('[data-rtr-note]', form);
+		try {
+			await vote(Number(m.id), true, note && note.checked ? d.title + '\n\n' + d.details : '');
+			form.reset();
+			closeForm();
+			toast(text('voted'));
+			window.location.href = m.url;
+		} catch (err) {
+			busy(false);
+		}
+	}
+
+	async function submit() {
+		busy(true);
+		message('');
+		try {
+			const res = await post('submit', draft());
+			if (res.status === 'publish' && res.url) {
+				window.location.href = res.url;
+				return;
+			}
+			form.reset();
+			closeForm();
+			toast(text('held'));
+		} catch (err) {
+			message(err.message !== 'error' ? err.message : text('error'));
+		}
+		busy(false);
+	}
+})();

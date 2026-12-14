@@ -1,0 +1,203 @@
+<?php
+declare(strict_types=1);
+
+namespace RivianTrackr\Requests;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * What a request is: its type, status, vote count and links, and the one
+ * place statuses change. Static helpers marked pure are tested.
+ */
+final class Requests {
+
+	public const META_TYPE      = '_rtr_type';
+	public const META_STATUS    = '_rtr_status';
+	public const META_VOTES     = '_rtr_votes';
+	public const META_VEHICLE   = '_rtr_vehicle';
+	public const META_UPDATE    = '_rtr_update_id';
+	public const META_SRC_URL   = '_rtr_source_url';
+	public const META_SRC_LABEL = '_rtr_source_label';
+	public const META_DUPE_OF   = '_rtr_duplicate_of';
+	public const META_CHECK     = '_rtr_check';
+	public const META_REPORTS   = '_rtr_reports';
+
+	public const INDEX_TRANSIENT = 'rtr_index';
+
+	public const TYPES = [
+		'bug'  => 'Bug',
+		'wish' => 'Wish',
+	];
+
+	public const STATUSES = [
+		'open'    => 'Open',
+		'planned' => 'Planned',
+		'early'   => 'In early access',
+		'shipped' => 'Shipped',
+		'closed'  => 'Closed',
+	];
+
+	public static function type( int $id ): string {
+		$type = (string) get_post_meta( $id, self::META_TYPE, true );
+		return isset( self::TYPES[ $type ] ) ? $type : 'wish';
+	}
+
+	public static function status( int $id ): string {
+		$status = (string) get_post_meta( $id, self::META_STATUS, true );
+		return isset( self::STATUSES[ $status ] ) ? $status : 'open';
+	}
+
+	public static function votes( int $id ): int {
+		return (int) get_post_meta( $id, self::META_VOTES, true );
+	}
+
+	public static function update_id( int $id ): int {
+		return (int) get_post_meta( $id, self::META_UPDATE, true );
+	}
+
+	/** @return array{url:string,label:string} */
+	public static function source( int $id ): array {
+		return [
+			'url'   => (string) get_post_meta( $id, self::META_SRC_URL, true ),
+			'label' => (string) get_post_meta( $id, self::META_SRC_LABEL, true ),
+		];
+	}
+
+	/** Shipped and closed requests leave the main list for the Shipped tab. Pure. */
+	public static function is_done( string $status ): bool {
+		return in_array( $status, [ 'shipped', 'closed' ], true );
+	}
+
+	/**
+	 * "Rivian Software Update 2026.42" → "2026.42". Titles without the
+	 * prefix come back unchanged, like the updates plugin's widget. Pure.
+	 */
+	public static function version_label( string $title ): string {
+		$stripped = preg_replace( '/^\s*rivian\s+software\s+update\s+/i', '', $title );
+		return trim( null !== $stripped && '' !== trim( $stripped ) ? $stripped : $title );
+	}
+
+	/** "Shipped in 2026.42", "In early access" and so on. Pure. */
+	public static function status_label( string $status, string $version = '' ): string {
+		if ( 'shipped' === $status && '' !== $version ) {
+			/* translators: %s: software version, like 2026.42 */
+			return sprintf( __( 'Shipped in %s', 'riviantrackr-requests' ), $version );
+		}
+		if ( 'early' === $status && '' !== $version ) {
+			/* translators: %s: software version, like 2026.42 */
+			return sprintf( __( 'In early access in %s', 'riviantrackr-requests' ), $version );
+		}
+		return __( self::STATUSES[ $status ] ?? self::STATUSES['open'], 'riviantrackr-requests' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Fixed set above.
+	}
+
+	/**
+	 * Whether search engines should index a request page. Thin requests stay
+	 * out of Google until they earn some votes. Pure.
+	 */
+	public static function indexable( string $post_status, string $status, int $votes, int $threshold ): bool {
+		return 'publish' === $post_status && 'closed' !== $status && $votes >= max( 0, $threshold );
+	}
+
+	/** First $max characters of plain text, cut at a word. Pure. */
+	public static function excerpt( string $text, int $max ): string {
+		$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $text ) ) );
+		if ( mb_strlen( $text ) <= $max ) {
+			return $text;
+		}
+		$cut   = mb_substr( $text, 0, $max );
+		$space = mb_strrpos( $cut, ' ' );
+		return rtrim( false !== $space ? mb_substr( $cut, 0, $space ) : $cut, " ,.;:" ) . '…';
+	}
+
+	/**
+	 * Change a request's status. The one way statuses move, so watchers
+	 * (voter emails, cache purge) hear about every change.
+	 */
+	public static function set_status( int $id, string $status, int $update_id = 0 ): void {
+		if ( ! isset( self::STATUSES[ $status ] ) ) {
+			return;
+		}
+		$old = self::status( $id );
+		update_post_meta( $id, self::META_STATUS, $status );
+		if ( $update_id > 0 ) {
+			update_post_meta( $id, self::META_UPDATE, $update_id );
+		} elseif ( in_array( $status, [ 'open', 'planned' ], true ) ) {
+			delete_post_meta( $id, self::META_UPDATE );
+		}
+		self::flush_index();
+		if ( $old !== $status ) {
+			/**
+			 * A request moved to a new status.
+			 *
+			 * @param int    $id     Request ID.
+			 * @param string $status New status.
+			 * @param string $old    Previous status.
+			 */
+			do_action( 'riviantrackr_requests_status_changed', $id, $status, $old );
+		}
+	}
+
+	/** Everything the board and the account tab show for one request. */
+	public static function view( int $id ): array {
+		$status    = self::status( $id );
+		$update_id = self::update_id( $id );
+		$version   = $update_id > 0 ? self::version_label( (string) get_the_title( $update_id ) ) : '';
+		$post      = get_post( $id );
+		return [
+			'id'           => $id,
+			'title'        => (string) get_the_title( $id ),
+			'url'          => (string) get_permalink( $id ),
+			'type'         => self::type( $id ),
+			'type_label'   => __( self::TYPES[ self::type( $id ) ], 'riviantrackr-requests' ), // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Fixed set above.
+			'status'       => $status,
+			'status_label' => self::status_label( $status, $version ),
+			'votes'        => self::votes( $id ),
+			'comments'     => (int) get_comments_number( $id ),
+			'date'         => $post instanceof \WP_Post ? (string) $post->post_date_gmt : '',
+			'vehicle'      => (string) get_post_meta( $id, self::META_VEHICLE, true ),
+			'update_url'   => $update_id > 0 ? (string) get_permalink( $update_id ) : '',
+			'version'      => $version,
+		];
+	}
+
+	/**
+	 * Published requests the duplicate check can compare against: id,
+	 * title, a short excerpt and status. Cached until a request changes.
+	 *
+	 * @return array<int,array{id:int,title:string,excerpt:string,status:string}>
+	 */
+	public static function index(): array {
+		$cached = get_transient( self::INDEX_TRANSIENT );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
+		$out = [];
+		foreach ( get_posts(
+			[
+				'post_type'      => PostType::TYPE,
+				'post_status'    => 'publish',
+				'posts_per_page' => 2000,
+				'no_found_rows'  => true,
+			]
+		) as $post ) {
+			$status = self::status( (int) $post->ID );
+			if ( 'closed' === $status ) {
+				continue;
+			}
+			$out[] = [
+				'id'      => (int) $post->ID,
+				'title'   => (string) $post->post_title,
+				'excerpt' => self::excerpt( (string) $post->post_content, 200 ),
+				'status'  => $status,
+			];
+		}
+		set_transient( self::INDEX_TRANSIENT, $out, DAY_IN_SECONDS );
+		return $out;
+	}
+
+	public static function flush_index(): void {
+		delete_transient( self::INDEX_TRANSIENT );
+	}
+}
