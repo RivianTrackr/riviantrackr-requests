@@ -148,4 +148,19 @@ final class RequestsTest extends TestCase {
 		$this->assertSame( '<strong>Dana</strong> voted for this, with 1 owner on X and Threads.', Votes::sentence( [ 'Dana' ], 0, 1 ) );
 		$this->assertSame( '<strong>&lt;b&gt;</strong> voted for this.', Votes::sentence( [ '<b>' ], 0, 0 ) );
 	}
+
+	public function test_report_reasons(): void {
+		$this->assertSame( 'duplicate', Requests::report_reason( 'duplicate', 'request' ) );
+		$this->assertSame( '', Requests::report_reason( 'duplicate', 'comment' ) );
+		$this->assertSame( 'spam', Requests::report_reason( 'spam', 'comment' ) );
+		$this->assertSame( '', Requests::report_reason( 'nope', 'request' ) );
+		$list = Requests::add_report_why( [], 3, 'spam', '', 100 );
+		$list = Requests::add_report_why( $list, 4, 'duplicate', 'See 12', 200 );
+		$list = Requests::add_report_why( $list, 3, 'duplicate', '', 300 );
+		$this->assertCount( 2, $list );
+		$this->assertSame( 4, $list[0]['user'] );
+		$this->assertSame( 'See 12', $list[0]['note'] );
+		$this->assertSame( 'Duplicate (2)', Requests::report_summary( $list ) );
+		$this->assertSame( '', Requests::report_summary( '' ) );
+	}
 }

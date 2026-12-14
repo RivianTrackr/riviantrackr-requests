@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.4] - 2026-12-14
+
+### Added
+- Report asks why. A dialog offers Duplicate, Already in the software, Hardware, not software, Spam or an ad, Rude or offensive and Something else (comments get the last three), plus an optional note. The reason and note are in the report email, in the request's edit box with who sent it, and on the Reported list. Stored per member in `_rtr_report_why`, cleared with the reports.
+
 ## [1.1.3] - 2026-12-14
 
 ### Changed

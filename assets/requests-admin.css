@@ -1495,3 +1495,19 @@ body.post-type-rt_request.post-new-php .postbox .handle-actions .toggle-indicato
 .rtra-tidy__now p:last-child {
 	margin-bottom: 0;
 }
+
+/* Who reported a request and why, above Clear reports. */
+.rtra-report-list {
+	margin: 0 0 10px;
+	padding: 0;
+	list-style: none;
+	font-size: 13px;
+}
+
+.rtra-report-list li {
+	margin: 0 0 6px;
+}
+
+.rtra-report-who {
+	color: var(--rtra-text-muted);
+}

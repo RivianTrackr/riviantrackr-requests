@@ -117,6 +117,26 @@ final class Admin {
 		return $data;
 	}
 
+	/**
+	 * Who reported and why, newest first. Escaped.
+	 *
+	 * @param array<int,mixed> $rows
+	 */
+	private static function report_list( array $rows ): string {
+		$items = '';
+		foreach ( array_reverse( $rows ) as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$user   = get_userdata( (int) ( $row['user'] ?? 0 ) );
+			$note   = (string) ( $row['note'] ?? '' );
+			$items .= '<li><strong>' . esc_html( Requests::report_reason_label( (string) ( $row['reason'] ?? '' ) ) ) . '</strong>'
+				. ( '' !== $note ? ' “' . esc_html( $note ) . '”' : '' )
+				. ' <span class="rtra-report-who">' . esc_html( ( $user ? $user->display_name : __( 'a member', 'riviantrackr-requests' ) ) . ', ' . human_time_diff( (int) ( $row['time'] ?? 0 ) ) . ' ' . __( 'ago', 'riviantrackr-requests' ) ) . '</span></li>';
+		}
+		return '' !== $items ? '<ul class="rtra-report-list">' . $items . '</ul>' : '';
+	}
+
 	public function render_box( \WP_Post $post ): void {
 		$id      = (int) $post->ID;
 		$status  = Requests::status( $id );
@@ -192,7 +212,7 @@ final class Admin {
 		if ( $reports > 0 ) {
 			/* translators: %d: number of reports */
 			$label = sprintf( _n( 'Clear %d report', 'Clear %d reports', $reports, 'riviantrackr-requests' ), $reports );
-			echo '<div class="rtra-field-row"><label class="rtra-check rtra-check--report"><input type="checkbox" name="rtr_clear_reports" value="1"> ' . esc_html( $label ) . '</label></div>';
+			echo '<div class="rtra-field-row">' . self::report_list( (array) get_post_meta( $id, Requests::META_REPORT_WHY, true ) ) . '<label class="rtra-check rtra-check--report"><input type="checkbox" name="rtr_clear_reports" value="1"> ' . esc_html( $label ) . '</label></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
 		}
 		$restore = Tidy::restore_url( $id );
 		if ( '' !== $restore ) {
@@ -315,6 +335,7 @@ final class Admin {
 
 		if ( ! empty( $_POST['rtr_clear_reports'] ) ) {
 			delete_post_meta( $id, Requests::META_REPORTS );
+			delete_post_meta( $id, Requests::META_REPORT_WHY );
 		}
 
 		$status = sanitize_key( wp_unslash( $_POST['rtr_status'] ?? 'open' ) );
@@ -414,7 +435,8 @@ final class Admin {
 			$reports = count( array_filter( (array) get_post_meta( $id, Requests::META_REPORTS, true ) ) );
 			if ( $reports > 0 ) {
 				/* translators: %d: number of reports */
-				echo '<br><span class="rtra-reports">' . esc_html( sprintf( _n( '%d report', '%d reports', $reports, 'riviantrackr-requests' ), $reports ) ) . '</span>';
+				$why = Requests::report_summary( get_post_meta( $id, Requests::META_REPORT_WHY, true ) );
+				echo '<br><span class="rtra-reports">' . esc_html( sprintf( _n( '%d report', '%d reports', $reports, 'riviantrackr-requests' ), $reports ) . ( '' !== $why ? ': ' . $why : '' ) ) . '</span>';
 			}
 			// Values Quick Edit fills its fields from.
 			printf(

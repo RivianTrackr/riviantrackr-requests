@@ -1644,3 +1644,42 @@ html:has(.rtr-dialog[open]) {
 	font-weight: 600;
 	color: var(--rtr-heading);
 }
+
+/* Report reasons: a two-column list of plain options, one column on small phones. */
+.rtr-pick.rtr-pick--list .rtr-pick__opts {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.rtr-pick.rtr-pick--list label[hidden] {
+	display: none;
+}
+
+.rtr-pick.rtr-pick--list .rtr-pick__opts span {
+	padding: 10px 14px;
+	border: 1px solid var(--rtr-line-strong);
+	border-radius: 8px;
+	background: transparent;
+	text-align: left;
+	color: var(--rtr-text);
+}
+
+.rtr-pick.rtr-pick--list .rtr-pick__opts span:hover {
+	border-color: var(--rtr-gold);
+}
+
+.rtr-pick.rtr-pick--list .rtr-pick__opts input:checked + span {
+	border-color: var(--rtr-gold);
+	background: var(--rtr-tint);
+	color: var(--rtr-accent-text);
+}
+
+@media (max-width: 400px) {
+	.rtr-pick.rtr-pick--list .rtr-pick__opts {
+		grid-template-columns: 1fr;
+	}
+}
