@@ -5,6 +5,7 @@
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
+- My account, Requests: Email when it ships is a plain section under a divider instead of a bordered box inside the card.
 - iPhone: dates and vote counts use the system mono font instead of falling back to Courier.
 - Phone: the gap between a request and its comments is about 32px instead of 122px.
 - Post a request opens in the same sheet as Edit: a bottom sheet on phones with a title and close button, a dialog on wider screens. The board no longer jumps, and on a phone the keyboard waits until you tap a field.

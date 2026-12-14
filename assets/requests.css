@@ -1077,6 +1077,17 @@ a.rtr-acct-row:focus-visible {
 	margin-top: 0;
 }
 
+/* Email when it ships: a plain section under a divider, not a card in the card. */
+.rtr-acct-section.rtr-acct-email {
+	margin-top: 28px;
+	padding-top: 24px;
+	border-top: 1px solid var(--rtpk-border);
+}
+
+.rtr-acct-email .rtr-acct-check {
+	margin-top: 14px;
+}
+
 /* ───────── What's new ─────────
    The release cards match the tire guide's Changelog. The board opens them
    in a dialog (.rtr-sheet, the tire guide's dialog shell on a native
