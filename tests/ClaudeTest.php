@@ -97,4 +97,26 @@ final class ClaudeTest extends TestCase {
 		$this->assertSame( 'it s here 4k', Claude::fold( 'It’s here — 4K!' ) );
 		$this->assertStringContainsString( Claude::fold( '“Drive modes” now remember' ), Claude::fold( 'Drive Modes now remember your last setting.' ) );
 	}
+
+	public function test_board_scan_parse(): void {
+		$text = json_encode(
+			[
+				'matches' => [
+					[ 'keep' => 1, 'merge' => [ 2, 3, 99, 1 ], 'reason' => 'Both — calendars.', 'title' => 'Calendars', 'details' => "One.\n\n\nTwo — three." ],
+					[ 'keep' => 2, 'merge' => [ 4 ], 'reason' => 'Used already.', 'title' => 'X', 'details' => '' ],
+					[ 'keep' => 4, 'merge' => [ 5 ], 'reason' => 'Kept apart.', 'title' => 'Y', 'details' => '' ],
+					[ 'keep' => 6, 'merge' => [], 'reason' => 'Empty.', 'title' => 'Z', 'details' => '' ],
+				],
+			]
+		);
+		$out  = Claude::parse_board( [ 'content' => [ [ 'type' => 'text', 'text' => $text ] ] ], [ 1, 2, 3, 4, 5, 6 ], [ [ 4, 5 ] ] );
+		$this->assertCount( 1, $out );
+		$this->assertSame( 1, $out[0]['keep'] );
+		$this->assertSame( [ 2, 3 ], $out[0]['merge'] );
+		$this->assertSame( 'Both, calendars.', $out[0]['reason'] );
+		$this->assertSame( "One.\n\nTwo, three.", $out[0]['details'] );
+		$body = Claude::board_body( [ [ 'id' => 7, 'title' => 'A 2 < 3', 'details' => 'x', 'votes' => 3 ] ], [ [ 4, 5 ] ] );
+		$this->assertStringContainsString( '<request id="7" votes="3">A 2', $body['messages'][0]['content'] );
+		$this->assertStringContainsString( '4 and 5', $body['messages'][0]['content'] );
+	}
 }
