@@ -859,6 +859,14 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	margin-top: 12px;
 }
 
+.rtr-acct-more {
+	margin-top: 12px;
+}
+
+.rtpk-account__item[data-rtr-extra][hidden] {
+	display: none;
+}
+
 .rtpk-account__thumb.rtr-acct-votes {
 	flex-direction: column;
 	gap: 0;
