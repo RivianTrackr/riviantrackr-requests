@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.5] - 2026-12-14
+
+### Fixed
+- The report note's hint only shows when Duplicate is picked, and now reads "Paste a link to the original request".
+
 ## [1.1.4] - 2026-12-14
 
 ### Added

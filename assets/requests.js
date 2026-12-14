@@ -302,9 +302,7 @@
 		const heading = $('[data-rtr-report-heading]', dialog);
 		heading.textContent = kind === 'comment' ? heading.dataset.comment : heading.dataset.request;
 		$$('[data-rtr-request-only]', dialog).forEach((l) => (l.hidden = kind === 'comment'));
-		const note = form.elements.note;
-		note.dataset.placeholder = note.dataset.placeholder || note.placeholder;
-		note.placeholder = kind === 'comment' ? '' : note.dataset.placeholder;
+		form.elements.note.placeholder = '';
 		$('[data-rtr-msg]', form).hidden = true;
 		reportBtn = btn;
 		dialog.showModal();
@@ -313,6 +311,13 @@
 	let reportBtn = null;
 	const reportForm = $('[data-rtr-report-form]');
 	if (reportForm) {
+		// The note's hint only shows for Duplicate, where a link helps.
+		reportForm.addEventListener('change', (e) => {
+			if (e.target.name === 'reason') {
+				const note = reportForm.elements.note;
+				note.placeholder = e.target.value === 'duplicate' ? note.dataset.duplicate : '';
+			}
+		});
 		reportForm.addEventListener('submit', async (e) => {
 			e.preventDefault();
 			const msg = $('[data-rtr-msg]', reportForm);

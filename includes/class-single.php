@@ -175,7 +175,7 @@ final class Single {
 						</div>
 					</fieldset>
 					<label for="rtr-report-note"><?php esc_html_e( 'Anything else?', 'riviantrackr-requests' ); ?> <span class="rtr-pick__hint"><?php esc_html_e( 'Optional', 'riviantrackr-requests' ); ?></span></label>
-					<textarea id="rtr-report-note" name="note" class="rtr-field" rows="3" maxlength="<?php echo esc_attr( (string) Requests::REPORT_NOTE_MAX ); ?>" placeholder="<?php esc_attr_e( 'Like a link to the request it repeats', 'riviantrackr-requests' ); ?>"></textarea>
+					<textarea id="rtr-report-note" name="note" class="rtr-field" rows="3" maxlength="<?php echo esc_attr( (string) Requests::REPORT_NOTE_MAX ); ?>" data-duplicate="<?php esc_attr_e( 'Paste a link to the original request', 'riviantrackr-requests' ); ?>"></textarea>
 					<p class="rtr-msg" data-rtr-msg role="alert" hidden></p>
 					<div class="rtr-actions">
 						<button type="submit" class="rtr-btn"><?php esc_html_e( 'Send report', 'riviantrackr-requests' ); ?></button>
