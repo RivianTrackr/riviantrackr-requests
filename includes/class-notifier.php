@@ -162,6 +162,24 @@ final class Notifier {
 		);
 	}
 
+	/** A member's request went live without a hold. Lets the owner check its type, status and vehicle. */
+	public function posted( int $id ): void {
+		$view   = Requests::view( $id );
+		$author = get_userdata( (int) get_post_field( 'post_author', $id ) );
+		$this->owner(
+			/* translators: %s: request title */
+			sprintf( __( 'New request: %s', 'riviantrackr-requests' ), $view['title'] ),
+			[
+				/* translators: 1: type, 2: vehicles or "All models", 3: member name */
+				sprintf( __( '%1$s · %2$s · from %3$s', 'riviantrackr-requests' ), $view['type_label'], '' !== $view['vehicle'] ? str_replace( ',', ', ', $view['vehicle'] ) : __( 'All models', 'riviantrackr-requests' ), $author ? $author->display_name : __( 'a member', 'riviantrackr-requests' ) ),
+				'',
+				(string) get_post_field( 'post_content', $id ),
+			],
+			admin_url( 'post.php?post=' . $id . '&action=edit' ),
+			__( 'Check it', 'riviantrackr-requests' )
+		);
+	}
+
 	public function reported( string $kind, int $id, int $count ): void {
 		if ( 'comment' === $kind ) {
 			$comment = get_comment( $id );

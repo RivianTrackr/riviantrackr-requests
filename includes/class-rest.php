@@ -248,6 +248,8 @@ final class Rest {
 
 		if ( 'pending' === $status ) {
 			$this->notifier->held( $id, $spam );
+		} elseif ( ! $trusted ) {
+			$this->notifier->posted( $id );
 		}
 
 		return new \WP_REST_Response(
