@@ -75,10 +75,6 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	color: var(--rtr-muted);
 }
 
-.rtr-count.is-short {
-	color: var(--rtr-accent-text, var(--rtr-muted));
-}
-
 .rtr-form > .rtr-count + label,
 .rtr-form > .rtr-count + .rtr-pick {
 	margin-top: 4px;
@@ -347,11 +343,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 }
 
 .rtr-tag {
-	display: inline-block;
-	padding: 1px 8px;
-	border: 1px solid var(--rtr-line);
-	border-radius: 6px;
-	font-size: 12px;
+	font-size: 13px;
 	font-weight: 600;
 	color: var(--rtr-text-2);
 }
@@ -522,8 +514,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 }
 
 .rtr-pick input:checked + span {
-	border-color: var(--rtr-gold);
-	background: color-mix(in srgb, var(--rtr-gold) 14%, var(--rtr-raised));
+	border-color: var(--rtr-heading);
 	color: var(--rtr-heading);
 }
 

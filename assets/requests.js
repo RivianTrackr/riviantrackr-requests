@@ -87,8 +87,7 @@
 			const max = Number(field.maxLength);
 			const update = () => {
 				const n = field.value.trim().length;
-				out.textContent = n < min ? `${fmt(n)} characters, ${fmt(min - n)} more to go` : `${fmt(n)} / ${fmt(max)}`;
-				out.classList.toggle('is-short', n > 0 && n < min);
+				out.textContent = n === 0 ? '' : n < min ? `${fmt(min - n)} more characters needed` : `${fmt(n)} / ${fmt(max)}`;
 			};
 			field.addEventListener('input', update);
 			f.addEventListener('reset', () => setTimeout(update));
