@@ -28,6 +28,7 @@ final class Admin {
 		add_filter( 'manage_edit-' . PostType::TYPE . '_sortable_columns', [ $this, 'sortable' ] );
 		add_action( 'pre_get_posts', [ $this, 'sort_by_votes' ] );
 		add_action( 'admin_menu', [ $this, 'menu' ] );
+		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
 		add_action( 'admin_post_rtr_merge', [ $this, 'merge' ] );
 		add_action( 'admin_post_rtr_decide', [ $this, 'decide' ] );
 		add_action( 'admin_post_rtr_settings', [ $this, 'save_settings' ] );
@@ -313,6 +314,14 @@ final class Admin {
 		);
 	}
 
+	/** The light admin theme the passkeys settings use, on this plugin's two screens. */
+	public function enqueue( string $hook ): void {
+		if ( ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) ) {
+			return;
+		}
+		wp_enqueue_style( 'rtr-admin', RTR_URL . 'assets/requests-admin.css', [], RTR_VERSION . '.' . (string) (int) @filemtime( RTR_DIR . 'assets/requests-admin.css' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to 0.
+	}
+
 	/** @return array<int,array<int,array{id:int,quote:string,reason:string,state:string}>> Update ID => pending suggestions. */
 	private static function pending_matches(): array {
 		$ids = get_posts(
@@ -338,33 +347,40 @@ final class Admin {
 	public function render_matches(): void {
 		$pending = self::pending_matches();
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Release matches', 'riviantrackr-requests' ); ?></h1>
-			<p><?php esc_html_e( 'When an update post gets an Early access or Released date, Claude reads its notes against open requests. Each match quotes the line it found. Approve to move the request to In early access or Shipped for that release; voters get an email when it ships.', 'riviantrackr-requests' ); ?></p>
+		<div class="wrap rtra-settings-wrap">
+			<div class="rtra-header">
+				<h1><?php esc_html_e( 'Release matches', 'riviantrackr-requests' ); ?></h1>
+				<p><?php esc_html_e( 'When an update post gets an Early access or Released date, Claude reads its notes against open requests and quotes the line it matched. Approve to move the request to In early access or Shipped for that release. Voters get an email when it ships.', 'riviantrackr-requests' ); ?></p>
+			</div>
 			<?php if ( [] === $pending ) : ?>
-				<p><em><?php esc_html_e( 'Nothing waiting.', 'riviantrackr-requests' ); ?></em></p>
+				<div class="rtra-section"><p class="rtra-empty"><?php esc_html_e( 'Nothing waiting.', 'riviantrackr-requests' ); ?></p></div>
 			<?php endif; ?>
 			<?php foreach ( $pending as $uid => $items ) : ?>
 				<?php $phase = ReleaseCheck::phase( $uid ); ?>
-				<h2><a href="<?php echo esc_url( (string) get_edit_post_link( $uid ) ); ?>"><?php echo esc_html( get_the_title( $uid ) ); ?></a>
-					<span class="description">(<?php echo esc_html( 'shipped' === $phase ? __( 'released', 'riviantrackr-requests' ) : __( 'early access', 'riviantrackr-requests' ) ); ?>)</span></h2>
-				<table class="widefat striped">
-					<thead><tr><th><?php esc_html_e( 'Request', 'riviantrackr-requests' ); ?></th><th><?php esc_html_e( 'From the notes', 'riviantrackr-requests' ); ?></th><th></th></tr></thead>
-					<tbody>
-					<?php foreach ( $items as $s ) : ?>
-						<tr>
-							<td><a href="<?php echo esc_url( (string) get_permalink( (int) $s['id'] ) ); ?>"><?php echo esc_html( get_the_title( (int) $s['id'] ) ); ?></a><br>
-								<span class="description"><?php echo esc_html( Requests::status_label( Requests::status( (int) $s['id'] ) ) . ' · ' . Requests::votes( (int) $s['id'] ) . ' ' . __( 'votes', 'riviantrackr-requests' ) ); ?></span></td>
-							<td>“<?php echo esc_html( $s['quote'] ); ?>”<br><span class="description"><?php echo esc_html( $s['reason'] ); ?></span></td>
-							<td style="white-space:nowrap">
-								<?php foreach ( [ 'approve' => __( 'Approve', 'riviantrackr-requests' ), 'skip' => __( 'Skip', 'riviantrackr-requests' ) ] as $do => $label ) : ?>
-									<a class="button<?php echo 'approve' === $do ? ' button-primary' : ''; ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rtr_decide&update=' . $uid . '&request=' . (int) $s['id'] . '&do=' . $do ), 'rtr_decide_' . $uid . '_' . (int) $s['id'] ) ); ?>"><?php echo esc_html( $label ); ?></a>
-								<?php endforeach; ?>
-							</td>
-						</tr>
-					<?php endforeach; ?>
-					</tbody>
-				</table>
+				<div class="rtra-section">
+					<div class="rtra-section-header">
+						<h2><a href="<?php echo esc_url( (string) get_edit_post_link( $uid ) ); ?>"><?php echo esc_html( get_the_title( $uid ) ); ?></a></h2>
+						<p><?php echo esc_html( 'shipped' === $phase ? __( 'Released', 'riviantrackr-requests' ) : __( 'Early access', 'riviantrackr-requests' ) ); ?></p>
+					</div>
+					<table class="rtra-table">
+						<thead><tr><th><?php esc_html_e( 'Request', 'riviantrackr-requests' ); ?></th><th><?php esc_html_e( 'From the notes', 'riviantrackr-requests' ); ?></th><th><span class="screen-reader-text"><?php esc_html_e( 'Decision', 'riviantrackr-requests' ); ?></span></th></tr></thead>
+						<tbody>
+						<?php foreach ( $items as $sug ) : ?>
+							<tr>
+								<td><a href="<?php echo esc_url( (string) get_permalink( (int) $sug['id'] ) ); ?>"><?php echo esc_html( get_the_title( (int) $sug['id'] ) ); ?></a>
+									<p class="rtra-field-description"><?php echo esc_html( Requests::status_label( Requests::status( (int) $sug['id'] ) ) . ' · ' . Requests::votes( (int) $sug['id'] ) . ' ' . __( 'votes', 'riviantrackr-requests' ) ); ?></p></td>
+								<td>“<?php echo esc_html( $sug['quote'] ); ?>”
+									<p class="rtra-field-description"><?php echo esc_html( $sug['reason'] ); ?></p></td>
+								<td>
+									<?php foreach ( [ 'skip' => __( 'Skip', 'riviantrackr-requests' ), 'approve' => __( 'Approve', 'riviantrackr-requests' ) ] as $do => $label ) : ?>
+										<a class="button <?php echo 'approve' === $do ? 'rtra-btn--primary' : 'rtra-btn--secondary'; ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rtr_decide&update=' . $uid . '&request=' . (int) $sug['id'] . '&do=' . $do ), 'rtr_decide_' . $uid . '_' . (int) $sug['id'] ) ); ?>"><?php echo esc_html( $label ); ?></a>
+									<?php endforeach; ?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+						</tbody>
+					</table>
+				</div>
 			<?php endforeach; ?>
 		</div>
 		<?php
@@ -383,40 +399,114 @@ final class Admin {
 	}
 
 	public function render_settings(): void {
-		$s = $this->settings->all();
+		$s       = $this->settings->all();
+		$counts  = wp_count_posts( PostType::TYPE );
+		$waiting = array_sum( array_map( 'count', self::pending_matches() ) );
+		$stats   = [
+			[ (int) ( $counts->publish ?? 0 ), __( 'Live requests', 'riviantrackr-requests' ), '' ],
+			[ (int) ( $counts->pending ?? 0 ), __( 'Held for a look', 'riviantrackr-requests' ), admin_url( 'edit.php?post_status=pending&post_type=' . PostType::TYPE ) ],
+			[ $waiting, __( 'Release matches waiting', 'riviantrackr-requests' ), self::matches_url() ],
+		];
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Owner requests settings', 'riviantrackr-requests' ); ?></h1>
+		<div class="wrap rtra-settings-wrap">
+			<div class="rtra-header">
+				<h1><?php esc_html_e( 'Owner requests', 'riviantrackr-requests' ); ?></h1>
+				<p><?php esc_html_e( 'The public board where owners post and vote on Rivian bugs, wishes and hardware changes.', 'riviantrackr-requests' ); ?></p>
+			</div>
+
 			<?php if ( isset( $_GET['saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Saved.', 'riviantrackr-requests' ); ?></p></div>
 			<?php endif; ?>
+
+			<div class="rtra-stats">
+				<?php foreach ( $stats as [ $n, $label, $url ] ) : ?>
+					<div class="rtra-stat">
+						<span class="rtra-stat__value"><?php echo esc_html( number_format_i18n( $n ) ); ?></span>
+						<?php if ( '' !== $url && $n > 0 ) : ?>
+							<a class="rtra-stat__label" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a>
+						<?php else : ?>
+							<span class="rtra-stat__label"><?php echo esc_html( $label ); ?></span>
+						<?php endif; ?>
+					</div>
+				<?php endforeach; ?>
+			</div>
+
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="rtr_settings">
 				<?php wp_nonce_field( 'rtr_settings' ); ?>
-				<table class="form-table" role="presentation">
-					<tr><th scope="row"><label for="rtr-email"><?php esc_html_e( 'Send alerts to', 'riviantrackr-requests' ); ?></label></th>
-						<td><input id="rtr-email" type="email" name="notify_email" class="regular-text" value="<?php echo esc_attr( (string) $s['notify_email'] ); ?>" placeholder="<?php echo esc_attr( (string) get_option( 'admin_email' ) ); ?>">
-						<p class="description"><?php esc_html_e( 'Held requests, reports and release matches. Blank uses the site admin email.', 'riviantrackr-requests' ); ?></p></td></tr>
-					<tr><th scope="row"><?php esc_html_e( 'Claude', 'riviantrackr-requests' ); ?></th>
-						<td><label><input type="checkbox" name="claude" value="1"<?php checked( (bool) $s['claude'] ); ?>> <?php esc_html_e( 'Check new requests for duplicates with Claude', 'riviantrackr-requests' ); ?></label>
-						<p class="description">
+
+				<div class="rtra-section">
+					<div class="rtra-section-header">
+						<h2><?php esc_html_e( 'Alerts', 'riviantrackr-requests' ); ?></h2>
+						<p><?php esc_html_e( 'Held requests, reports and release matches are emailed here.', 'riviantrackr-requests' ); ?></p>
+					</div>
+					<div class="rtra-section-body">
+						<div class="rtra-field-row">
+							<label class="rtra-field-label" for="rtr-email"><?php esc_html_e( 'Send alerts to', 'riviantrackr-requests' ); ?></label>
+							<input id="rtr-email" type="email" name="notify_email" class="rtra-input" value="<?php echo esc_attr( (string) $s['notify_email'] ); ?>" placeholder="<?php echo esc_attr( (string) get_option( 'admin_email' ) ); ?>">
+							<p class="rtra-field-description"><?php esc_html_e( 'Blank uses the site admin email.', 'riviantrackr-requests' ); ?></p>
+						</div>
+					</div>
+				</div>
+
+				<div class="rtra-section">
+					<div class="rtra-section-header">
+						<h2><?php esc_html_e( 'Claude', 'riviantrackr-requests' ); ?></h2>
+						<p>
 						<?php
 						echo esc_html(
 							Claude::available()
-								? __( 'API key found. Off falls back to matching by wording. Release notes are always checked while a key is set.', 'riviantrackr-requests' )
+								? __( 'API key found. Release notes are always checked against open requests while a key is set.', 'riviantrackr-requests' )
 								: __( 'No API key. Define RTR_ANTHROPIC_API_KEY in wp-config.php (the tire guide’s RTG_ANTHROPIC_API_KEY also works).', 'riviantrackr-requests' )
 						);
 						?>
-						</p></td></tr>
-					<tr><th scope="row"><label for="rtr-index"><?php esc_html_e( 'Index requests with', 'riviantrackr-requests' ); ?></label></th>
-						<td><input id="rtr-index" type="number" min="0" name="index_votes" class="small-text" value="<?php echo esc_attr( (string) $s['index_votes'] ); ?>"> <?php esc_html_e( 'votes or more', 'riviantrackr-requests' ); ?>
-						<p class="description"><?php esc_html_e( 'Requests below this stay out of search engines. The board itself is always indexed.', 'riviantrackr-requests' ); ?></p></td></tr>
-					<tr><th scope="row"><?php esc_html_e( 'Pages', 'riviantrackr-requests' ); ?></th>
-						<td><a href="<?php echo esc_url( $this->settings->board_url() ); ?>"><?php echo esc_html( $this->settings->board_url() ); ?></a><br>
-						<a href="<?php echo esc_url( $this->settings->whats_new_url() ); ?>"><?php echo esc_html( $this->settings->whats_new_url() ); ?></a>
-						<p class="description"><?php esc_html_e( 'Created as drafts on activation. Publish them when the board is ready.', 'riviantrackr-requests' ); ?></p></td></tr>
-				</table>
-				<?php submit_button(); ?>
+						</p>
+					</div>
+					<div class="rtra-section-body">
+						<div class="rtra-field-row rtra-field-row--toggle">
+							<div>
+								<span class="rtra-field-label"><?php esc_html_e( 'Duplicate check', 'riviantrackr-requests' ); ?></span>
+								<p class="rtra-field-description"><?php esc_html_e( 'Check new requests against open ones with Claude before they post. Off falls back to matching by wording.', 'riviantrackr-requests' ); ?></p>
+							</div>
+							<label class="rtra-toggle">
+								<input type="checkbox" name="claude" value="1"<?php checked( (bool) $s['claude'] ); ?>>
+								<span class="rtra-toggle__track"><span class="rtra-toggle__thumb"></span></span>
+								<span class="screen-reader-text"><?php esc_html_e( 'Check for duplicates with Claude', 'riviantrackr-requests' ); ?></span>
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<div class="rtra-section">
+					<div class="rtra-section-header">
+						<h2><?php esc_html_e( 'Search engines', 'riviantrackr-requests' ); ?></h2>
+						<p><?php esc_html_e( 'The board itself is always indexed.', 'riviantrackr-requests' ); ?></p>
+					</div>
+					<div class="rtra-section-body">
+						<div class="rtra-field-row">
+							<label class="rtra-field-label" for="rtr-index"><?php esc_html_e( 'Index a request at', 'riviantrackr-requests' ); ?></label>
+							<input id="rtr-index" type="number" min="0" name="index_votes" class="rtra-input rtra-input--short" value="<?php echo esc_attr( (string) $s['index_votes'] ); ?>">
+							<p class="rtra-field-description"><?php esc_html_e( 'Votes needed before a request page is open to search engines.', 'riviantrackr-requests' ); ?></p>
+						</div>
+					</div>
+				</div>
+
+				<div class="rtra-section">
+					<div class="rtra-section-header">
+						<h2><?php esc_html_e( 'Pages', 'riviantrackr-requests' ); ?></h2>
+						<p><?php esc_html_e( 'Created as drafts on activation.', 'riviantrackr-requests' ); ?></p>
+					</div>
+					<div class="rtra-section-body">
+						<div class="rtra-field-row rtra-links">
+							<a href="<?php echo esc_url( $this->settings->board_url() ); ?>"><?php echo esc_html( $this->settings->board_url() ); ?></a>
+							<a href="<?php echo esc_url( $this->settings->whats_new_url() ); ?>"><?php echo esc_html( $this->settings->whats_new_url() ); ?></a>
+						</div>
+					</div>
+				</div>
+
+				<div class="rtra-actions">
+					<?php submit_button( __( 'Save changes', 'riviantrackr-requests' ), 'rtra-btn rtra-btn--primary', 'submit', false ); ?>
+				</div>
 			</form>
 		</div>
 		<?php
