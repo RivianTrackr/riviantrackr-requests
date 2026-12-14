@@ -22,6 +22,7 @@ final class Admin {
 
 	public function register_hooks(): void {
 		add_action( 'add_meta_boxes_' . PostType::TYPE, [ $this, 'meta_box' ] );
+		add_action( 'add_meta_boxes', [ $this, 'drop_seo_boxes' ], PHP_INT_MAX, 1 );
 		add_action( 'save_post_' . PostType::TYPE, [ $this, 'save' ], 10, 2 );
 		add_filter( 'manage_' . PostType::TYPE . '_posts_columns', [ $this, 'columns' ] );
 		add_action( 'manage_' . PostType::TYPE . '_posts_custom_column', [ $this, 'column' ], 10, 2 );
@@ -53,6 +54,23 @@ final class Admin {
 			remove_meta_box( $box, PostType::TYPE, 'normal' );
 			remove_meta_box( $box, PostType::TYPE, 'advanced' );
 			remove_meta_box( $box, PostType::TYPE, 'side' );
+		}
+	}
+
+	/** SEO plugins add their boxes late, so sweep them out after everyone else. */
+	public function drop_seo_boxes( $post_type ): void {
+		global $wp_meta_boxes;
+		if ( PostType::TYPE !== $post_type || empty( $wp_meta_boxes[ PostType::TYPE ] ) ) {
+			return;
+		}
+		foreach ( $wp_meta_boxes[ PostType::TYPE ] as $context => $priorities ) {
+			foreach ( (array) $priorities as $priority => $boxes ) {
+				foreach ( array_keys( (array) $boxes ) as $id ) {
+					if ( str_starts_with( (string) $id, 'aioseo' ) || str_starts_with( (string) $id, 'wpseo' ) ) {
+						unset( $wp_meta_boxes[ PostType::TYPE ][ $context ][ $priority ][ $id ] );
+					}
+				}
+			}
 		}
 	}
 
