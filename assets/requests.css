@@ -1521,3 +1521,15 @@ html:has(.rtr-dialog[open]) {
 		padding-top: 0;
 	}
 }
+
+/* Phone: Top / New / Shipped spans the board, like Type in the post sheet. */
+@media (max-width: 600px) {
+	.rtr-seg {
+		display: flex;
+		width: 100%;
+	}
+
+	.rtr-seg button {
+		flex: 1;
+	}
+}
