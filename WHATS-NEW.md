@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 0.1.4 - 2026-12-14
+
+- **Your requests in My account match the rest of the page.** Each request shows its votes, status and date the way your tire reviews and saved tires do.
+
 ## 0.1.3 - 2026-12-14
 
 - **Cleaner request pages.** The vote button now sits beside the title, and the request lines up with the comments below it.
