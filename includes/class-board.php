@@ -159,7 +159,8 @@ final class Board {
 				?>
 			</ol>
 			<div class="rtr-more" data-rtr-more hidden>
-				<button type="button" class="rtr-btn rtr-btn--ghost"><?php esc_html_e( 'Show more', 'riviantrackr-requests' ); ?></button>
+				<?php /* translators: %d: how many more requests the button shows */ ?>
+				<button type="button" data-label="<?php esc_attr_e( 'Show %d more', 'riviantrackr-requests' ); ?>"><?php esc_html_e( 'Show more', 'riviantrackr-requests' ); ?></button>
 			</div>
 			<p class="rtr-empty" data-rtr-empty<?php echo [] === $posts ? '' : ' hidden'; ?>>
 				<?php esc_html_e( 'Nothing here yet. Be the first to post one.', 'riviantrackr-requests' ); ?>

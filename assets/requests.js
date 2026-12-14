@@ -410,7 +410,10 @@
 		shown.sort(order).forEach((row, i) => {
 			row.hidden = i >= view.limit;
 		});
-		$('[data-rtr-more]').hidden = shown.length <= view.limit;
+		const more = $('[data-rtr-more]');
+		more.hidden = shown.length <= view.limit;
+		const btn = $('button', more);
+		btn.textContent = btn.dataset.label.replace('%d', String(Math.min(PAGE, shown.length - view.limit)));
 		$('[data-rtr-empty]').hidden = shown.length > 0;
 	}
 

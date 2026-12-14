@@ -1235,11 +1235,37 @@ html:has(.rtr-dialog[open]) {
 	background-size: 16px 16px;
 }
 
-/* Show more under the board list, 25 requests at a time. */
+/* Show more: the list's last row, 25 requests at a time. */
 .rtr-more {
+	margin: 0;
+	border-top: 1px solid var(--rtr-line);
+}
+
+.rtr .rtr-more button {
 	display: flex;
+	align-items: center;
 	justify-content: center;
-	margin-top: 20px;
+	width: 100%;
+	min-height: 52px;
+	margin: 0;
+	padding: 12px 20px;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--rtr-accent-text);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+.rtr .rtr-more button:hover {
+	background: var(--rtr-raised);
+}
+
+.rtr .rtr-more button:focus-visible {
+	outline-offset: -2px;
 }
 
 .rtr-more[hidden] {
