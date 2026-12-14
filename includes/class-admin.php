@@ -28,7 +28,8 @@ final class Admin {
 		add_filter( 'manage_edit-' . PostType::TYPE . '_sortable_columns', [ $this, 'sortable' ] );
 		add_action( 'pre_get_posts', [ $this, 'sort_by_votes' ] );
 		add_action( 'pre_get_posts', [ $this, 'filter_list' ] );
-		add_filter( 'views_edit-' . PostType::TYPE, [ $this, 'views' ] );
+		add_filter( 'views_edit-' . PostType::TYPE, [ $this, 'views' ], 100 );
+		add_filter( 'manage_edit-' . PostType::TYPE . '_columns', [ $this, 'trim_columns' ], PHP_INT_MAX );
 		add_action( 'restrict_manage_posts', [ $this, 'type_filter' ] );
 		add_filter( 'post_row_actions', [ $this, 'row_actions' ], 10, 2 );
 		add_filter( 'bulk_actions-edit-' . PostType::TYPE, [ $this, 'bulk_actions' ] );
@@ -312,9 +313,30 @@ final class Admin {
 		}
 	}
 
+	/**
+	 * Columns other plugins add that mean nothing for a request (SEO scores,
+	 * comment counts), dropped so the list reads like the tire guide's.
+	 *
+	 * @param array<string,string> $cols Columns.
+	 * @return array<string,string>
+	 */
+	public function trim_columns( $cols ): array {
+		$cols = (array) $cols;
+		foreach ( array_keys( $cols ) as $key ) {
+			if ( 'comments' === $key || str_starts_with( (string) $key, 'aioseo' ) || str_starts_with( (string) $key, 'wpseo' ) ) {
+				unset( $cols[ $key ] );
+			}
+		}
+		return $cols;
+	}
+
 	/** Status links above the list, after WordPress's own (All, Published, Pending). */
 	public function views( $views ): array {
-		$views   = (array) $views;
+		$views = array_filter(
+			(array) $views,
+			static fn( $key ): bool => ! str_contains( (string) $key, 'cornerstone' ),
+			ARRAY_FILTER_USE_KEY
+		);
 		$current = sanitize_key( wp_unslash( $_GET['rtr_status'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		$base    = admin_url( 'edit.php?post_type=' . PostType::TYPE );
 		if ( isset( $views['pending'] ) ) {
@@ -612,6 +634,7 @@ final class Admin {
 		}
 		if ( $list ) {
 			wp_enqueue_script( 'rtr-admin-list', RTR_URL . 'assets/requests-admin.js', [ 'inline-edit-post' ], RTR_VERSION . '.' . (string) (int) @filemtime( RTR_DIR . 'assets/requests-admin.js' ), true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to 0.
+			wp_add_inline_script( 'rtr-admin-list', 'window.rtrAdminSubtitle = ' . wp_json_encode( __( 'Every request on the board. Filter by status, approve held ones, or select several for a bulk change.', 'riviantrackr-requests' ) ) . ';', 'before' );
 		}
 		wp_enqueue_style( 'rtr-admin', RTR_URL . 'assets/requests-admin.css', [], RTR_VERSION . '.' . (string) (int) @filemtime( RTR_DIR . 'assets/requests-admin.css' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to 0.
 	}
