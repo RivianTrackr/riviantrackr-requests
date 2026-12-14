@@ -114,9 +114,14 @@ final class Duplicates {
 		);
 	}
 
+	/** Suggestions waiting on the Duplicates screen. */
+	public static function count(): int {
+		return count( self::live_groups( self::state()['groups'] ) );
+	}
+
 	public function menu(): void {
 		global $submenu;
-		$count    = count( self::live_groups( self::state()['groups'] ) );
+		$count    = self::count();
 		$parent   = 'edit.php?post_type=' . PostType::TYPE;
 		$position = null;
 		foreach ( array_values( (array) ( $submenu[ $parent ] ?? [] ) ) as $i => $item ) {
