@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.0] - 2026-12-14
+## [1.0.1] - 2026-12-14
 
 ### Added
 - Closed tab on the board, after Shipped. Each closed request says why in place of its details: what it was merged into, or the reason and the closed note.
