@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.1] - 2026-12-14
+
+### Removed
+- Members can no longer edit their requests. Once approved, a request could be rewritten without another look, so Edit and REST `edit` are moderators only now. Taken out of What's new.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
