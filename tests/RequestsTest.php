@@ -40,6 +40,7 @@ final class RequestsTest extends TestCase {
 		$ok = Rest::validate( 'bug', "  Phone   key <b>fails</b> often ", 'It takes three tries every morning.' );
 		$this->assertSame( [ 'type' => 'bug', 'title' => 'Phone key fails often', 'details' => 'It takes three tries every morning.' ], $ok );
 		$this->assertSame( 'wish', Rest::validate( 'hack', 'Long enough title', 'And long enough details here.' )['type'] );
+		$this->assertSame( 'hardware', Rest::validate( 'hardware', 'Long enough title', 'And long enough details here.' )['type'] );
 		$this->assertInstanceOf( WP_Error::class, Rest::validate( 'wish', 'Short', 'And long enough details here.' ) );
 		$this->assertInstanceOf( WP_Error::class, Rest::validate( 'wish', 'Long enough title', 'Too short' ) );
 	}
@@ -69,6 +70,18 @@ final class RequestsTest extends TestCase {
 		$this->assertNotSame( '', Admin::status_error( 'shipped', '', 0 ) );
 		$this->assertSame( '', Admin::status_error( 'early', '', 123 ) );
 		$this->assertSame( '', Admin::status_error( 'open', '', 0 ) );
+		$this->assertNotSame( '', Admin::status_error( 'shipped', '', 0, 'hardware' ) );
+		$this->assertSame( '', Admin::status_error( 'shipped', 'https://rivian.com/news/1', 0, 'hardware' ) );
+		$this->assertNotSame( '', Admin::status_error( 'shipped', 'https://rivian.com/news/1', 0, 'wish' ) );
+		$this->assertNotSame( '', Admin::status_error( 'early', 'https://rivian.com/news/1', 0, 'hardware' ) );
+	}
+
+	public function test_status_link(): void {
+		$v = [ 'status' => 'shipped', 'update_url' => '', 'source_url' => 'https://rivian.com/news/1' ];
+		$this->assertSame( 'https://rivian.com/news/1', Requests::status_link( $v ) );
+		$this->assertSame( 'https://riviantrackr.com/u/1', Requests::status_link( [ 'update_url' => 'https://riviantrackr.com/u/1' ] + $v ) );
+		$this->assertSame( '', Requests::status_link( [ 'status' => 'planned' ] + $v ) );
+		$this->assertSame( '', Requests::status_link( [ 'status' => 'early' ] + $v ) );
 	}
 
 	public function test_ship_email_goes_once_each_minus_opt_outs(): void {

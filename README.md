@@ -4,8 +4,8 @@ A board on riviantrackr.com where owners post Rivian software bugs and feature w
 
 ## What it does
 
-- **Board** at `/requests/` (`[riviantrackr_requests]`): search, Top / New / Shipped tabs, Bugs and Wishes chips. Every published request is in the HTML, so the page caches whole on Cloudflare.
-- **Request pages** at `/requests/{slug}/` with the vote button, type, status, vehicle and comments (the passkeys comment section). Planned shows its source. In early access and Shipped link to the release.
+- **Board** at `/requests/` (`[riviantrackr_requests]`): search, Top / New / Shipped tabs, Bugs, Wishes and Hardware chips. Every published request is in the HTML, so the page caches whole on Cloudflare.
+- **Request pages** at `/requests/{slug}/` with the vote button, type, status, vehicle and comments (the passkeys comment section). Planned shows its source. In early access and Shipped link to the release. Hardware can ship without a release, linked to a source instead, and the release check skips it.
 - **Votes**: one upvote per member per request, can be undone. Reading is open to everyone. Posting and voting need a free account. A signed-out reader who taps Vote goes through sign-in or signup and comes back with the vote counted.
 - **Duplicate check**: when a member presses Continue, the site picks about 40 candidates by wording plus everything Planned or in early access, and Claude (Opus 5.5, low effort) returns the ones that ask for the same thing, each with a one-line reason. Only IDs from the candidate list are accepted. The member picks Vote instead (optionally adding their text as a comment) or Mine is different. Members only, 10 checks an hour each, cached by text, 8 second timeout with a fallback to wording matches. Only the request text and public titles are sent to Claude.
 - **Release check**: when a `rivian-software-updates` post is saved with an Early access or Released date, a cron job a minute later asks Claude which open requests the notes cover. Every match must quote the notes word for word. Matches wait under Owner requests → Release matches. Approve moves the request to In early access or Shipped, linked to that post. When the post later gets its Released date, linked requests move to Shipped automatically with no second AI call.
@@ -26,7 +26,7 @@ Works with riviantrackr-passkeys (garage, account tab, comment section, sign-in 
 
 ## Data
 
-- Post type `rt_request`. Meta: `_rtr_type` (bug, wish), `_rtr_status` (open, planned, early, shipped, closed), `_rtr_votes`, `_rtr_vehicle`, `_rtr_update_id`, `_rtr_source_url`, `_rtr_source_label`, `_rtr_closed_reason`, `_rtr_duplicate_of`, `_rtr_check`, `_rtr_reports`.
+- Post type `rt_request`. Meta: `_rtr_type` (bug, wish, hardware), `_rtr_status` (open, planned, early, shipped, closed), `_rtr_votes`, `_rtr_vehicle`, `_rtr_update_id`, `_rtr_source_url`, `_rtr_source_label`, `_rtr_closed_reason`, `_rtr_duplicate_of`, `_rtr_check`, `_rtr_reports`.
 - Table `{prefix}riviantrackr_request_votes` (request_id, user_id, created; unique per pair).
 - On update posts: `_rtr_suggestions`, `_rtr_release_hash`.
 - User meta: `riviantrackr_requests_email_off`, `_rtr_hits_*` (rate limits).

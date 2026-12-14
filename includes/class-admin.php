@@ -61,10 +61,10 @@ final class Admin {
 					<option value="<?php echo esc_attr( $key ); ?>"<?php selected( $status, $key ); ?>><?php echo esc_html( $label ); ?></option>
 				<?php endforeach; ?>
 			</select></p>
-		<p><label for="rtr-src"><strong><?php esc_html_e( 'Planned source', 'riviantrackr-requests' ); ?></strong></label><br>
+		<p><label for="rtr-src"><strong><?php esc_html_e( 'Source', 'riviantrackr-requests' ); ?></strong></label><br>
 			<input id="rtr-src" type="url" name="rtr_source_url" class="widefat" value="<?php echo esc_attr( $source['url'] ); ?>" placeholder="https://">
 			<input type="text" name="rtr_source_label" class="widefat" value="<?php echo esc_attr( $source['label'] ); ?>" placeholder="<?php esc_attr_e( 'Where it came from, like RJ on X', 'riviantrackr-requests' ); ?>" style="margin-top:4px">
-			<span class="description"><?php esc_html_e( 'Required for Planned. Shown on the request.', 'riviantrackr-requests' ); ?></span></p>
+			<span class="description"><?php esc_html_e( 'Required for Planned, and for Shipped hardware with no release. Shown on the request.', 'riviantrackr-requests' ); ?></span></p>
 		<p><label for="rtr-update"><strong><?php esc_html_e( 'Release', 'riviantrackr-requests' ); ?></strong></label><br>
 			<select id="rtr-update" name="rtr_update_id" class="widefat">
 				<option value="0"><?php esc_html_e( 'None', 'riviantrackr-requests' ); ?></option>
@@ -178,7 +178,7 @@ final class Admin {
 
 		$status = sanitize_key( wp_unslash( $_POST['rtr_status'] ?? 'open' ) );
 		$update = absint( $_POST['rtr_update_id'] ?? 0 );
-		$error  = self::status_error( $status, $url, $update );
+		$error  = self::status_error( $status, $url, $update, isset( Requests::TYPES[ $type ] ) ? $type : 'wish' );
 		if ( '' !== $error ) {
 			set_transient( 'rtr_notice_' . get_current_user_id(), $error, MINUTE_IN_SECONDS );
 			return;
@@ -187,14 +187,17 @@ final class Admin {
 	}
 
 	/** Why a status can't be saved, or "". Pure apart from translation. */
-	public static function status_error( string $status, string $source_url, int $update_id ): string {
+	public static function status_error( string $status, string $source_url, int $update_id, string $type = 'wish' ): string {
 		if ( ! isset( Requests::STATUSES[ $status ] ) ) {
 			return __( 'Unknown status.', 'riviantrackr-requests' );
 		}
 		if ( 'planned' === $status && '' === $source_url ) {
 			return __( 'Planned needs a source link. The status was not changed.', 'riviantrackr-requests' );
 		}
-		if ( in_array( $status, [ 'early', 'shipped' ], true ) && $update_id <= 0 ) {
+		if ( 'shipped' === $status && 'hardware' === $type && $update_id <= 0 && '' === $source_url ) {
+			return __( 'Shipped hardware needs a release or a source link. The status was not changed.', 'riviantrackr-requests' );
+		}
+		if ( in_array( $status, [ 'early', 'shipped' ], true ) && $update_id <= 0 && ! ( 'shipped' === $status && 'hardware' === $type ) ) {
 			return __( 'Pick the release for In early access or Shipped. The status was not changed.', 'riviantrackr-requests' );
 		}
 		return '';

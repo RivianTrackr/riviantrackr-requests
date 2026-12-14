@@ -27,8 +27,9 @@ final class Requests {
 	public const INDEX_TRANSIENT = 'rtr_index';
 
 	public const TYPES = [
-		'bug'  => 'Bug',
-		'wish' => 'Wish',
+		'bug'      => 'Bug',
+		'wish'     => 'Wish',
+		'hardware' => 'Hardware',
 	];
 
 	public const STATUSES = [
@@ -77,6 +78,22 @@ final class Requests {
 	public static function version_label( string $title ): string {
 		$stripped = preg_replace( '/^\s*rivian\s+software\s+update\s+/i', '', $title );
 		return trim( null !== $stripped && '' !== trim( $stripped ) ? $stripped : $title );
+	}
+
+	/**
+	 * Where a status tag links: the release for software, or the source for
+	 * hardware that shipped without one. Pure.
+	 *
+	 * @param array<string,mixed> $v Requests::view().
+	 */
+	public static function status_link( array $v ): string {
+		if ( ! in_array( $v['status'], [ 'early', 'shipped' ], true ) ) {
+			return '';
+		}
+		if ( '' !== $v['update_url'] ) {
+			return (string) $v['update_url'];
+		}
+		return 'shipped' === $v['status'] ? (string) ( $v['source_url'] ?? '' ) : '';
 	}
 
 	/** "Shipped in 2026.42", "In early access" and so on. Pure. */
@@ -158,6 +175,7 @@ final class Requests {
 			'date'         => $post instanceof \WP_Post ? (string) $post->post_date_gmt : '',
 			'vehicle'      => (string) get_post_meta( $id, self::META_VEHICLE, true ),
 			'update_url'   => $update_id > 0 ? (string) get_permalink( $update_id ) : '',
+			'source_url'   => (string) get_post_meta( $id, self::META_SRC_URL, true ),
 			'version'      => $version,
 		];
 	}
@@ -191,6 +209,7 @@ final class Requests {
 				'title'   => (string) $post->post_title,
 				'excerpt' => self::excerpt( (string) $post->post_content, 200 ),
 				'status'  => $status,
+				'type'    => self::type( (int) $post->ID ),
 			];
 		}
 		set_transient( self::INDEX_TRANSIENT, $out, DAY_IN_SECONDS );
