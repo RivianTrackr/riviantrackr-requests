@@ -483,7 +483,7 @@ a.rtra-stat__label:hover {
 body.post-type-rt_request.edit-php #wpbody-content .wrap {
 	position: relative;
 	max-width: 1600px;
-	margin: 32px 20px 20px 2px;
+	margin: 44px 20px 20px 2px; /* Clears the Screen Options tab above the Add request button. */
 	font-family: var(--rtra-font);
 	color: var(--rtra-text);
 	-webkit-font-smoothing: antialiased;
@@ -524,7 +524,6 @@ body.post-type-rt_request.edit-php .wrap .page-title-action {
 	font-size: 14px;
 	font-weight: 500;
 	line-height: 1.4;
-	top: -2px;
 	transition: background 0.2s;
 }
 
