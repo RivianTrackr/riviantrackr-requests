@@ -95,6 +95,16 @@ final class RequestsTest extends TestCase {
 		$this->assertStringContainsString( 'Your request "Charge limit per location" is now marked Shipped in 2026.42.', $body );
 		$this->assertStringContainsString( 'https://riviantrackr.com/account/#requests', $body );
 		$this->assertStringNotContainsString( '—', $body );
+
+		$mail = Notifier::shipped_mail(
+			[ 'title' => 'Bigger frunk', 'status_label' => 'Shipped', 'update_url' => '', 'source_url' => 'https://rivian.com/news/1', 'url' => 'https://riviantrackr.com/requests/frunk/' ],
+			false,
+			'https://riviantrackr.com/account/#requests'
+		);
+		$this->assertSame( 'https://riviantrackr.com/requests/frunk/', $mail['link'] );
+		$this->assertSame( 'https://riviantrackr.com/account/#requests', $mail['unsubscribe'] );
+		$this->assertStringContainsString( 'https://rivian.com/news/1', $mail['body'] );
+		$this->assertStringContainsString( 'View request: https://riviantrackr.com/requests/frunk/', Notifier::plain( $mail ) );
 	}
 
 	public function test_whats_new_file_parses(): void {
