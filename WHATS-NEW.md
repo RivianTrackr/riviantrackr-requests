@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.1.1 - 2026-12-14
+
+- **Bug fixes and improvements.**
+
 ## 1.1.0 - 2026-12-14
 
 - **A Planned tab.** See the requests Rivian has said are coming.
