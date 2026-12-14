@@ -68,6 +68,8 @@ final class Single {
 						<?php if ( '' !== $v['vehicle'] ) : ?>
 							<span><?php echo esc_html( $v['vehicle'] ); ?></span>
 						<?php endif; ?>
+					</div>
+					<div class="rtr-meta">
 						<span>
 						<?php
 						/* translators: %s: member's display name */
