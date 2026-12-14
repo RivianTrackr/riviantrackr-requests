@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 0.1.1 - 2026-12-14
+
+- **No ads.** The board and every request page now load without ads.
+
 ## 0.1.0 - 2026-12-13
 
 - **Owner requests is open.** Post a Rivian software bug or a feature you want, and vote for the ones that matter to you.
