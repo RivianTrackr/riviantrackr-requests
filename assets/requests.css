@@ -131,6 +131,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 }
 
 .rtr textarea.rtr-field {
+	display: block;
 	min-height: 100px;
 	resize: vertical;
 }
@@ -440,10 +441,15 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	display: none;
 }
 
+/* Keep fields to a readable width on wide screens. */
+.rtr-form > * {
+	max-width: 680px;
+}
+
 .rtr-form > label,
 .rtr-pick legend {
 	display: block;
-	margin: 14px 0 6px;
+	margin: 18px 0 8px;
 	padding: 0;
 	font-size: 14px;
 	font-weight: 600;
@@ -460,13 +466,17 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	margin-top: 0;
 }
 
+.rtr-form > * + .rtr-pick {
+	margin-top: 18px;
+}
+
 .rtr-pick__opts {
 	display: flex;
-	gap: 6px;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
 .rtr-pick label {
-	flex: 1;
 	position: relative;
 }
 
@@ -477,19 +487,38 @@ html[data-rt-theme="light"] .rtr-link--comment {
 
 .rtr-pick span {
 	display: block;
-	padding: 9px;
-	border: 1px solid var(--rtr-line);
+	min-width: 84px;
+	padding: 9px 18px;
+	border: 1px solid var(--rtr-line-strong);
 	border-radius: 8px;
+	background: var(--rtr-raised);
 	text-align: center;
 	font-size: 14px;
 	font-weight: 600;
 	color: var(--rtr-text-2);
 	cursor: pointer;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.rtr-pick span:hover {
+	color: var(--rtr-heading);
 }
 
 .rtr-pick input:checked + span {
-	border-color: var(--rtr-heading);
+	border-color: var(--rtr-gold);
+	background: color-mix(in srgb, var(--rtr-gold) 14%, var(--rtr-raised));
 	color: var(--rtr-heading);
+}
+
+@media (max-width: 600px) {
+	.rtr-pick label {
+		flex: 1;
+	}
+
+	.rtr-pick span {
+		min-width: 0;
+		padding-inline: 6px;
+	}
 }
 
 .rtr-pick input:focus-visible + span {
@@ -575,7 +604,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 10px;
-	margin-top: 16px;
+	margin-top: 22px;
 }
 
 .rtr-form .rtr-small {
