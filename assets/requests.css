@@ -216,7 +216,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 
 .rtr-hero__stats strong {
 	margin-right: 2px;
-	font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+	font-family: ui-monospace, 'SF Mono', Menlo, Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
 	font-weight: 700;
 	color: var(--rtr-heading);
 }
@@ -528,7 +528,16 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	color: var(--rtr-muted);
 }
 
+.rtr-foot {
+	align-items: center;
+}
+
+/* 40px tap area without making the footer taller. */
 .rtr-foot a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	margin: -11px 0;
 	color: var(--rtr-text-2);
 	font-weight: 500;
 	text-decoration-thickness: 1px;
@@ -787,8 +796,10 @@ html[data-rt-theme="light"] .rtr-link--comment {
 }
 
 .rtr-back {
-	display: inline-block;
-	margin-bottom: 16px;
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	margin: -11px 0 5px;
 	font-size: 13px;
 	font-weight: 500;
 	color: var(--rtr-text-2);
@@ -1059,7 +1070,7 @@ a.rtr-acct-row:focus-visible {
 }
 
 .rtr-acct-row__votes strong {
-	font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+	font-family: ui-monospace, 'SF Mono', Menlo, Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
 	font-size: 15px;
 	font-weight: 700;
 	color: var(--rtpk-heading);
@@ -1614,8 +1625,21 @@ html:has(.rtr-dialog[open]) {
 	}
 }
 
-/* Phone: the theme stacks 122px between a request and its comments (our
-   margin, its container padding and the comments padding). Keep about 32px. */
+/* The theme stacks about 150px between a request and its comments on a
+   desktop (our margin, its container padding and the comments padding).
+   Keep about 40px, 32px on a phone. */
+.single-rt_request .rtr-single {
+	margin-bottom: 0;
+}
+
+.single-rt_request .ct-container-full {
+	padding-bottom: 40px;
+}
+
+.single-rt_request .ct-comments-container .ct-container-narrow {
+	padding-top: 0;
+}
+
 @media (max-width: 600px) {
 	.single-rt_request .rtr-single {
 		margin-bottom: 0;

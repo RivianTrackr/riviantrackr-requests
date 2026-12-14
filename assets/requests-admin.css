@@ -27,7 +27,7 @@ body.post-type-rt_request.post-new-php {
 	--rtra-radius-card: 12px;
 	--rtra-radius-input: 8px;
 	--rtra-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-	--rtra-font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+	--rtra-font-mono: ui-monospace, 'SF Mono', Menlo, Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
 }
 
 .rtra-settings-wrap {
