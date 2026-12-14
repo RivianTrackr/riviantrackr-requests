@@ -1449,6 +1449,7 @@ body.post-type-rt_request.post-new-php .postbox .handle-actions .toggle-indicato
 
 /* Duplicates: scan bar, and the requests a group would fold in. */
 .rtra-dupe-scan {
+	padding: 14px 14px 14px 24px;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;

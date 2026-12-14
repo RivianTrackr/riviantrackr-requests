@@ -226,6 +226,27 @@ final class Notifier {
 		);
 	}
 
+	/** @param array<int,array{keep:int,merge:int[],reason:string}> $groups Suggested merges. */
+	public function duplicates( array $groups ): void {
+		$lines = [];
+		foreach ( $groups as $g ) {
+			$lines[] = '• ' . get_the_title( (int) $g['keep'] ) . ' (' . Requests::votes( (int) $g['keep'] ) . ')';
+			foreach ( (array) $g['merge'] as $id ) {
+				$lines[] = '  + ' . get_the_title( (int) $id ) . ' (' . Requests::votes( (int) $id ) . ')';
+			}
+			$lines[] = (string) $g['reason'];
+			$lines[] = '';
+		}
+		array_pop( $lines );
+		$this->owner(
+			/* translators: %d: number of suggested merges */
+			sprintf( _n( '%d possible duplicate on the board', '%d possible duplicates on the board', count( $groups ), 'riviantrackr-requests' ), count( $groups ) ),
+			$lines,
+			Duplicates::url(),
+			__( 'Review and merge', 'riviantrackr-requests' )
+		);
+	}
+
 	/** @param string[] $lines Body lines. */
 	private function owner( string $subject, array $lines, string $link, string $button ): void {
 		self::send(

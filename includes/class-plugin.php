@@ -37,7 +37,7 @@ final class Plugin {
 		( new Seo() )->register_hooks();
 		( new AccountTab( $settings ) )->register_hooks();
 		( new WhatsNew() )->register_hooks();
-		( new Duplicates() )->register_hooks(); // Its scan runs from cron, so not admin only.
+		( new Duplicates( $notifier ) )->register_hooks(); // Its scan runs from cron, so not admin only.
 
 		if ( is_admin() ) {
 			( new Admin( $settings ) )->register_hooks();

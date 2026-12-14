@@ -5,6 +5,7 @@
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
+- Duplicates: the board is scanned every morning at 8 (site time), and the alert address gets one email listing new suggestions. A suggestion is only emailed once. The scan button has room around it, and Duplicates sits above Settings in the menu.
 - Requests → Duplicates: Claude scans every open request and suggests groups to merge, each with a new title and description for the request that stays. Edit the copy, untick any request, then Merge (votes move, the others close as duplicates) or Keep apart (that pair is never suggested again). The scan runs from cron.
 - Request page: names up to three members who voted most recently (first names, the author left out), then the other members and the X and Threads votes as counts. Replaces the X and Threads line when anyone is named.
 - My account, Requests: Your name on requests, on by default, lets members vote without their name shown. Changing it purges the pages that named them.
