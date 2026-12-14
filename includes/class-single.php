@@ -101,8 +101,16 @@ final class Single {
 			<div class="rtr-single__body"><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered post content. ?></div>
 
 			<div class="rtr-single__foot">
+				<?php if ( Rest::editable( $v['status'] ) ) : ?>
+					<button type="button" class="rtr-link" data-rtr-edit="<?php echo esc_attr( (string) $id ); ?>" data-author="<?php echo esc_attr( (string) get_post_field( 'post_author', $id ) ); ?>" hidden><?php esc_html_e( 'Edit', 'riviantrackr-requests' ); ?></button>
+				<?php endif; ?>
 				<button type="button" class="rtr-link" data-rtr-report="request" data-id="<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Report', 'riviantrackr-requests' ); ?></button>
 			</div>
+			<?php
+			if ( Rest::editable( $v['status'] ) ) {
+				echo self::edit_dialog( $id, $v['type'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
+			}
+			?>
 			<?php echo Board::sign_in_dialog(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 			<p class="rtr-toast" role="status" aria-live="polite" data-rtr-toast hidden></p>
 			<template data-rtr-t="reported"><?php esc_html_e( 'Thanks. It’s been sent for a look.', 'riviantrackr-requests' ); ?></template>
@@ -114,6 +122,45 @@ final class Single {
 			// Mediavine reads this marker and skips every ad unit on the page, as on the board page.
 			echo '<div id="mediavine-settings" data-blocklist-all="1"></div>';
 		}
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The author's edit form, in the same dialog shell as What's new. Shown
+	 * only once rtr_state says the reader wrote this request.
+	 */
+	private static function edit_dialog( int $id, string $type ): string {
+		ob_start();
+		?>
+		<dialog class="rtr-dialog rtr-sheet" data-rtr-edit-dialog aria-labelledby="rtr-edit-title">
+			<div class="rtr-sheet__head">
+				<h2 id="rtr-edit-title" class="rtr-sheet__title"><?php esc_html_e( 'Edit your request', 'riviantrackr-requests' ); ?></h2>
+				<button type="button" class="rtr-sheet__close" data-rtr-close aria-label="<?php esc_attr_e( 'Close', 'riviantrackr-requests' ); ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+			</div>
+			<div class="rtr-sheet__body">
+				<form class="rtr-form rtr-form--edit" data-rtr-edit-form data-id="<?php echo esc_attr( (string) $id ); ?>" novalidate>
+					<fieldset class="rtr-pick">
+						<legend><?php esc_html_e( 'Type', 'riviantrackr-requests' ); ?></legend>
+						<div class="rtr-pick__opts">
+							<?php foreach ( Requests::TYPES as $key => $label ) : ?>
+								<label><input type="radio" name="type" value="<?php echo esc_attr( $key ); ?>"<?php checked( $type, $key ); ?>> <span><?php echo esc_html( __( $label, 'riviantrackr-requests' ) ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Fixed set. ?></span></label>
+							<?php endforeach; ?>
+						</div>
+					</fieldset>
+					<label for="rtr-edit-title-field"><?php esc_html_e( 'Title', 'riviantrackr-requests' ); ?></label>
+					<input id="rtr-edit-title-field" name="title" class="rtr-field" maxlength="<?php echo esc_attr( (string) Rest::TITLE_MAX ); ?>" required value="<?php echo esc_attr( (string) get_post_field( 'post_title', $id, 'raw' ) ); ?>">
+					<label for="rtr-edit-details"><?php esc_html_e( 'Details', 'riviantrackr-requests' ); ?></label>
+					<textarea id="rtr-edit-details" name="details" class="rtr-field" rows="6" maxlength="<?php echo esc_attr( (string) Rest::DETAILS_MAX ); ?>" required><?php echo esc_textarea( (string) get_post_field( 'post_content', $id, 'raw' ) ); ?></textarea>
+					<p class="rtr-msg" data-rtr-msg role="alert" hidden></p>
+					<div class="rtr-actions">
+						<button type="submit" class="rtr-btn"><?php esc_html_e( 'Save changes', 'riviantrackr-requests' ); ?></button>
+						<button type="button" class="rtr-btn rtr-btn--ghost" data-rtr-close><?php esc_html_e( 'Cancel', 'riviantrackr-requests' ); ?></button>
+					</div>
+					<p class="rtr-small"><?php esc_html_e( 'You can edit a request until it’s marked Planned. Votes and comments stay.', 'riviantrackr-requests' ); ?></p>
+				</form>
+			</div>
+		</dialog>
+		<?php
 		return (string) ob_get_clean();
 	}
 
