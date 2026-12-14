@@ -1,13 +1,9 @@
 # Changelog
 
-## [1.0.2] - 2026-12-14
-
-### Added
-- Planned tab on the board, between New and Shipped. It lists the requests marked Planned or In early access, newest first, matching the planned count in the header. They stay in Top and New too. On phones the five tabs fit the board width.
-
 ## [1.0.1] - 2026-12-14
 
 ### Added
+- Planned tab on the board, between New and Shipped. It lists the requests marked Planned or In early access, newest first, matching the planned count in the header. They stay in Top and New too. On phones the five tabs fit the board width.
 - Closed tab on the board, after Shipped. Each closed request says why in place of its details: what it was merged into, or the reason and the closed note.
 
 ## [1.0.0] - 2026-12-13
