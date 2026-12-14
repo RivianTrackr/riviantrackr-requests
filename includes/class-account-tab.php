@@ -85,7 +85,7 @@ final class AccountTab {
 			<?php echo self::list( $voted, __( 'You have not voted for anyone else’s request yet.', 'riviantrackr-requests' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 		</div>
 
-		<form class="rtpk-account__block rtpk-account__card rtr-acct-section" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<form class="rtpk-account__block rtr-acct-section rtr-acct-email" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="rtr_email_pref">
 			<?php wp_nonce_field( 'rtr_email_pref' ); ?>
 			<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Email when it ships', 'riviantrackr-requests' ); ?></h4>
