@@ -1206,3 +1206,31 @@ html:has(.rtr-dialog[open]) {
 	display: flex;
 	gap: 16px;
 }
+
+/* Moderator fields in the edit dialog. */
+.rtr-mod > label {
+	display: block;
+	margin: 18px 0 8px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--rtr-heading);
+}
+
+.rtr-mod {
+	margin-top: 6px;
+	padding-top: 6px;
+	border-top: 1px solid var(--rtr-line);
+}
+
+.rtr-mod .rtr-small {
+	margin: 6px 0 0;
+}
+
+.rtr .rtr-select {
+	appearance: none;
+	padding-right: 36px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23686b71'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	background-size: 16px 16px;
+}

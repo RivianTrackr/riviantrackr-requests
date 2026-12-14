@@ -166,7 +166,7 @@ final class Admin {
 	}
 
 	/** @return int[] The last 30 update posts, plus the linked one. */
-	private static function recent_updates( int $current ): array {
+	public static function recent_updates( int $current ): array {
 		$ids = get_posts(
 			[
 				'post_type'      => 'post',
