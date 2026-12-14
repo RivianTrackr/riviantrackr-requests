@@ -174,7 +174,7 @@ final class Admin {
 			__( 'Votes from elsewhere', 'riviantrackr-requests' ),
 			'rtr-outside',
 			'<input id="rtr-outside" type="number" min="0" max="9999" step="1" name="rtr_votes_outside" class="rtra-input" value="' . esc_attr( (string) Votes::outside( $id ) ) . '">',
-			__( 'Owners who asked for this outside the site, like replies on X. Added to the vote count, and the request says how many.', 'riviantrackr-requests' )
+			__( 'Owners who asked for this outside the site, like replies on X or Threads. Added to the vote count, and the request says how many.', 'riviantrackr-requests' )
 		);
 		$check = $this->check_html( $id );
 		if ( '' !== $check ) {
