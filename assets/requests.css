@@ -543,16 +543,23 @@ html[data-rt-theme="light"] .rtr-link--comment {
 
 /* ───────── Request page ───────── */
 
+/* Same narrow column as the comments below it (Blocksy's narrow container). */
 .rtr-single {
-	margin-bottom: 24px;
+	max-width: 750px;
+	margin: 0 auto 32px;
 }
 
 .rtr-back {
 	display: inline-block;
-	margin-bottom: 12px;
-	font-size: 14px;
+	margin-bottom: 16px;
+	font-size: 13px;
+	font-weight: 500;
 	color: var(--rtr-text-2);
-	text-decoration-thickness: 1px;
+	text-decoration: none;
+}
+
+.rtr-back:hover {
+	color: var(--rtr-accent-text);
 }
 
 .rtr-back::before {
@@ -561,14 +568,38 @@ html[data-rt-theme="light"] .rtr-link--comment {
 
 .rtr-single__head {
 	display: flex;
-	gap: 14px;
-	align-items: center;
-	padding-bottom: 14px;
+	gap: 16px;
+	align-items: flex-start;
+	padding-bottom: 20px;
 	border-bottom: 1px solid var(--rtr-line);
+}
+
+.rtr-single__titles {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.rtr .rtr-single__title {
+	margin: 0 0 10px;
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.8px;
+	color: var(--rtr-heading);
+	overflow-wrap: anywhere;
 }
 
 .rtr-single__head .rtr-meta {
 	margin: 0;
+}
+
+.rtr-single__head .rtr-vote {
+	flex-shrink: 0;
+}
+
+.rtr-meta time {
+	font-family: var(--rtr-mono);
+	font-size: 12px;
 }
 
 .rtr-vote--lg {
@@ -596,7 +627,13 @@ html[data-rt-theme="light"] .rtr-link--comment {
 }
 
 .rtr-single__body {
-	margin-top: 16px;
+	margin-top: 20px;
+	font-size: 16px;
+	line-height: 1.65;
+}
+
+.rtr-single__body > :first-child {
+	margin-top: 0;
 }
 
 .rtr-single__foot {
@@ -988,6 +1025,21 @@ html:has(.rtr-dialog[open]) {
 }
 
 /* ───────── Small screens ───────── */
+
+@media (max-width: 600px) {
+	.rtr .rtr-single__title {
+		font-size: 24px;
+	}
+
+	.rtr-single__head {
+		gap: 12px;
+	}
+
+	.rtr-vote--lg {
+		width: 56px;
+		min-height: 56px;
+	}
+}
 
 @media (max-width: 480px) {
 	.rtr-head .rtr-btn {

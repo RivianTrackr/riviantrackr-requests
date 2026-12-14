@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.3] - 2026-12-14
+
+### Changed
+- Request pages draw their own header: Blocksy's hero (title plus uppercase author and date) is turned off for `rt_request` through `blocksy:hero:custom-source`, and the plugin prints the back link, the vote button beside the h1, then type, status, vehicle, who posted it and the date. The whole request sits in a 750px column, the same width as the comment section below it.
+
 ## [0.1.2] - 2026-12-14
 
 ### Changed
