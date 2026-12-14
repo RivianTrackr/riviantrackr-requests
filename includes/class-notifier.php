@@ -8,7 +8,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Plain-text emails through wp_mail (Brevo via WP Mail SMTP on the site).
+ * Emails in the passkeys plugin's branded template (logo, palette, gold
+ * button, its from address), or plain text through wp_mail when that plugin
+ * is inactive. Brevo sends them via WP Mail SMTP on the site.
  * Members get one email when something they posted or voted for ships,
  * unless they turned it off in My account. The owner hears about held
  * requests, reports and release-note matches.
@@ -44,9 +46,7 @@ final class Notifier {
 			if ( ! $user instanceof \WP_User || '' === $user->user_email ) {
 				continue;
 			}
-			$body = self::shipped_body( $view, $user_id === (int) get_post_field( 'post_author', $id ), Settings::account_url() . '#requests' );
-			/* translators: %s: request title */
-			wp_mail( $user->user_email, sprintf( __( 'Shipped: %s', 'riviantrackr-requests' ), $view['title'] ), $body );
+			self::send( $user->user_email, self::shipped_mail( $view, $user_id === (int) get_post_field( 'post_author', $id ), Settings::account_url() . '#requests' ) );
 		}
 	}
 
@@ -61,27 +61,86 @@ final class Notifier {
 		return array_values( array_filter( $ids, static fn( int $id ): bool => ! get_user_meta( $id, self::OPT_OUT_META, true ) ) );
 	}
 
-	/** The member email. Pure apart from translation. */
-	public static function shipped_body( array $view, bool $is_author, string $prefs_url ): string {
-		$lines   = [];
-		$lines[] = $is_author
+	/**
+	 * The member email: subject, body, button and the stop link. Pure apart
+	 * from translation.
+	 *
+	 * @param array<string,mixed> $view Requests::view().
+	 * @return array<string,string>
+	 */
+	public static function shipped_mail( array $view, bool $is_author, string $prefs_url ): array {
+		$body = $is_author
 			/* translators: 1: request title, 2: status like "Shipped in 2026.42" */
 			? sprintf( __( 'Good news. Your request "%1$s" is now marked %2$s.', 'riviantrackr-requests' ), $view['title'], $view['status_label'] )
 			/* translators: 1: request title, 2: status like "Shipped in 2026.42" */
 			: sprintf( __( 'Good news. "%1$s", which you voted for, is now marked %2$s.', 'riviantrackr-requests' ), $view['title'], $view['status_label'] );
-		if ( '' !== $view['update_url'] ) {
-			$lines[] = '';
-			$lines[] = __( 'Release notes:', 'riviantrackr-requests' ) . ' ' . $view['update_url'];
+		if ( '' !== (string) ( $view['update_url'] ?? '' ) ) {
+			$body .= "\n\n" . __( 'Release notes:', 'riviantrackr-requests' ) . ' ' . $view['update_url'];
 		} elseif ( '' !== (string) ( $view['source_url'] ?? '' ) ) {
-			$lines[] = '';
-			$lines[] = __( 'Where we saw it:', 'riviantrackr-requests' ) . ' ' . $view['source_url'];
+			$body .= "\n\n" . __( 'Where we saw it:', 'riviantrackr-requests' ) . ' ' . $view['source_url'];
 		}
-		$lines[] = '';
-		$lines[] = __( 'The request:', 'riviantrackr-requests' ) . ' ' . $view['url'];
-		$lines[] = '';
-		$lines[] = '--';
-		$lines[] = __( 'You get one email when something you posted or voted for ships. Turn these off here:', 'riviantrackr-requests' ) . ' ' . $prefs_url;
-		return implode( "\n", $lines );
+		return [
+			/* translators: %s: request title */
+			'subject'     => sprintf( __( 'Shipped: %s', 'riviantrackr-requests' ), $view['title'] ),
+			'body'        => $body,
+			'link'        => (string) $view['url'],
+			'button'      => __( 'View request', 'riviantrackr-requests' ),
+			'footnote'    => __( 'You get one email when something you posted or voted for ships.', 'riviantrackr-requests' ),
+			'unsubscribe' => $prefs_url,
+		];
+	}
+
+	/**
+	 * The member email as plain text. Pure apart from translation.
+	 *
+	 * @param array<string,mixed> $view Requests::view().
+	 */
+	public static function shipped_body( array $view, bool $is_author, string $prefs_url ): string {
+		return self::plain( self::shipped_mail( $view, $is_author, $prefs_url ) );
+	}
+
+	/**
+	 * Plain-text version of a mail. Pure apart from translation.
+	 *
+	 * @param array<string,string> $mail subject, body, link, button, footnote, unsubscribe.
+	 */
+	public static function plain( array $mail ): string {
+		$text = (string) ( $mail['body'] ?? '' );
+		if ( '' !== (string) ( $mail['link'] ?? '' ) ) {
+			$text .= "\n\n" . ( '' !== (string) ( $mail['button'] ?? '' ) ? $mail['button'] . ': ' : '' ) . $mail['link'];
+		}
+		if ( '' !== (string) ( $mail['footnote'] ?? '' ) ) {
+			$text .= "\n\n--\n" . $mail['footnote'];
+		}
+		if ( '' !== (string) ( $mail['unsubscribe'] ?? '' ) ) {
+			$text .= ' ' . __( 'Turn these off here:', 'riviantrackr-requests' ) . ' ' . $mail['unsubscribe'];
+		}
+		return $text . "\n";
+	}
+
+	/**
+	 * Send in the passkeys plugin's branded template, or as plain text.
+	 *
+	 * @param array<string,string> $mail subject, body, link, button, footnote, unsubscribe.
+	 */
+	private static function send( string $to, array $mail ): bool {
+		if ( class_exists( \RivianTrackr\Passkeys\Plugin::class ) && method_exists( \RivianTrackr\Passkeys\Plugin::class, 'invites' ) ) {
+			try {
+				$invites  = \RivianTrackr\Passkeys\Plugin::instance()->invites();
+				$rendered = $invites->render_branded( $mail );
+				return $invites->deliver(
+					[
+						'to'      => $to,
+						'subject' => $rendered['subject'],
+						'message' => $rendered['html'],
+						'headers' => [ 'Content-Type: text/html; charset=UTF-8' ],
+					]
+				);
+			} catch ( \Throwable $e ) {
+				unset( $e ); // Fall through to plain text.
+			}
+		}
+		return wp_mail( $to, (string) ( $mail['subject'] ?? '' ), self::plain( $mail ) );
 	}
 
 	/* ───────────────────────── Owner ───────────────────────── */
@@ -97,9 +156,9 @@ final class Notifier {
 				$reason,
 				'',
 				(string) get_post_field( 'post_content', $id ),
-				'',
-				__( 'Review it:', 'riviantrackr-requests' ) . ' ' . admin_url( 'post.php?post=' . $id . '&action=edit' ),
-			]
+			],
+			admin_url( 'post.php?post=' . $id . '&action=edit' ),
+			__( 'Review it', 'riviantrackr-requests' )
 		);
 	}
 
@@ -119,9 +178,9 @@ final class Notifier {
 				sprintf( _n( '%d report so far.', '%d reports so far.', $count, 'riviantrackr-requests' ), $count ),
 				'',
 				wp_strip_all_tags( (string) $text ),
-				'',
-				__( 'Look at it:', 'riviantrackr-requests' ) . ' ' . $link,
-			]
+			],
+			$link,
+			__( 'Look at it', 'riviantrackr-requests' )
 		);
 	}
 
@@ -129,20 +188,30 @@ final class Notifier {
 	public function release_matches( int $update_id, array $matches ): void {
 		$lines = [];
 		foreach ( $matches as $match ) {
-			$lines[] = '- ' . get_the_title( $match['id'] );
-			$lines[] = '  "' . $match['quote'] . '"';
+			$lines[] = '• ' . get_the_title( $match['id'] ) . "\n" . '"' . $match['quote'] . '"';
+			$lines[] = '';
 		}
-		$lines[] = '';
-		$lines[] = __( 'Approve or skip each one:', 'riviantrackr-requests' ) . ' ' . Admin::matches_url();
+		array_pop( $lines );
 		$this->owner(
 			/* translators: 1: number of matches, 2: release title */
 			sprintf( _n( '%1$d request may be covered by %2$s', '%1$d requests may be covered by %2$s', count( $matches ), 'riviantrackr-requests' ), count( $matches ), get_the_title( $update_id ) ),
-			$lines
+			$lines,
+			Admin::matches_url(),
+			__( 'Approve or skip', 'riviantrackr-requests' )
 		);
 	}
 
 	/** @param string[] $lines Body lines. */
-	private function owner( string $subject, array $lines ): void {
-		wp_mail( $this->settings->notify_email(), '[Owner requests] ' . $subject, implode( "\n", $lines ) );
+	private function owner( string $subject, array $lines, string $link, string $button ): void {
+		self::send(
+			$this->settings->notify_email(),
+			[
+				'subject'  => $subject,
+				'body'     => implode( "\n", $lines ),
+				'link'     => $link,
+				'button'   => $button,
+				'footnote' => __( 'Sent by Owner requests on RivianTrackr.', 'riviantrackr-requests' ),
+			]
+		);
 	}
 }

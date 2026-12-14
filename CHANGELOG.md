@@ -6,6 +6,7 @@ First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
 - Hardware request type next to Bug and Wish: a radio in the post form, a Hardware chip on the board, and a type in the editor. Hardware can be marked Shipped with a source link instead of a software release (the tag and the request page link to the source, and the ship email says where we saw it). In early access still needs a release. The release-notes check skips hardware requests.
+- Board emails (the ship email to members, and the owner's alerts for held requests, reports and release matches) use the passkeys plugin's branded template through `Plugin::instance()->invites()->render_branded()` and `deliver()`: logo, palette, a gold button (View request, Review it, Look at it, Approve or skip), its from address, and a Stop these emails link to My account on the ship email. Plain text through `wp_mail` when passkeys is inactive. Owner alert subjects drop the `[Owner requests]` prefix.
 - `Requests::status_link()` picks the status tag link (release, or the source for shipped hardware). `Requests::index()` rows carry `type`.
 
 ### Changed
