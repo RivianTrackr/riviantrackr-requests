@@ -692,18 +692,7 @@ final class Admin {
 		if ( $from === $to || ! current_user_can( 'edit_post', $from ) || ! current_user_can( 'edit_post', $to ) || PostType::TYPE !== get_post_type( $to ) ) {
 			wp_die( esc_html__( 'Those requests can’t be merged.', 'riviantrackr-requests' ), 403 );
 		}
-		Votes::move( $from, $to );
-		update_post_meta( $from, Requests::META_DUPE_OF, $to );
-		update_post_meta( $from, '_rtr_closed_reason', 'duplicate' );
-		Requests::set_status( $from, 'closed' );
-		if ( 'pending' === get_post_status( $from ) ) {
-			wp_update_post(
-				[
-					'ID'          => $from,
-					'post_status' => 'publish',
-				]
-			);
-		}
+		Requests::merge( $from, $to );
 		wp_safe_redirect( add_query_arg( 'rtr_merged', 1, admin_url( 'edit.php?post_type=' . PostType::TYPE ) ) );
 		exit;
 	}
@@ -736,7 +725,7 @@ final class Admin {
 		$ours = PostType::TYPE === ( get_current_screen()->post_type ?? '' );
 		$list = 'edit.php' === $hook && $ours;
 		$edit = in_array( $hook, [ 'post.php', 'post-new.php' ], true ) && $ours;
-		if ( ! $list && ! $edit && ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) ) {
+		if ( ! $list && ! $edit && ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) && ! str_ends_with( $hook, '_page_rtr-duplicates' ) ) {
 			return;
 		}
 		if ( $edit ) {

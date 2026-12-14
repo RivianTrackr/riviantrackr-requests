@@ -1446,3 +1446,32 @@ body.post-type-rt_request.post-new-php .postbox .handle-actions .toggle-indicato
 	font-size: 13px;
 	color: var(--rtra-text-secondary);
 }
+
+/* Duplicates: scan bar, and the requests a group would fold in. */
+.rtra-dupe-scan {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.rtra-dupe-scan .rtra-field-description {
+	margin: 0;
+}
+
+.rtra-dupe .rtra-section-header h2 .rtra-field-description {
+	font-size: 13px;
+	font-weight: 400;
+	margin-left: 6px;
+}
+
+.rtra-dupe__from {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.rtra-dupe__from .rtra-field-description {
+	margin-left: 6px;
+}
