@@ -101,7 +101,7 @@ final class Requests {
 		];
 	}
 
-	/** Shipped and closed requests leave the main list for the Shipped tab. Pure. */
+	/** Shipped and closed requests leave the main list. Shipped ones go to the Shipped tab, closed ones leave the board. Pure. */
 	public static function is_done( string $status ): bool {
 		return in_array( $status, [ 'shipped', 'closed' ], true );
 	}
