@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0] - 2026-12-14
+
+### Added
+- The poster gets an email when their held request is approved ("Your request is live") and when it's closed or merged, with the reason and the closed note. Sent from cron a minute later, once each (`_rtr_approved_mailed`, `_rtr_closed_mailed`), skipped for editors and anyone who turned email off. A held request merged away gets only the closed email.
+
+### Changed
+- My account: the email setting is now Email updates, covering approved, closed and shipped.
+
 ## [1.1.6] - 2026-12-14
 
 ### Removed

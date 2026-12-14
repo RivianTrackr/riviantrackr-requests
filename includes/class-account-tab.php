@@ -89,11 +89,11 @@ final class AccountTab {
 		<form class="rtpk-account__block rtr-acct-section rtr-acct-email" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="rtr_email_pref">
 			<?php wp_nonce_field( 'rtr_email_pref' ); ?>
-			<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Email when it ships', 'riviantrackr-requests' ); ?></h4>
-			<p class="rtpk-account__desc"><?php esc_html_e( 'One email when a request you posted or voted for ships, with a link to the release notes. Nothing else.', 'riviantrackr-requests' ); ?></p>
+			<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Email updates', 'riviantrackr-requests' ); ?></h4>
+			<p class="rtpk-account__desc"><?php esc_html_e( 'When a request you posted is approved or closed, and when one you posted or voted for ships. Nothing else.', 'riviantrackr-requests' ); ?></p>
 			<label class="rtpk-garage__check rtr-acct-check">
 				<input type="checkbox" name="email_on" value="1"<?php checked( $email_on ); ?>>
-				<span><?php esc_html_e( 'Email me when something I posted or voted for ships', 'riviantrackr-requests' ); ?></span>
+				<span><?php esc_html_e( 'Email me about requests I posted or voted for', 'riviantrackr-requests' ); ?></span>
 			</label>
 			<div class="rtpk-account__actions">
 				<button type="submit" class="rtpk-btn rtpk-btn--primary"><?php esc_html_e( 'Save', 'riviantrackr-requests' ); ?></button>

@@ -131,6 +131,17 @@ final class RequestsTest extends TestCase {
 		$this->assertStringContainsString( 'View request: https://riviantrackr.com/requests/frunk/', Notifier::plain( $mail ) );
 	}
 
+	public function test_approved_and_closed_emails(): void {
+		$view = [ 'title' => 'Bigger frunk', 'url' => 'https://riviantrackr.com/requests/frunk/' ];
+		$mail = Notifier::approved_mail( $view, 'https://riviantrackr.com/account/#requests' );
+		$this->assertSame( 'Your request is live: Bigger frunk', $mail['subject'] );
+		$this->assertSame( 'https://riviantrackr.com/requests/frunk/', $mail['link'] );
+		$mail = Notifier::closed_mail( $view, 'Merged into “Frunk space”.', 'https://riviantrackr.com/account/#requests' );
+		$this->assertSame( "Your request \"Bigger frunk\" was closed.\n\nMerged into “Frunk space”.", $mail['body'] );
+		$this->assertSame( 'https://riviantrackr.com/account/#requests', $mail['unsubscribe'] );
+		$this->assertStringNotContainsString( '—', Notifier::plain( $mail ) );
+	}
+
 	public function test_whats_new_file_parses(): void {
 		$releases = WhatsNew::parse( (string) file_get_contents( RTR_DIR . 'WHATS-NEW.md' ) );
 		$this->assertNotEmpty( $releases );
