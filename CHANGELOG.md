@@ -5,6 +5,7 @@
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
+- Closed note: an optional one-line note (up to 280 characters) on a closed request, set in wp-admin or the moderator panel on the request page, shown after the closed reason.
 - Removed the Hardware type. The board is software only: no Hardware filter or post option, and the five hardware requests were moved to the trash. A request saved with an unknown type reads as a wish.
 - Closed requests no longer show on the Shipped tab. They're left off the board, and their own pages still load with the closed note.
 - Every member's new request is held for approval, not only their first. Editors' own requests still go live. The post form and the thanks message say so.

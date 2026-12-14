@@ -25,6 +25,9 @@ final class Requests {
 	public const META_REPORTS   = '_rtr_reports';
 	public const META_OUTSIDE   = '_rtr_votes_outside';
 
+	public const META_CLOSED_NOTE = '_rtr_closed_note';
+	public const CLOSED_NOTE_MAX  = 280;
+
 	public const INDEX_TRANSIENT = 'rtr_index';
 
 	public const TYPES = [
@@ -98,6 +101,17 @@ final class Requests {
 			'url'   => (string) get_post_meta( $id, self::META_SRC_URL, true ),
 			'label' => (string) get_post_meta( $id, self::META_SRC_LABEL, true ),
 		];
+	}
+
+	/** A one-line note shown on a closed request, trimmed to CLOSED_NOTE_MAX. Pure apart from sanitizing. */
+	public static function clean_closed_note( string $note ): string {
+		return trim( mb_substr( sanitize_text_field( $note ), 0, self::CLOSED_NOTE_MAX ) );
+	}
+
+	/** Saves the closed note, or removes it when empty. */
+	public static function set_closed_note( int $id, string $note ): void {
+		$note = self::clean_closed_note( $note );
+		'' !== $note ? update_post_meta( $id, self::META_CLOSED_NOTE, $note ) : delete_post_meta( $id, self::META_CLOSED_NOTE );
 	}
 
 	/** Shipped and closed requests leave the main list. Shipped ones go to the Shipped tab, closed ones leave the board. Pure. */

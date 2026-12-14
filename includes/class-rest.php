@@ -296,7 +296,7 @@ final class Rest {
 	/**
 	 * The author changes the type, title or details of their own request.
 	 * Moderators can edit any request at any status, and also send status,
-	 * update_id, source_url, source_label and closed_reason. Votes,
+	 * update_id, source_url, source_label, closed_reason and closed_note. Votes,
 	 * comments and the slug stay.
 	 */
 	public function edit( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
@@ -333,6 +333,7 @@ final class Rest {
 			'' !== $url ? update_post_meta( $id, Requests::META_SRC_URL, $url ) : delete_post_meta( $id, Requests::META_SRC_URL );
 			'' !== $label ? update_post_meta( $id, Requests::META_SRC_LABEL, $label ) : delete_post_meta( $id, Requests::META_SRC_LABEL );
 			in_array( $reason, [ 'duplicate', 'fixed', 'off_topic' ], true ) ? update_post_meta( $id, '_rtr_closed_reason', $reason ) : delete_post_meta( $id, '_rtr_closed_reason' );
+			Requests::set_closed_note( $id, (string) $request->get_param( 'closed_note' ) );
 		}
 		$saved = wp_update_post(
 			[
