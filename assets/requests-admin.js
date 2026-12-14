@@ -1,9 +1,16 @@
 /**
- * Owner requests list: fill the Quick Edit type, status and vehicle fields
+ * Owner requests list: a one-line description under the title, and fill the Quick Edit type, status and vehicle fields
  * from the hidden data in each row's Status column.
  */
 (() => {
 	'use strict';
+	const title = document.querySelector('.wrap h1.wp-heading-inline');
+	if (title && window.rtrAdminSubtitle) {
+		const sub = document.createElement('p');
+		sub.className = 'rtra-subtitle';
+		sub.textContent = window.rtrAdminSubtitle;
+		(document.querySelector('.wrap .page-title-action') || title).after(sub);
+	}
 	if (!window.inlineEditPost) {
 		return;
 	}
