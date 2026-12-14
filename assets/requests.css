@@ -1685,41 +1685,103 @@ html:has(.rtr-dialog[open]) {
 	}
 }
 
-/* A reply from RivianTrackr under the request: a raised card with a brass label. */
+/* A reply from RivianTrackr under the request: the same box as the update notes in articles. */
 .rtr-official {
 	margin-top: 20px;
-	padding: 14px 16px;
-	border: 1px solid var(--rtr-line);
-	border-left: 3px solid var(--rtr-gold);
-	border-radius: 10px;
-	background: var(--rtr-raised);
-	font-size: 15px;
-	line-height: 1.6;
+	padding: 18px 22px;
+	border: 1px solid color-mix(in srgb, var(--rtr-gold) 35%, transparent);
+	border-left: 4px solid var(--rtr-gold);
+	border-radius: 12px;
+	background: color-mix(in srgb, var(--rtr-gold) 8%, transparent);
 	color: var(--rtr-text);
 }
 
 .rtr-official__label {
-	margin: 0 0 4px;
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--rtr-accent-text);
+	display: inline-block;
+	margin: 0 0 10px;
+	padding: 4px 10px;
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--rtr-gold) 14%, transparent);
+	color: color-mix(in srgb, var(--rtr-gold) 50%, currentColor);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
 }
 
 .rtr-official p {
-	margin: 0 0 8px;
+	margin: 0 0 10px;
+	font-size: 16px;
+	line-height: 1.6;
 }
 
 .rtr-official p:last-child {
 	margin-bottom: 0;
 }
 
+/* Follow, Edit and Report: outlined pills, Report on the right. */
+.rtr .rtr-single__foot {
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 20px;
+}
+
+.rtr .rtr-single__foot .rtr-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 8px 16px;
+	border: 1px solid var(--rtr-line-strong);
+	border-radius: 20px;
+	background: transparent;
+	color: var(--rtr-text);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.rtr .rtr-single__foot .rtr-link[hidden] {
+	display: none;
+}
+
+.rtr .rtr-single__foot .rtr-link:hover {
+	border-color: var(--rtr-gold);
+}
+
+.rtr .rtr-single__foot .rtr-report {
+	margin-left: auto;
+}
+
+.rtr .rtr-single__foot svg {
+	flex: none;
+}
+
 /* Follow: one button, two labels. */
+.rtr-follow span {
+	align-items: center;
+	gap: 8px;
+}
+
+.rtr-follow[aria-pressed="false"] .rtr-follow__off,
+.rtr-follow[aria-pressed="true"] .rtr-follow__on {
+	display: inline-flex;
+}
 
 .rtr-follow[aria-pressed="false"] .rtr-follow__on,
 .rtr-follow[aria-pressed="true"] .rtr-follow__off {
 	display: none;
 }
 
-.rtr-follow[aria-pressed="true"] {
+.rtr .rtr-single__foot .rtr-follow[aria-pressed="true"] {
+	border-color: color-mix(in srgb, var(--rtr-gold) 55%, transparent);
+	background: var(--rtr-tint);
 	color: var(--rtr-accent-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rtr .rtr-single__foot .rtr-link {
+		transition: none;
+	}
 }
