@@ -112,6 +112,7 @@ final class Rest {
 			return self::slow_down();
 		}
 		$count = $on ? Votes::add( $id, $user->ID ) : Votes::remove( $id, $user->ID );
+		Cache::purge_post( $id ); // The page names recent voters.
 
 		$note      = trim( sanitize_textarea_field( (string) $request->get_param( 'note' ) ) );
 		$commented = false;
