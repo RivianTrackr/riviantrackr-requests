@@ -251,6 +251,25 @@ final class Requests {
 		return $out;
 	}
 
+	/**
+	 * Fold one request into another: its votes move over (members who voted
+	 * for both keep one vote), and it closes as a duplicate that links there.
+	 */
+	public static function merge( int $from, int $to ): void {
+		Votes::move( $from, $to );
+		update_post_meta( $from, self::META_DUPE_OF, $to );
+		update_post_meta( $from, '_rtr_closed_reason', 'duplicate' );
+		self::set_status( $from, 'closed' );
+		if ( 'pending' === get_post_status( $from ) ) {
+			wp_update_post(
+				[
+					'ID'          => $from,
+					'post_status' => 'publish',
+				]
+			);
+		}
+	}
+
 	public static function flush_index(): void {
 		delete_transient( self::INDEX_TRANSIENT );
 	}
