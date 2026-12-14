@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0] - 2026-12-14
+
+First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
+
+### Added
+- Hardware request type next to Bug and Wish: a radio in the post form, a Hardware chip on the board, and a type in the editor. Hardware can be marked Shipped with a source link instead of a software release (the tag and the request page link to the source, and the ship email says where we saw it). In early access still needs a release. The release-notes check skips hardware requests.
+- `Requests::status_link()` picks the status tag link (release, or the source for shipped hardware). `Requests::index()` rows carry `type`.
+
+### Changed
+- Board intro now reads "a Rivian software bug, a software feature or a hardware change you want."
+- The editor's "Planned source" field is now "Source".
+- What's new (`WHATS-NEW.md`) holds a single 1.0.0 entry that sums up the board for readers. The developer history below stays.
+
 ## [0.1.4] - 2026-12-14
 
 ### Changed

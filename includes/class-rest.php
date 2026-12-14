@@ -372,7 +372,7 @@ final class Rest {
 	 * @return array{type:string,title:string,details:string}|\WP_Error
 	 */
 	public static function validate( string $type, string $title, string $details ): array|\WP_Error {
-		$type    = 'bug' === $type ? 'bug' : 'wish';
+		$type    = isset( Requests::TYPES[ $type ] ) ? $type : 'wish';
 		$title   = trim( (string) preg_replace( '/\s+/u', ' ', sanitize_text_field( $title ) ) );
 		$details = trim( sanitize_textarea_field( $details ) );
 		if ( mb_strlen( $title ) < self::TITLE_MIN || mb_strlen( $title ) > self::TITLE_MAX ) {
