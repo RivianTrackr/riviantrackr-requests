@@ -1,47 +1,20 @@
 # Changelog
 
-## [1.2.0] - 2026-12-14
-
-### Added
-- The poster gets an email when their held request is approved ("Your request is live") and when it's closed or merged, with the reason and the closed note. Sent from cron a minute later, once each (`_rtr_approved_mailed`, `_rtr_closed_mailed`), skipped for editors and anyone who turned email off. A held request merged away gets only the closed email.
-
-### Changed
-- My account: the email setting is now Email updates, covering approved, closed and shipped.
-
-## [1.1.6] - 2026-12-14
-
-### Removed
-- The Closed tab. Closed and merged requests leave the board again; each keeps its own page, which says why it was closed. `?tab=closed` falls back to Top. Taken out of What's new too.
-
-## [1.1.5] - 2026-12-14
-
-### Fixed
-- The report note's hint only shows when Duplicate is picked, and now reads "Paste a link to the original request".
-
-## [1.1.4] - 2026-12-14
-
-### Added
-- Report asks why. A dialog offers Duplicate, Already in the software, Hardware, not software, Spam or an ad, Rude or offensive and Something else (comments get the last three), plus an optional note. The reason and note are in the report email, in the request's edit box with who sent it, and on the Reported list. Stored per member in `_rtr_report_why`, cleared with the reports.
-
-## [1.1.3] - 2026-12-14
-
-### Changed
-- A Planned (or sourced Shipped) request now reads "Planned – your message" instead of "Planned, according to …". The source text is shown as written, followed by a Source link when there's a link. A link with no text shows its site name.
-
-## [1.1.2] - 2026-12-14
-
-### Added
-- Closed because: Hardware. The request page and its row on the Closed tab say "Closed. This board is for software, and this asks for a hardware change."
-
-## [1.1.1] - 2026-12-14
-
-### Added
-- Vehicle filter on the board, after Bugs and Wishes: All vehicles (default), R1T, R1S or R2. Requests for every model show under each one. `?vehicle=R2` links straight to it.
-
 ## [1.1.0] - 2026-12-14
 
 ### Added
 - Requests → Tidy up: Claude reads the open and held requests and suggests a clearer title and description for the ones that need it, keeping the owner's meaning and voice. Each suggestion shows the current text, with the new title and description to edit, then Apply or Skip. A skipped or tidied request isn't suggested again until its wording changes. The owner's original wording is kept on the request (`_rtr_original`), and Restore original on its edit screen puts it back. The scan runs from cron.
+- Vehicle filter on the board, after Bugs and Wishes: All vehicles (default), R1T, R1S or R2. Requests for every model show under each one. `?vehicle=R2` links straight to it.
+- Closed because: Hardware. The request page says "Closed. This board is for software, and this asks for a hardware change."
+- Report asks why. A dialog offers Duplicate, Already in the software, Hardware, not software, Spam or an ad, Rude or offensive and Something else (comments get the last three), plus an optional note, with a hint to paste the original's link when Duplicate is picked. The reason and note are in the report email, in the request's edit box with who sent it, and on the Reported list. Stored per member in `_rtr_report_why`, cleared with the reports.
+- The poster gets an email when their held request is approved ("Your request is live") and when it's closed or merged, with the reason and the closed note. Sent from cron a minute later, once each (`_rtr_approved_mailed`, `_rtr_closed_mailed`), skipped for editors and anyone who turned email off. A held request merged away gets only the closed email.
+
+### Changed
+- A Planned (or sourced Shipped) request reads "Planned – your message" instead of "Planned, according to …". The source text is shown as written, followed by a Source link when there's a link. A link with no text shows its site name.
+- My account: the email setting is now Email updates, covering approved, closed and shipped.
+
+### Removed
+- The Closed tab added in 1.0.1. Closed and merged requests stay off the board; each keeps its own page, which says why it was closed. `?tab=closed` falls back to Top.
 
 ## [1.0.1] - 2026-12-14
 
