@@ -353,6 +353,11 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	text-overflow: ellipsis;
 }
 
+/* A closed row's reason is the point of the row, so it wraps instead of cutting off. */
+.rtr-row[data-status="closed"] .rtr-row__desc {
+	white-space: normal;
+}
+
 .rtr-meta {
 	display: flex;
 	flex-wrap: wrap;
