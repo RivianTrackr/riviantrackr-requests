@@ -19,7 +19,11 @@ final class Duplicates {
 	public const SCAN_OPTION  = 'riviantrackr_requests_dupe_scan';
 	public const APART_OPTION = 'riviantrackr_requests_dupe_apart';
 	public const SCAN_EVENT   = 'riviantrackr_requests_dupe_scan';
+	public const DAILY_EVENT  = 'riviantrackr_requests_dupe_daily';
+	public const SENT_OPTION  = 'riviantrackr_requests_dupe_sent';
 	private const CAP         = 'edit_others_posts';
+
+	public function __construct( private Notifier $notifier ) {}
 
 	public static function url(): string {
 		return admin_url( 'edit.php?post_type=' . PostType::TYPE . '&page=rtr-duplicates' );
@@ -31,6 +35,43 @@ final class Duplicates {
 		add_action( 'admin_post_rtr_dupe_merge', [ $this, 'merge' ] );
 		add_action( 'admin_post_rtr_dupe_apart', [ $this, 'apart' ] );
 		add_action( self::SCAN_EVENT, [ $this, 'scan' ] );
+		add_action( self::DAILY_EVENT, [ $this, 'daily' ] );
+		add_action( 'init', [ $this, 'schedule' ] );
+	}
+
+	/** Every morning at 8 (site time zone). */
+	public function schedule(): void {
+		if ( ! wp_next_scheduled( self::DAILY_EVENT ) ) {
+			$next = new \DateTimeImmutable( 'tomorrow 08:00', wp_timezone() );
+			wp_schedule_event( $next->getTimestamp(), 'daily', self::DAILY_EVENT );
+		}
+	}
+
+	/** One key per group, so the same suggestion is only emailed once. Pure. */
+	public static function key( array $group ): string {
+		$ids = array_map( 'intval', (array) $group['merge'] );
+		sort( $ids );
+		return (int) $group['keep'] . ':' . implode( ',', $ids );
+	}
+
+	/** Cron, daily: scan, and email the owner about groups not mailed before. */
+	public function daily(): void {
+		if ( ! Claude::available() ) {
+			return;
+		}
+		$this->scan();
+		$state = self::state();
+		if ( 'done' !== $state['state'] ) {
+			return;
+		}
+		$sent = get_option( self::SENT_OPTION, [] );
+		$sent = is_array( $sent ) ? $sent : [];
+		$new  = array_values( array_filter( $state['groups'], static fn( array $g ): bool => ! in_array( self::key( $g ), $sent, true ) ) );
+		if ( [] === $new ) {
+			return;
+		}
+		$this->notifier->duplicates( $new );
+		update_option( self::SENT_OPTION, array_slice( array_merge( $sent, array_map( [ self::class, 'key' ], $new ) ), -300 ), false );
 	}
 
 	/** @return array{state:string,time:int,groups:array<int,array<string,mixed>>,error:string} */
@@ -74,14 +115,23 @@ final class Duplicates {
 	}
 
 	public function menu(): void {
-		$count = count( self::live_groups( self::state()['groups'] ) );
+		global $submenu;
+		$count    = count( self::live_groups( self::state()['groups'] ) );
+		$parent   = 'edit.php?post_type=' . PostType::TYPE;
+		$position = null;
+		foreach ( array_values( (array) ( $submenu[ $parent ] ?? [] ) ) as $i => $item ) {
+			if ( 'rtr-settings' === ( $item[2] ?? '' ) ) {
+				$position = $i;
+			}
+		}
 		add_submenu_page(
 			'edit.php?post_type=' . PostType::TYPE,
 			__( 'Duplicates', 'riviantrackr-requests' ),
 			__( 'Duplicates', 'riviantrackr-requests' ) . ( $count > 0 ? ' <span class="awaiting-mod">' . (int) $count . '</span>' : '' ),
 			self::CAP,
 			'rtr-duplicates',
-			[ $this, 'render' ]
+			[ $this, 'render' ],
+			$position
 		);
 	}
 
@@ -222,7 +272,7 @@ final class Duplicates {
 			<?php endif; ?>
 			<div class="rtra-header">
 				<h1><?php esc_html_e( 'Duplicates', 'riviantrackr-requests' ); ?></h1>
-				<p><?php esc_html_e( 'Claude reads every open request and suggests ones to merge, with a new title and description for the one that stays. Edit the copy if you like, untick any request that should stay, then merge. Votes move over and the others close as duplicates that link to it.', 'riviantrackr-requests' ); ?></p>
+				<p><?php esc_html_e( 'Claude reads every open request and suggests ones to merge, with a new title and description for the one that stays. Edit the copy if you like, untick any request that should stay, then merge. Votes move over and the others close as duplicates that link to it. The board is also scanned every morning at 8, with an email when something new turns up.', 'riviantrackr-requests' ); ?></p>
 			</div>
 
 			<?php if ( isset( $_GET['merged'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
