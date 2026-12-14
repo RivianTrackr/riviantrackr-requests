@@ -462,11 +462,11 @@
 		const shown = rows.filter((row) => {
 			const status = row.dataset.status;
 			const ok =
-				// Planned (with In early access, like the header count), Shipped and Closed list only those; Top and New list everything not shipped or closed.
+				// Planned (with In early access, like the header count) and Shipped list only those; Top and New list everything not shipped.
 				(view.tab === 'planned'
 					? status === 'planned' || status === 'early'
-					: ['shipped', 'closed'].includes(view.tab)
-						? status === view.tab
+					: view.tab === 'shipped'
+						? status === 'shipped'
 						: status !== 'shipped' && status !== 'closed') &&
 				(!view.type || row.dataset.type === view.type) &&
 				// A request with no models picked is for every model, so it shows under each one.
@@ -489,7 +489,7 @@
 		btn.textContent = btn.dataset.label.replace('%d', String(Math.min(PAGE, shown.length - view.limit)));
 		$('[data-rtr-empty]').hidden = shown.length > 0;
 		$$('[data-rtr-empty-for]').forEach((el) => {
-			el.hidden = el.dataset.rtrEmptyFor !== (['planned', 'shipped', 'closed'].includes(view.tab) ? view.tab : 'open');
+			el.hidden = el.dataset.rtrEmptyFor !== (['planned', 'shipped'].includes(view.tab) ? view.tab : 'open');
 		});
 	}
 
@@ -501,7 +501,7 @@
 
 	if (board) {
 		const initial = new URL(window.location.href).searchParams.get('tab');
-		if (['new', 'planned', 'shipped', 'closed'].includes(initial)) {
+		if (['new', 'planned', 'shipped'].includes(initial)) {
 			view.tab = initial;
 			$$('[data-rtr-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rtrTab === initial)));
 		}

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.6] - 2026-12-14
+
+### Removed
+- The Closed tab. Closed and merged requests leave the board again; each keeps its own page, which says why it was closed. `?tab=closed` falls back to Top. Taken out of What's new too.
+
 ## [1.1.5] - 2026-12-14
 
 ### Fixed
