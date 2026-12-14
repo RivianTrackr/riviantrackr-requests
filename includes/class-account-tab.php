@@ -21,6 +21,9 @@ final class AccountTab {
 		add_action( 'admin_post_rtr_email_pref', [ $this, 'save_pref' ] );
 	}
 
+	/** Rows shown per section before "Show all". */
+	private const SHOWN = 5;
+
 	/**
 	 * @param array<int,array<string,mixed>> $tabs Tabs in display order.
 	 * @param \WP_User|null                  $user The member.
@@ -112,7 +115,7 @@ final class AccountTab {
 		}
 		$format = (string) get_option( 'date_format' );
 		$html   = '<ul class="rtpk-account__list">';
-		foreach ( $ids as $id ) {
+		foreach ( $ids as $i => $id ) {
 			$v       = Requests::view( $id );
 			$pending = 'pending' === get_post_status( $id );
 			$badge   = $pending ? '' : match ( $v['status'] ) {
@@ -129,7 +132,7 @@ final class AccountTab {
 				$meta[] = sprintf( __( 'Posted %s', 'riviantrackr-requests' ), mysql2date( $format, get_date_from_gmt( $v['date'] ) ) );
 			}
 
-			$html .= '<li class="rtpk-account__item">';
+			$html .= '<li class="rtpk-account__item"' . ( $i >= self::SHOWN ? ' data-rtr-extra hidden' : '' ) . '>';
 			/* translators: %d: number of votes */
 			$html .= '<span class="rtpk-account__thumb rtr-acct-votes" aria-label="' . esc_attr( sprintf( _n( '%d vote', '%d votes', $v['votes'], 'riviantrackr-requests' ), $v['votes'] ) ) . '"><strong aria-hidden="true">' . esc_html( number_format_i18n( $v['votes'] ) ) . '</strong><span aria-hidden="true">' . esc_html( _n( 'vote', 'votes', $v['votes'], 'riviantrackr-requests' ) ) . '</span></span>';
 			$html .= '<div class="rtpk-account__item-body"><div class="rtpk-account__item-head">';
@@ -141,7 +144,13 @@ final class AccountTab {
 			}
 			$html .= '</li>';
 		}
-		return $html . '</ul>';
+		$html .= '</ul>';
+		if ( count( $ids ) > self::SHOWN ) {
+			$html .= '<button type="button" class="rtpk-btn rtpk-btn--ghost rtpk-btn--sm rtr-acct-more" data-rtr-more data-less="' . esc_attr__( 'Show fewer', 'riviantrackr-requests' ) . '" aria-expanded="false">'
+				/* translators: %d: number of requests */
+				. esc_html( sprintf( __( 'Show all %d', 'riviantrackr-requests' ), count( $ids ) ) ) . '</button>';
+		}
+		return $html;
 	}
 
 	public function save_pref(): void {

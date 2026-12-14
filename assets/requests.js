@@ -6,6 +6,19 @@
 (() => {
 	'use strict';
 
+	// Account tab: "Show all" opens the rows past the first few.
+	document.querySelectorAll('[data-rtr-more]').forEach((btn) => {
+		const more = btn.textContent;
+		btn.addEventListener('click', () => {
+			const open = btn.getAttribute('aria-expanded') !== 'true';
+			btn.previousElementSibling.querySelectorAll('[data-rtr-extra]').forEach((li) => {
+				li.hidden = !open;
+			});
+			btn.setAttribute('aria-expanded', String(open));
+			btn.textContent = open ? btn.dataset.less : more;
+		});
+	});
+
 	const root = document.querySelector('[data-rtr-board], [data-rtr-single]');
 	if (!root) {
 		return;
