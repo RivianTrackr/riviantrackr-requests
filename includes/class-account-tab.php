@@ -66,51 +66,80 @@ final class AccountTab {
 
 		ob_start();
 		?>
-		<h3 class="rtpk-account__title"><?php esc_html_e( 'Owner requests', 'riviantrackr-requests' ); ?></h3>
+		<h3 class="rtpk-account__title"><?php esc_html_e( 'Your requests', 'riviantrackr-requests' ); ?></h3>
 		<p class="rtpk-account__desc">
-			<?php esc_html_e( 'What you posted and voted for on the board.', 'riviantrackr-requests' ); ?>
+			<?php esc_html_e( 'What you posted and voted for on the Owner requests board.', 'riviantrackr-requests' ); ?>
 			<a href="<?php echo esc_url( $this->settings->board_url() ); ?>"><?php esc_html_e( 'Open the board', 'riviantrackr-requests' ); ?></a>
 		</p>
 
-		<div class="rtr rtpk-account__block rtpk-account__card">
+		<div class="rtpk-account__block rtr-acct-section">
 			<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'You posted', 'riviantrackr-requests' ); ?></h4>
-			<?php echo self::list( $posted_ids, __( 'Nothing yet.', 'riviantrackr-requests' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
+			<?php echo self::list( $posted_ids, __( 'You have not posted a request yet.', 'riviantrackr-requests' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 		</div>
 
-		<div class="rtr rtpk-account__block rtpk-account__card">
+		<div class="rtpk-account__block rtr-acct-section">
 			<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'You voted for', 'riviantrackr-requests' ); ?></h4>
-			<?php echo self::list( $voted, __( 'No votes yet.', 'riviantrackr-requests' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
+			<?php echo self::list( $voted, __( 'You have not voted for anyone else’s request yet.', 'riviantrackr-requests' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 		</div>
 
-		<form class="rtr rtpk-account__block rtpk-account__card" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<form class="rtpk-account__block rtpk-account__card rtr-acct-section" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="rtr_email_pref">
 			<?php wp_nonce_field( 'rtr_email_pref' ); ?>
-			<label class="rtr-check" style="border:0;padding:0">
+			<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Email when it ships', 'riviantrackr-requests' ); ?></h4>
+			<p class="rtpk-account__desc"><?php esc_html_e( 'One email when a request you posted or voted for ships, with a link to the release notes. Nothing else.', 'riviantrackr-requests' ); ?></p>
+			<label class="rtpk-garage__check rtr-acct-check">
 				<input type="checkbox" name="email_on" value="1"<?php checked( $email_on ); ?>>
-				<span><?php esc_html_e( 'Email me once when something I posted or voted for ships', 'riviantrackr-requests' ); ?></span>
+				<span><?php esc_html_e( 'Email me when something I posted or voted for ships', 'riviantrackr-requests' ); ?></span>
 			</label>
-			<div class="rtr-actions"><button type="submit" class="rtr-btn rtr-btn--ghost"><?php esc_html_e( 'Save', 'riviantrackr-requests' ); ?></button></div>
+			<div class="rtpk-account__actions">
+				<button type="submit" class="rtpk-btn rtpk-btn--primary"><?php esc_html_e( 'Save', 'riviantrackr-requests' ); ?></button>
+			</div>
 		</form>
 		<?php
 		return (string) ob_get_clean();
 	}
 
-	/** @param int[] $ids Request IDs. */
+	/**
+	 * Rows like the account page's reviews and saved tires: the vote count
+	 * where they show a photo, the title with a status badge, then type,
+	 * vehicle and date.
+	 *
+	 * @param int[] $ids Request IDs.
+	 */
 	private static function list( array $ids, string $empty ): string {
 		if ( [] === $ids ) {
-			return '<p class="rtr-small">' . esc_html( $empty ) . '</p>';
+			return '<p class="rtpk-account__empty">' . esc_html( $empty ) . '</p>';
 		}
-		$html = '<ul class="rtr-acct-list">';
+		$format = (string) get_option( 'date_format' );
+		$html   = '<ul class="rtpk-account__list">';
 		foreach ( $ids as $id ) {
 			$v       = Requests::view( $id );
 			$pending = 'pending' === get_post_status( $id );
-			$html   .= '<li>';
-			$html   .= $pending ? '<span>' . esc_html( $v['title'] ) . '</span>' : '<a href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['title'] ) . '</a>';
-			$html   .= '<span class="rtr-meta" style="margin:0">';
-			$html   .= $pending ? '<span class="rtr-tag">' . esc_html__( 'Waiting for a look', 'riviantrackr-requests' ) . '</span>' : Board::tags( $v );
+			$badge   = $pending ? '' : match ( $v['status'] ) {
+				'shipped'         => ' rtpk-badge--success',
+				'open', 'closed'  => ' rtpk-badge--muted',
+				default           => '',
+			};
+			$meta = [ $v['type_label'] ];
+			if ( '' !== $v['vehicle'] ) {
+				$meta[] = $v['vehicle'];
+			}
+			if ( '' !== $v['date'] ) {
+				/* translators: %s: date */
+				$meta[] = sprintf( __( 'Posted %s', 'riviantrackr-requests' ), mysql2date( $format, get_date_from_gmt( $v['date'] ) ) );
+			}
+
+			$html .= '<li class="rtpk-account__item">';
 			/* translators: %d: number of votes */
-			$html .= '<span>' . esc_html( sprintf( _n( '%d vote', '%d votes', $v['votes'], 'riviantrackr-requests' ), $v['votes'] ) ) . '</span>';
-			$html .= '</span></li>';
+			$html .= '<span class="rtpk-account__thumb rtr-acct-votes" aria-label="' . esc_attr( sprintf( _n( '%d vote', '%d votes', $v['votes'], 'riviantrackr-requests' ), $v['votes'] ) ) . '"><strong aria-hidden="true">' . esc_html( number_format_i18n( $v['votes'] ) ) . '</strong><span aria-hidden="true">' . esc_html( _n( 'vote', 'votes', $v['votes'], 'riviantrackr-requests' ) ) . '</span></span>';
+			$html .= '<div class="rtpk-account__item-body"><div class="rtpk-account__item-head">';
+			$html .= $pending ? '<span class="rtpk-account__item-name">' . esc_html( $v['title'] ) . '</span>' : '<a class="rtpk-account__item-name" href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['title'] ) . '</a>';
+			$html .= '<span class="rtpk-badge' . $badge . '">' . esc_html( $pending ? __( 'Waiting for a look', 'riviantrackr-requests' ) : $v['status_label'] ) . '</span>';
+			$html .= '</div><p class="rtpk-account__item-meta">' . esc_html( implode( ' · ', $meta ) ) . '</p></div>';
+			if ( ! $pending ) {
+				$html .= '<div class="rtpk-account__item-actions"><a class="rtpk-btn rtpk-btn--ghost rtpk-btn--sm" href="' . esc_url( $v['url'] ) . '">' . esc_html__( 'View', 'riviantrackr-requests' ) . '</a></div>';
+			}
+			$html .= '</li>';
 		}
 		return $html . '</ul>';
 	}
