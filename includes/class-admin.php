@@ -170,6 +170,12 @@ final class Admin {
 			)
 		);
 		echo '</div>';
+		self::row(
+			__( 'Votes from elsewhere', 'riviantrackr-requests' ),
+			'rtr-outside',
+			'<input id="rtr-outside" type="number" min="0" max="9999" step="1" name="rtr_votes_outside" class="rtra-input" value="' . esc_attr( (string) Votes::outside( $id ) ) . '">',
+			__( 'Owners who asked for this outside the site, like replies on X. Added to the vote count, and the request says how many.', 'riviantrackr-requests' )
+		);
 		$check = $this->check_html( $id );
 		if ( '' !== $check ) {
 			echo '<div class="rtra-field-row rtra-check-result">' . $check . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
@@ -287,6 +293,10 @@ final class Admin {
 
 		$reason = sanitize_key( wp_unslash( $_POST['rtr_closed_reason'] ?? '' ) );
 		in_array( $reason, [ 'duplicate', 'fixed', 'off_topic' ], true ) ? update_post_meta( $id, '_rtr_closed_reason', $reason ) : delete_post_meta( $id, '_rtr_closed_reason' );
+
+		if ( isset( $_POST['rtr_votes_outside'] ) ) {
+			Votes::set_outside( $id, min( 9999, absint( $_POST['rtr_votes_outside'] ) ) );
+		}
 
 		if ( ! empty( $_POST['rtr_clear_reports'] ) ) {
 			delete_post_meta( $id, Requests::META_REPORTS );

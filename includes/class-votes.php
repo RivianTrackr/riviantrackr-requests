@@ -9,7 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * One upvote per member per request, in wp_riviantrackr_request_votes. The
- * count is also kept in post meta so lists can sort by it.
+ * count is also kept in post meta so lists can sort by it. Votes from
+ * outside the site (owners who asked on X, say) are added on top from
+ * Requests::META_OUTSIDE, set by an admin.
  */
 final class Votes {
 
@@ -39,9 +41,20 @@ final class Votes {
 
 	public static function recount( int $request_id ): int {
 		global $wpdb;
-		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::table() . ' WHERE request_id = %d', $request_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		$count  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::table() . ' WHERE request_id = %d', $request_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		$count += self::outside( $request_id );
 		update_post_meta( $request_id, Requests::META_VOTES, $count );
 		return $count;
+	}
+
+	/** Votes counted from outside the site. */
+	public static function outside( int $request_id ): int {
+		return max( 0, (int) get_post_meta( $request_id, Requests::META_OUTSIDE, true ) );
+	}
+
+	public static function set_outside( int $request_id, int $count ): int {
+		$count > 0 ? update_post_meta( $request_id, Requests::META_OUTSIDE, $count ) : delete_post_meta( $request_id, Requests::META_OUTSIDE );
+		return self::recount( $request_id );
 	}
 
 	/**
@@ -78,6 +91,11 @@ final class Votes {
 		$table = self::table();
 		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$table} (request_id, user_id, created) SELECT %d, user_id, created FROM {$table} WHERE request_id = %d", $to, $from ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->delete( $table, [ 'request_id' => $from ], [ '%d' ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$outside = self::outside( $from );
+		if ( $outside > 0 ) {
+			update_post_meta( $to, Requests::META_OUTSIDE, self::outside( $to ) + $outside );
+			delete_post_meta( $from, Requests::META_OUTSIDE );
+		}
 		self::recount( $from );
 		self::recount( $to );
 	}
