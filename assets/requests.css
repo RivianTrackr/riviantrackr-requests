@@ -1734,25 +1734,19 @@ html:has(.rtr-dialog[open]) {
 /* A reply from RivianTrackr under the request: the same box as the update notes in articles. */
 .rtr-official {
 	margin-top: 20px;
-	padding: 18px 22px;
-	border: 1px solid color-mix(in srgb, var(--rtr-gold) 35%, transparent);
-	border-left: 4px solid var(--rtr-gold);
+	padding: 16px;
+	border: 1px solid color-mix(in srgb, var(--rtr-gold) 40%, transparent);
 	border-radius: 12px;
-	background: color-mix(in srgb, var(--rtr-gold) 8%, transparent);
+	background: color-mix(in srgb, var(--rtr-gold) 7%, var(--rtr-card));
 	color: var(--rtr-text);
 }
 
 .rtr-official__label {
-	display: inline-block;
-	margin: 0 0 10px;
-	padding: 4px 10px;
-	border-radius: 6px;
-	background: color-mix(in srgb, var(--rtr-gold) 14%, transparent);
-	color: color-mix(in srgb, var(--rtr-gold) 50%, currentColor);
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	display: block;
+	margin: 0 0 6px;
+	color: var(--rtr-accent-text);
+	font-size: 15px;
+	font-weight: 600;
 }
 
 .rtr-official p {
