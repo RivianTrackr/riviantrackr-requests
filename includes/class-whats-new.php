@@ -94,24 +94,50 @@ final class WhatsNew {
 		];
 	}
 
-	public function render(): string {
-		Board::enqueue();
+	public static function latest_version(): string {
+		$releases = self::releases();
+		return $releases[0]['version'] ?? '';
+	}
+
+	/** The release cards, shared by the page and the board's dialog so the two can't drift. */
+	public static function list_html(): string {
 		$releases = self::releases();
 		if ( [] === $releases ) {
-			return '<div class="rtr"><p>' . esc_html__( 'Nothing to report yet.', 'riviantrackr-requests' ) . '</p></div>';
+			return '<p class="rtr-wn-empty">' . esc_html__( 'Nothing to report yet.', 'riviantrackr-requests' ) . '</p>';
 		}
-		$html = '<div class="rtr rtr-wn">';
-		foreach ( $releases as $r ) {
+		$html = '';
+		foreach ( $releases as $i => $r ) {
 			$ts    = strtotime( $r['date'] . ' 12:00:00 UTC' );
 			$html .= '<article class="rtr-wn-release"><div class="rtr-wn-head">';
 			$html .= '<span class="rtr-wn-version">' . esc_html( $r['version'] ) . '</span>';
 			$html .= '<time class="rtr-wn-date" datetime="' . esc_attr( $r['date'] ) . '">' . esc_html( $ts ? date_i18n( 'F j, Y', $ts ) : $r['date'] ) . '</time>';
+			if ( 0 === $i ) {
+				$html .= '<span class="rtr-wn-latest">' . esc_html__( 'Latest', 'riviantrackr-requests' ) . '</span>';
+			}
 			$html .= '</div><ul class="rtr-wn-list">';
 			foreach ( $r['items'] as $item ) {
 				$html .= '<li><strong>' . esc_html( $item['lead'] ) . '</strong>' . ( '' !== $item['detail'] ? ' ' . esc_html( $item['detail'] ) : '' ) . '</li>';
 			}
 			$html .= '</ul></article>';
 		}
-		return $html . '</div>';
+		return $html;
+	}
+
+	/** The board's quick view: the same cards in a dialog, with a link to the page. */
+	public static function dialog_html( string $page_url ): string {
+		$close = esc_attr__( 'Close', 'riviantrackr-requests' );
+		$html  = '<dialog class="rtr-dialog rtr-sheet" data-rtr-wn-dialog aria-labelledby="rtr-wn-title">';
+		$html .= '<div class="rtr-sheet__head"><h2 id="rtr-wn-title" class="rtr-sheet__title">' . esc_html__( 'What’s new', 'riviantrackr-requests' ) . '</h2>';
+		$html .= '<button type="button" class="rtr-sheet__close" data-rtr-close aria-label="' . $close . '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
+		$html .= '<div class="rtr-sheet__body">' . self::list_html();
+		if ( '' !== $page_url ) {
+			$html .= '<p class="rtr-sheet__more"><a href="' . esc_url( $page_url ) . '">' . esc_html__( 'Open as a page', 'riviantrackr-requests' ) . '</a></p>';
+		}
+		return $html . '</div></dialog>';
+	}
+
+	public function render(): string {
+		Board::enqueue();
+		return '<div class="rtr rtr-wn">' . self::list_html() . '</div>';
 	}
 }

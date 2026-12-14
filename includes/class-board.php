@@ -108,8 +108,10 @@ final class Board {
 
 			<div class="rtr-foot">
 				<span><?php esc_html_e( 'Not affiliated with Rivian. Planned always links to its source.', 'riviantrackr-requests' ); ?></span>
-				<a href="<?php echo esc_url( $this->settings->whats_new_url() ); ?>"><?php esc_html_e( 'What’s new', 'riviantrackr-requests' ); ?></a>
+				<a href="<?php echo esc_url( $this->settings->whats_new_url() ); ?>" data-rtr-wn data-version="<?php echo esc_attr( WhatsNew::latest_version() ); ?>"><?php esc_html_e( 'What’s new', 'riviantrackr-requests' ); ?><span class="rtr-wn-dot" hidden><span class="rtr-sr"><?php esc_html_e( 'New updates', 'riviantrackr-requests' ); ?></span></span></a>
 			</div>
+
+			<?php echo WhatsNew::dialog_html( $this->settings->whats_new_url() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 
 			<?php echo self::sign_in_dialog(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 			<p class="rtr-toast" role="status" aria-live="polite" data-rtr-toast hidden></p>
