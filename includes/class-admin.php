@@ -23,6 +23,7 @@ final class Admin {
 	public function register_hooks(): void {
 		add_action( 'add_meta_boxes_' . PostType::TYPE, [ $this, 'meta_box' ] );
 		add_action( 'add_meta_boxes', [ $this, 'drop_seo_boxes' ], PHP_INT_MAX, 1 );
+		add_filter( 'wp_insert_post_data', [ $this, 'keep_comments_open' ], 10, 2 );
 		add_action( 'save_post_' . PostType::TYPE, [ $this, 'save' ], 10, 2 );
 		add_filter( 'manage_' . PostType::TYPE . '_posts_columns', [ $this, 'columns' ] );
 		add_action( 'manage_' . PostType::TYPE . '_posts_custom_column', [ $this, 'column' ], 10, 2 );
@@ -96,6 +97,22 @@ final class Admin {
 			$html .= '<option value="' . esc_attr( (string) $value ) . '"' . selected( $current, (string) $value, false ) . '>' . esc_html( $label ) . '</option>';
 		}
 		return $html . '</select>';
+	}
+
+	/**
+	 * The Discussion box is hidden on requests, and wp-admin's edit_post()
+	 * treats a missing comment_status field as "closed". Requests always
+	 * take comments, so keep them open on every save from the admin.
+	 *
+	 * @param array<string,mixed> $data    Post data about to be saved.
+	 * @param array<string,mixed> $postarr Raw post array.
+	 * @return array<string,mixed>
+	 */
+	public function keep_comments_open( $data, $postarr ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Filter signature.
+		if ( PostType::TYPE === ( $data['post_type'] ?? '' ) ) {
+			$data['comment_status'] = 'open';
+		}
+		return $data;
 	}
 
 	public function render_box( \WP_Post $post ): void {
