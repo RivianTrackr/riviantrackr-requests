@@ -242,6 +242,17 @@ final class Single {
 				: '' );
 	}
 
+	/** Why a request was closed, as plain text for its board row: what it was merged into, or the reason, then the note. */
+	public static function closed_summary( int $id ): string {
+		$dupe_of = (int) get_post_meta( $id, Requests::META_DUPE_OF, true );
+		$line    = $dupe_of > 0 && 'publish' === get_post_status( $dupe_of )
+			/* translators: %s: title of the request it was merged into */
+			? sprintf( __( 'Merged into “%s”.', 'riviantrackr-requests' ), get_the_title( $dupe_of ) )
+			: self::closed_text( (string) get_post_meta( $id, '_rtr_closed_reason', true ) );
+		$note    = (string) get_post_meta( $id, Requests::META_CLOSED_NOTE, true );
+		return '' !== $note ? $line . ' ' . $note : $line;
+	}
+
 	public static function closed_text( string $reason ): string {
 		return match ( $reason ) {
 			'fixed'     => __( 'Closed. Rivian solved this another way.', 'riviantrackr-requests' ),
