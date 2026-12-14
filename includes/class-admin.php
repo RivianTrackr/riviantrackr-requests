@@ -40,6 +40,7 @@ final class Admin {
 		add_action( 'admin_post_rtr_approve', [ $this, 'approve' ] );
 		add_action( 'admin_menu', [ $this, 'menu' ] );
 		add_action( 'admin_menu', [ $this, 'bubbles' ], 99 );
+		add_filter( 'submenu_file', [ $this, 'submenu_file' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
 		add_action( 'admin_post_rtr_merge', [ $this, 'merge' ] );
 		add_action( 'admin_post_rtr_decide', [ $this, 'decide' ] );
@@ -742,7 +743,18 @@ final class Admin {
 
 	/* ───────────────────────── Release matches and settings ───────────────────────── */
 
+	private const HELD_SLUG     = 'edit.php?post_type=' . PostType::TYPE . '&post_status=pending';
+	private const REPORTED_SLUG = 'edit.php?post_type=' . PostType::TYPE . '&rtr_status=reported';
+
 	public function menu(): void {
+		$parent = 'edit.php?post_type=' . PostType::TYPE;
+		$held   = (int) ( wp_count_posts( PostType::TYPE )->pending ?? 0 );
+		// Right under All requests, so held ones are one click away.
+		add_submenu_page( $parent, __( 'Held for a look', 'riviantrackr-requests' ), __( 'Held for a look', 'riviantrackr-requests' ) . self::bubble( $held ), 'edit_others_posts', self::HELD_SLUG, '', 1 );
+		$reported = self::count_reported();
+		if ( $reported > 0 ) {
+			add_submenu_page( $parent, __( 'Reported', 'riviantrackr-requests' ), __( 'Reported', 'riviantrackr-requests' ) . self::bubble( $reported ), 'edit_others_posts', self::REPORTED_SLUG, '', 2 );
+		}
 		$pending = self::pending_matches();
 		$count   = array_sum( array_map( 'count', $pending ) );
 		add_submenu_page(
@@ -774,12 +786,12 @@ final class Admin {
 	}
 
 	/**
-	 * Counts in the sidebar: All requests shows held and reported requests,
-	 * and Owner requests shows everything waiting, release matches and
-	 * duplicates included, so it shows while the menu is closed.
+	 * The Owner requests menu shows everything waiting (held, reported,
+	 * release matches, duplicates), so it shows while the menu is closed.
+	 * Each submenu item carries its own count.
 	 */
 	public function bubbles(): void {
-		global $menu, $submenu;
+		global $menu;
 		if ( ! current_user_can( 'edit_others_posts' ) ) {
 			return;
 		}
@@ -791,11 +803,20 @@ final class Admin {
 				$menu[ $i ][0] .= self::bubble( $total ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Adding a count.
 			}
 		}
-		foreach ( (array) ( $submenu[ $parent ] ?? [] ) as $i => $item ) {
-			if ( $parent === ( $item[2] ?? '' ) && $review > 0 ) {
-				$submenu[ $parent ][ $i ][0] .= self::bubble( $review ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Adding a count.
-			}
+	}
+
+	/** Highlight Held for a look or Reported, not All requests, on those lists. */
+	public function submenu_file( $file ): ?string {
+		if ( PostType::TYPE !== ( get_current_screen()->post_type ?? '' ) || 'edit' !== ( get_current_screen()->base ?? '' ) ) {
+			return $file;
 		}
+		if ( 'pending' === sanitize_key( wp_unslash( $_GET['post_status'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return self::HELD_SLUG;
+		}
+		if ( 'reported' === sanitize_key( wp_unslash( $_GET['rtr_status'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return self::REPORTED_SLUG;
+		}
+		return $file;
 	}
 
 	/** The light admin theme the passkeys settings use, on this plugin's two screens. */
