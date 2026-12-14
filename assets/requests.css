@@ -1234,3 +1234,14 @@ html:has(.rtr-dialog[open]) {
 	background-position: right 12px center;
 	background-size: 16px 16px;
 }
+
+/* Show more under the board list, 25 requests at a time. */
+.rtr-more {
+	display: flex;
+	justify-content: center;
+	margin-top: 20px;
+}
+
+.rtr-more[hidden] {
+	display: none;
+}

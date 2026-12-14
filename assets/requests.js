@@ -383,7 +383,8 @@
 	/* ───────────── Board ───────────── */
 
 	const board = root.matches('[data-rtr-board]') ? root : null;
-	const view = { tab: 'top', type: '', q: '' };
+	const PAGE = 25;
+	const view = { tab: 'top', type: '', q: '', limit: PAGE };
 
 	function apply() {
 		const list = $('[data-rtr-rows]');
@@ -403,8 +404,20 @@
 		});
 		const byVotes = (a, b) => Number(b.dataset.votes) - Number(a.dataset.votes) || b.dataset.date.localeCompare(a.dataset.date);
 		const byDate = (a, b) => b.dataset.date.localeCompare(a.dataset.date);
-		rows.sort(view.tab === 'top' ? byVotes : byDate).forEach((row) => list.appendChild(row));
+		const order = view.tab === 'top' ? byVotes : byDate;
+		rows.sort(order).forEach((row) => list.appendChild(row));
+		// Show the first view.limit matches; Show more adds PAGE at a time.
+		shown.sort(order).forEach((row, i) => {
+			row.hidden = i >= view.limit;
+		});
+		$('[data-rtr-more]').hidden = shown.length <= view.limit;
 		$('[data-rtr-empty]').hidden = shown.length > 0;
+	}
+
+	// A new tab, type or search starts again from the first page.
+	function refilter() {
+		view.limit = PAGE;
+		apply();
 	}
 
 	if (board) {
@@ -422,19 +435,23 @@
 				const url = new URL(window.location.href);
 				view.tab === 'top' ? url.searchParams.delete('tab') : url.searchParams.set('tab', view.tab);
 				history.replaceState(null, '', url.toString());
-				apply();
+				refilter();
 			})
 		);
 		$$('[data-rtr-type]').forEach((btn) =>
 			btn.addEventListener('click', () => {
 				view.type = view.type === btn.dataset.rtrType ? '' : btn.dataset.rtrType;
 				$$('[data-rtr-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rtrType === view.type)));
-				apply();
+				refilter();
 			})
 		);
 		const q = $('[data-rtr-q]');
 		q.addEventListener('input', () => {
 			view.q = q.value.trim();
+			refilter();
+		});
+		$('[data-rtr-more] button').addEventListener('click', () => {
+			view.limit += PAGE;
 			apply();
 		});
 	}
