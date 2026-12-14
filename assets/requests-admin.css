@@ -1,26 +1,36 @@
-/* Owner requests: settings and release matches screens. Same light admin
-   theme as the passkeys settings screen, prefixed rtra-. */
-.rtra-settings-wrap {
-	--rtra-action: #0071e3;
-	--rtra-action-hover: #0077ed;
-	--rtra-text: #1d1d1f;
-	--rtra-text-secondary: #6e6e73;
-	--rtra-text-muted: #86868b;
+/* Owner requests admin: settings, release matches and the requests list.
+   Paper and ink like the tire guide admin: warm off-white, white cards,
+   ink text, gold as the only accent (fill only, brass as text). */
+.rtra-settings-wrap,
+body.post-type-rt_request.edit-php {
+	--rtra-action: #fba919;
+	--rtra-action-hover: #ffbe4a;
+	--rtra-on-action: #15130e;
+	--rtra-action-text: #8a5800;
+	--rtra-action-text-hover: #6f4700;
+	--rtra-text: #1a1c20;
+	--rtra-text-secondary: #53565c;
+	--rtra-text-muted: #686b71;
 	--rtra-success: #34c759;
 	--rtra-success-light: #d1f4e0;
 	--rtra-success-text: #0a5e2a;
 	--rtra-warning-bg: #fff3cd;
 	--rtra-warning-text: #856404;
-	--rtra-border: #d2d2d7;
-	--rtra-bg-light: #f5f5f7;
-	--rtra-bg-hover: #e8e8ed;
+	--rtra-border: #e3e0d9;
+	--rtra-border-strong: #cdc9c1;
+	--rtra-divider: #eeece7;
+	--rtra-bg-light: #f6f5f2;
+	--rtra-bg-hover: #eeece7;
 	--rtra-white: #ffffff;
 	--rtra-radius-card: 12px;
 	--rtra-radius-input: 8px;
 	--rtra-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 	--rtra-font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+}
+
+.rtra-settings-wrap {
 	max-width: 900px;
-	margin: 40px 20px 40px 0;
+	margin: 32px 20px 40px 0;
 	font-family: var(--rtra-font);
 	color: var(--rtra-text);
 	-webkit-font-smoothing: antialiased;
@@ -33,7 +43,7 @@
 
 .rtra-header h1 {
 	margin: 0 0 6px;
-	font-size: 32px;
+	font-size: 28px;
 	font-weight: 600;
 	line-height: 1.2;
 	color: var(--rtra-text);
@@ -196,7 +206,7 @@
 .rtra-settings-wrap .rtra-input:focus {
 	outline: none;
 	border-color: var(--rtra-action);
-	box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+	box-shadow: 0 0 0 2px var(--rtra-action);
 }
 
 .rtra-settings-wrap .rtra-input--short {
@@ -271,7 +281,7 @@
 	border: 0;
 	border-radius: var(--rtra-radius-input);
 	background: var(--rtra-action);
-	color: var(--rtra-white);
+	color: var(--rtra-on-action);
 	font-family: var(--rtra-font);
 	font-size: 14px;
 	font-weight: 600;
@@ -282,7 +292,7 @@
 
 .rtra-settings-wrap .button.rtra-btn--primary:hover {
 	background: var(--rtra-action-hover);
-	color: var(--rtra-white);
+	color: var(--rtra-on-action);
 }
 
 .rtra-settings-wrap .button.rtra-btn--primary:active {
@@ -379,7 +389,7 @@
 .rtra-settings-wrap .button.rtra-btn--secondary {
 	min-height: 40px;
 	padding: 8px 18px;
-	border: 1px solid var(--rtra-border);
+	border: 1px solid var(--rtra-border-strong);
 	border-radius: var(--rtra-radius-input);
 	background: var(--rtra-white);
 	color: var(--rtra-text);
@@ -391,7 +401,7 @@
 }
 
 .rtra-settings-wrap .button.rtra-btn--secondary:hover {
-	border-color: #b0b0b5;
+	border-color: var(--rtra-border-strong);
 	background: var(--rtra-bg-light);
 	color: var(--rtra-text);
 }
@@ -448,7 +458,7 @@
 .rtra-links a {
 	display: block;
 	margin-bottom: 4px;
-	color: var(--rtra-action);
+	color: var(--rtra-action-text);
 	font-family: var(--rtra-font-mono);
 	font-size: 13px;
 	text-decoration: none;
@@ -459,7 +469,7 @@
 }
 
 a.rtra-stat__label {
-	color: var(--rtra-action);
+	color: var(--rtra-action-text);
 	text-decoration: none;
 }
 
@@ -467,34 +477,353 @@ a.rtra-stat__label:hover {
 	text-decoration: underline;
 }
 
-/* ── Requests list (edit.php) ── */
-.post-type-rt_request .column-rtr_votes {
-	width: 70px;
+/* ── Requests list (edit.php), styled like the tire guide's Tires list ── */
+body.post-type-rt_request.edit-php #wpbody-content .wrap {
+	position: relative;
+	max-width: 1600px;
+	margin: 32px 20px 20px 2px;
+	font-family: var(--rtra-font);
+	color: var(--rtra-text);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 
-.post-type-rt_request .column-rtr_status {
-	width: 120px;
+body.post-type-rt_request.edit-php .wrap h1.wp-heading-inline {
+	margin: 0;
+	padding: 0;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	color: var(--rtra-text);
 }
 
-.post-type-rt_request .column-rtr_type,
-.post-type-rt_request .column-rtr_vehicle {
-	width: 80px;
+.rtra-subtitle {
+	max-width: 760px;
+	margin: 6px 0 20px;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--rtra-text-secondary);
 }
 
-.rtra-votes {
-	font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+body.post-type-rt_request.edit-php .wrap .page-title-action {
+	position: absolute;
+	top: 0;
+	right: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 9px 16px;
+	border: 1px solid transparent;
+	border-radius: var(--rtra-radius-input);
+	background: var(--rtra-action);
+	color: var(--rtra-on-action);
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.4;
+	top: -2px;
+	transition: background 0.2s;
+}
+
+body.post-type-rt_request.edit-php .wrap .page-title-action:hover,
+body.post-type-rt_request.edit-php .wrap .page-title-action:focus {
+	background: var(--rtra-action-hover);
+	color: var(--rtra-on-action);
+	box-shadow: none;
+}
+
+body.post-type-rt_request.edit-php .wrap .page-title-action::before {
+	content: "+";
+	font-size: 18px;
+	line-height: 1;
+}
+
+body.post-type-rt_request.edit-php .wp-header-end {
+	display: none;
+}
+
+/* Status links as a row of tabs. */
+body.post-type-rt_request.edit-php .subsubsub {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 16px;
+	font-size: 13px;
+	color: transparent;
+}
+
+body.post-type-rt_request.edit-php .subsubsub li {
+	color: transparent;
+	font-size: 0;
+}
+
+body.post-type-rt_request.edit-php .subsubsub a {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 12px;
+	border: 1px solid var(--rtra-border);
+	border-radius: 20px;
+	background: var(--rtra-white);
+	color: var(--rtra-text-secondary);
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+body.post-type-rt_request.edit-php .subsubsub a:hover {
+	border-color: var(--rtra-border-strong);
+	color: var(--rtra-text);
+}
+
+body.post-type-rt_request.edit-php .subsubsub a.current {
+	border-color: var(--rtra-action);
+	background: var(--rtra-action);
+	color: var(--rtra-on-action);
+	font-weight: 600;
+}
+
+body.post-type-rt_request.edit-php .subsubsub a .count {
+	color: inherit;
+	opacity: 0.75;
+	font-family: var(--rtra-font-mono);
+	font-size: 12px;
+}
+
+/* Search and filter controls. */
+body.post-type-rt_request.edit-php .search-box {
+	float: right;
+	display: flex;
+	gap: 8px;
+	margin: 0 0 16px;
+}
+
+body.post-type-rt_request.edit-php .wrap input[type="search"],
+body.post-type-rt_request.edit-php .tablenav select {
+	min-height: 36px;
+	padding: 0 12px;
+	border: 1px solid var(--rtra-border-strong);
+	border-radius: var(--rtra-radius-input);
+	background-color: var(--rtra-white);
+	color: var(--rtra-text);
+	font-size: 14px;
+	box-shadow: none;
+}
+
+body.post-type-rt_request.edit-php .tablenav select {
+	padding-right: 32px;
+}
+
+body.post-type-rt_request.edit-php .wrap input[type="search"] {
+	width: 280px;
+}
+
+body.post-type-rt_request.edit-php .wrap input[type="search"]:focus,
+body.post-type-rt_request.edit-php .tablenav select:focus {
+	border-color: var(--rtra-action);
+	box-shadow: 0 0 0 2px var(--rtra-action);
+	outline: none;
+}
+
+body.post-type-rt_request.edit-php .wrap .button:not(.page-title-action) {
+	min-height: 36px;
+	padding: 0 14px;
+	border: 1px solid var(--rtra-border-strong);
+	border-radius: var(--rtra-radius-input);
+	background: var(--rtra-white);
+	color: var(--rtra-text);
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 34px;
+	box-shadow: none;
+}
+
+body.post-type-rt_request.edit-php .wrap .button:not(.page-title-action):hover {
+	background: var(--rtra-bg-light);
+	color: var(--rtra-text);
+}
+
+/* The table sits in a white card with its controls. */
+body.post-type-rt_request.edit-php .tablenav.top {
+	clear: both;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	height: auto;
+	margin: 0;
+	padding: 14px 24px;
+	border: 1px solid var(--rtra-border);
+	border-bottom-color: var(--rtra-divider);
+	border-radius: var(--rtra-radius-card) var(--rtra-radius-card) 0 0;
+	background: var(--rtra-white);
+}
+
+body.post-type-rt_request.edit-php .tablenav.top .actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0;
+}
+
+body.post-type-rt_request.edit-php .tablenav.top .tablenav-pages {
+	margin: 0 0 0 auto;
+	color: var(--rtra-text-muted);
+	font-size: 13px;
+}
+
+body.post-type-rt_request.edit-php .tablenav.bottom {
+	margin: 0 0 20px;
+}
+
+body.post-type-rt_request.edit-php .wp-list-table {
+	border: 1px solid var(--rtra-border);
+	border-top: 0;
+	border-radius: 0 0 var(--rtra-radius-card) var(--rtra-radius-card);
+	box-shadow: none;
 	font-size: 14px;
 }
 
-.rtra-pill {
-	display: inline-block;
-	padding: 2px 10px;
-	border-radius: 20px;
-	background: #f5f5f7;
-	color: #6e6e73;
+body.post-type-rt_request.edit-php .wp-list-table thead th,
+body.post-type-rt_request.edit-php .wp-list-table thead td,
+body.post-type-rt_request.edit-php .wp-list-table tfoot th,
+body.post-type-rt_request.edit-php .wp-list-table tfoot td {
+	padding: 12px 16px;
+	border: 0;
+	background: var(--rtra-bg-light);
+	color: var(--rtra-text-muted);
 	font-size: 12px;
 	font-weight: 600;
-	line-height: 1.6;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+body.post-type-rt_request.edit-php .wp-list-table tfoot {
+	display: none;
+}
+
+body.post-type-rt_request.edit-php .wp-list-table thead th.sortable a,
+body.post-type-rt_request.edit-php .wp-list-table thead th.sorted a {
+	padding: 0;
+	color: var(--rtra-text-muted);
+}
+
+body.post-type-rt_request.edit-php .wp-list-table thead th.sorted a {
+	color: var(--rtra-text);
+}
+
+body.post-type-rt_request.edit-php .wp-list-table tbody tr,
+body.post-type-rt_request.edit-php .wp-list-table.striped > tbody > :nth-child(odd) {
+	background: var(--rtra-white);
+}
+
+body.post-type-rt_request.edit-php .wp-list-table tbody th,
+body.post-type-rt_request.edit-php .wp-list-table tbody td {
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--rtra-divider);
+	color: var(--rtra-text);
+	font-size: 14px;
+	line-height: 1.45;
+	vertical-align: top;
+}
+
+body.post-type-rt_request.edit-php .wp-list-table tbody tr:last-child th,
+body.post-type-rt_request.edit-php .wp-list-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+body.post-type-rt_request.edit-php .wp-list-table tbody tr:hover th,
+body.post-type-rt_request.edit-php .wp-list-table tbody tr:hover td {
+	background: #fafafa;
+}
+
+body.post-type-rt_request.edit-php .wp-list-table .check-column {
+	width: 40px;
+	padding: 14px 8px 14px 16px;
+}
+
+body.post-type-rt_request.edit-php .wp-list-table thead .check-column {
+	padding: 12px 8px 12px 16px;
+}
+
+body.post-type-rt_request.edit-php .wp-list-table input[type="checkbox"] {
+	accent-color: var(--rtra-action-text);
+}
+
+body.post-type-rt_request.edit-php .wp-list-table .column-title strong {
+	margin-bottom: 2px;
+	font-size: 14px;
+}
+
+body.post-type-rt_request.edit-php .wp-list-table a.row-title {
+	color: var(--rtra-action-text);
+	font-weight: 600;
+}
+
+body.post-type-rt_request.edit-php .wp-list-table a.row-title:hover {
+	color: var(--rtra-action-text-hover);
+}
+
+body.post-type-rt_request.edit-php .wp-list-table td a,
+body.post-type-rt_request.edit-php .row-actions a,
+body.post-type-rt_request.edit-php .row-actions .button-link {
+	color: var(--rtra-text-secondary);
+}
+
+body.post-type-rt_request.edit-php .row-actions {
+	color: var(--rtra-text-muted);
+	font-size: 13px;
+}
+
+body.post-type-rt_request.edit-php .row-actions a:hover,
+body.post-type-rt_request.edit-php .row-actions .button-link:hover {
+	color: var(--rtra-action-text);
+}
+
+body.post-type-rt_request.edit-php .row-actions .trash a,
+body.post-type-rt_request.edit-php .row-actions .delete a {
+	color: #c41e3a;
+}
+
+body.post-type-rt_request.edit-php .row-actions .rtr_approve a {
+	color: #0a5e2a;
+	font-weight: 600;
+}
+
+body.post-type-rt_request.edit-php .column-title { width: 32%; }
+body.post-type-rt_request.edit-php .column-rtr_votes { width: 64px; }
+body.post-type-rt_request.edit-php .column-rtr_status { width: 130px; }
+body.post-type-rt_request.edit-php .column-rtr_type { width: 90px; }
+body.post-type-rt_request.edit-php .column-rtr_vehicle { width: 100px; }
+body.post-type-rt_request.edit-php .column-author { width: 130px; }
+body.post-type-rt_request.edit-php .column-date { width: 150px; }
+body.post-type-rt_request.edit-php .column-rtr_check { width: 160px; }
+body.post-type-rt_request.edit-php .wp-list-table thead th.column-rtr_check { white-space: normal; }
+
+body.post-type-rt_request.edit-php .column-date,
+body.post-type-rt_request.edit-php .column-rtr_check {
+	color: var(--rtra-text-secondary);
+	font-size: 13px;
+}
+
+.rtra-votes {
+	font-family: var(--rtra-font-mono);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.rtra-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 10px;
+	border-radius: 6px;
+	background: #f6f5f2;
+	color: #686b71;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.3;
 	white-space: nowrap;
 }
 
@@ -516,15 +845,10 @@ a.rtra-stat__label:hover {
 
 .rtra-reports {
 	display: inline-block;
-	margin-top: 4px;
+	margin-top: 6px;
 	color: #c41e3a;
 	font-size: 12px;
 	font-weight: 600;
-}
-
-.row-actions .rtra-approve {
-	font-weight: 600;
-	color: #0a5e2a;
 }
 
 .rtra-quick .inline-edit-group {
@@ -545,10 +869,27 @@ a.rtra-stat__label:hover {
 	gap: 4px;
 }
 
-.post-type-rt_request .column-title {
-	width: 25%;
-}
+@media (max-width: 782px) {
+	body.post-type-rt_request.edit-php #wpbody-content .wrap {
+		margin: 20px 12px;
+	}
 
-.post-type-rt_request .column-rtr_check {
-	width: 150px;
+	body.post-type-rt_request.edit-php .wrap .page-title-action {
+		position: static;
+		margin-top: 12px;
+	}
+
+	body.post-type-rt_request.edit-php .search-box {
+		float: none;
+		width: 100%;
+	}
+
+	body.post-type-rt_request.edit-php .wrap input[type="search"] {
+		flex: 1;
+		width: auto;
+	}
+
+	body.post-type-rt_request.edit-php .tablenav.top {
+		padding: 12px 16px;
+	}
 }
