@@ -5,6 +5,7 @@
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
+- Phone: Top / New / Shipped spans the board's width, matching Type in the post sheet.
 - My account, Requests: Email when it ships is a plain section under a divider instead of a bordered box inside the card.
 - iPhone: dates and vote counts use the system mono font instead of falling back to Courier.
 - Phone: the gap between a request and its comments is about 32px instead of 122px.
