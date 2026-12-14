@@ -163,7 +163,7 @@ final class Board {
 			</p>
 
 			<div class="rtr-foot">
-				<span><?php esc_html_e( 'Not affiliated with Rivian. Planned always links to its source.', 'riviantrackr-requests' ); ?></span>
+				<span><?php esc_html_e( 'Not affiliated with Rivian. Planned shows its source when we have one.', 'riviantrackr-requests' ); ?></span>
 				<a href="<?php echo esc_url( $this->settings->whats_new_url() ); ?>" data-rtr-wn data-version="<?php echo esc_attr( WhatsNew::latest_version() ); ?>"><?php esc_html_e( 'What’s new', 'riviantrackr-requests' ); ?><span class="rtr-wn-dot" hidden><span class="rtr-sr"><?php esc_html_e( 'New updates', 'riviantrackr-requests' ); ?></span></span></a>
 			</div>
 

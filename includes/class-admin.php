@@ -133,7 +133,7 @@ final class Admin {
 			'rtr-src',
 			'<input id="rtr-src" type="url" name="rtr_source_url" class="rtra-input rtra-input--wide" value="' . esc_attr( $source['url'] ) . '" placeholder="https://">'
 			. '<input type="text" name="rtr_source_label" class="rtra-input rtra-input--wide rtra-input--after" value="' . esc_attr( $source['label'] ) . '" placeholder="' . esc_attr__( 'Where it came from, like RJ on X', 'riviantrackr-requests' ) . '" aria-label="' . esc_attr__( 'Source label', 'riviantrackr-requests' ) . '">',
-			__( 'Needed for Planned, and for Shipped hardware with no release. Shown on the request.', 'riviantrackr-requests' )
+			__( 'Optional for Planned. A link, a name, or both: the request says “Planned, according to …”. Needed for Shipped hardware with no release.', 'riviantrackr-requests' )
 		);
 		echo '<div class="rtra-grid">';
 		self::row( __( 'Release', 'riviantrackr-requests' ), 'rtr-update', self::select( 'rtr-update', 'rtr_update_id', $updates, (string) $update ), __( 'For In early access and Shipped.', 'riviantrackr-requests' ) );
@@ -280,9 +280,6 @@ final class Admin {
 	public static function status_error( string $status, string $source_url, int $update_id, string $type = 'wish' ): string {
 		if ( ! isset( Requests::STATUSES[ $status ] ) ) {
 			return __( 'Unknown status.', 'riviantrackr-requests' );
-		}
-		if ( 'planned' === $status && '' === $source_url ) {
-			return __( 'Planned needs a source link. The status was not changed.', 'riviantrackr-requests' );
 		}
 		if ( 'shipped' === $status && 'hardware' === $type && $update_id <= 0 && '' === $source_url ) {
 			return __( 'Shipped hardware needs a release or a source link. The status was not changed.', 'riviantrackr-requests' );
@@ -610,7 +607,7 @@ final class Admin {
 						<label class="rtra-quick__check"><input type="checkbox" name="rtr_vehicle[]" value="<?php echo esc_attr( $model ); ?>"> <?php echo esc_html( $model ); ?></label>
 					<?php endforeach; ?>
 				</div>
-				<p class="description"><?php esc_html_e( 'Planned, In early access and Shipped need a source or release on the request. Add those on its edit screen.', 'riviantrackr-requests' ); ?></p>
+				<p class="description"><?php esc_html_e( 'In early access and Shipped need a release on the request. Add it on its edit screen.', 'riviantrackr-requests' ); ?></p>
 			</div>
 		</fieldset>
 		<?php
