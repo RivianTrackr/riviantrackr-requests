@@ -5,7 +5,7 @@
 ### Added
 - Closed tab on the board, after Shipped. Each closed request says why in place of its details: what it was merged into, or the reason and the closed note.
 
-## [1.0.0] - 2026-12-14
+## [1.0.0] - 2026-12-13
 
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
