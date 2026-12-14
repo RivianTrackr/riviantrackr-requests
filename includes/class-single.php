@@ -139,6 +139,7 @@ final class Single {
 			</div>
 			<?php
 			echo self::edit_dialog( $id, $v['type'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
+			echo self::report_dialog(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
 			?>
 			<?php echo Board::sign_in_dialog(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 			<p class="rtr-toast" role="status" aria-live="polite" data-rtr-toast hidden></p>
@@ -151,6 +152,40 @@ final class Single {
 			// Mediavine reads this marker and skips every ad unit on the page, as on the board page.
 			echo '<div id="mediavine-settings" data-blocklist-all="1"></div>';
 		}
+		return (string) ob_get_clean();
+	}
+
+	/** Report: pick a reason, add a note if you like. Comments hide the request-only reasons. */
+	private static function report_dialog(): string {
+		ob_start();
+		?>
+		<dialog class="rtr-dialog rtr-sheet" data-rtr-report-dialog aria-labelledby="rtr-report-title">
+			<div class="rtr-sheet__head">
+				<h2 id="rtr-report-title" class="rtr-sheet__title" data-rtr-report-heading data-request="<?php esc_attr_e( 'Report this request', 'riviantrackr-requests' ); ?>" data-comment="<?php esc_attr_e( 'Report this comment', 'riviantrackr-requests' ); ?>"><?php esc_html_e( 'Report this request', 'riviantrackr-requests' ); ?></h2>
+				<button type="button" class="rtr-sheet__close" data-rtr-close aria-label="<?php esc_attr_e( 'Close', 'riviantrackr-requests' ); ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+			</div>
+			<div class="rtr-sheet__body">
+				<form class="rtr-form" data-rtr-report-form novalidate>
+					<fieldset class="rtr-pick rtr-pick--list">
+						<legend><?php esc_html_e( 'What’s wrong with it?', 'riviantrackr-requests' ); ?></legend>
+						<div class="rtr-pick__opts">
+							<?php foreach ( array_keys( Requests::REPORT_REASONS ) as $key ) : ?>
+								<label<?php echo in_array( $key, Requests::REPORT_REQUEST_ONLY, true ) ? ' data-rtr-request-only' : ''; ?>><input type="radio" name="reason" value="<?php echo esc_attr( $key ); ?>"> <span><?php echo esc_html( Requests::report_reason_label( $key ) ); ?></span></label>
+							<?php endforeach; ?>
+						</div>
+					</fieldset>
+					<label for="rtr-report-note"><?php esc_html_e( 'Anything else?', 'riviantrackr-requests' ); ?> <span class="rtr-pick__hint"><?php esc_html_e( 'Optional', 'riviantrackr-requests' ); ?></span></label>
+					<textarea id="rtr-report-note" name="note" class="rtr-field" rows="3" maxlength="<?php echo esc_attr( (string) Requests::REPORT_NOTE_MAX ); ?>" placeholder="<?php esc_attr_e( 'Like a link to the request it repeats', 'riviantrackr-requests' ); ?>"></textarea>
+					<p class="rtr-msg" data-rtr-msg role="alert" hidden></p>
+					<div class="rtr-actions">
+						<button type="submit" class="rtr-btn"><?php esc_html_e( 'Send report', 'riviantrackr-requests' ); ?></button>
+						<button type="button" class="rtr-btn rtr-btn--ghost" data-rtr-close><?php esc_html_e( 'Cancel', 'riviantrackr-requests' ); ?></button>
+					</div>
+				</form>
+			</div>
+		</dialog>
+		<template data-rtr-t="report-pick"><?php esc_html_e( 'Pick a reason.', 'riviantrackr-requests' ); ?></template>
+		<?php
 		return (string) ob_get_clean();
 	}
 

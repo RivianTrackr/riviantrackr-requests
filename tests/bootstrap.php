@@ -25,6 +25,9 @@ $GLOBALS['rtr_test_user_meta'] = [];
 function __( $text, $domain = '' ) {
 	return $text;
 }
+function sanitize_key( $key ) {
+	return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) );
+}
 function _n( $single, $plural, $number, $domain = '' ) {
 	return 1 === (int) $number ? $single : $plural;
 }
