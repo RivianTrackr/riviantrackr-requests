@@ -32,6 +32,31 @@ final class Requests {
 		'hardware' => 'Hardware',
 	];
 
+	/** Models a request can name, in display order. */
+	public const VEHICLES = [ 'R1T', 'R1S', 'R2', 'R3' ];
+
+	/**
+	 * Picked models as stored: known models only, in display order, joined
+	 * with ", ". Takes a list or a stored string. Pure.
+	 *
+	 * @param string|string[] $input
+	 */
+	public static function vehicles( string|array $input ): string {
+		$picked = is_array( $input ) ? $input : explode( ',', $input );
+		$picked = array_map( static fn( $v ): string => strtoupper( trim( (string) $v ) ), $picked );
+		return implode( ', ', array_values( array_intersect( self::VEHICLES, $picked ) ) );
+	}
+
+	/** The vehicle checkboxes for the post and edit forms. */
+	public static function vehicle_field( string $stored = '' ): string {
+		$on  = '' === $stored ? [] : explode( ', ', $stored );
+		$out = '<fieldset class="rtr-pick rtr-pick--multi"><legend>' . esc_html__( 'Vehicle (optional, pick any)', 'riviantrackr-requests' ) . '</legend><div class="rtr-pick__opts">';
+		foreach ( self::VEHICLES as $model ) {
+			$out .= '<label><input type="checkbox" name="vehicle" value="' . esc_attr( $model ) . '"' . checked( in_array( $model, $on, true ), true, false ) . '> <span>' . esc_html( $model ) . '</span></label>';
+		}
+		return $out . '</div></fieldset>';
+	}
+
 	public const STATUSES = [
 		'open'    => 'Open',
 		'planned' => 'Planned',

@@ -195,9 +195,9 @@ final class Board {
 				<?php endif; ?>
 				<div class="rtr-meta">
 					<?php echo self::tags( $v ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
-					<?php if ( '' !== $v['vehicle'] ) : ?>
-						<span class="rtr-tag"><?php echo esc_html( $v['vehicle'] ); ?></span>
-					<?php endif; ?>
+					<?php foreach ( array_filter( explode( ', ', $v['vehicle'] ) ) as $model ) : ?>
+						<span class="rtr-tag"><?php echo esc_html( $model ); ?></span>
+					<?php endforeach; ?>
 					<?php if ( $v['comments'] > 0 ) : ?>
 						<span>
 						<?php
@@ -252,10 +252,7 @@ final class Board {
 			<input id="rtr-title" name="title" class="rtr-field" maxlength="<?php echo esc_attr( (string) Rest::TITLE_MAX ); ?>" required placeholder="<?php esc_attr_e( 'Set a charge limit for each saved location', 'riviantrackr-requests' ); ?>">
 			<label for="rtr-details"><?php esc_html_e( 'Details', 'riviantrackr-requests' ); ?></label>
 			<textarea id="rtr-details" name="details" class="rtr-field" rows="4" maxlength="<?php echo esc_attr( (string) Rest::DETAILS_MAX ); ?>" required placeholder="<?php esc_attr_e( 'What happens, or what you want, and why it matters.', 'riviantrackr-requests' ); ?>"></textarea>
-			<div class="rtr-vehicle" data-rtr-vehicle hidden>
-				<label for="rtr-veh"><?php esc_html_e( 'Vehicle (optional)', 'riviantrackr-requests' ); ?></label>
-				<select id="rtr-veh" name="vehicle" class="rtr-field"></select>
-			</div>
+			<?php echo Requests::vehicle_field(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 
 			<div class="rtr-sim" data-rtr-sim hidden>
 				<p class="rtr-sim__head" data-rtr-sim-head></p>
@@ -282,7 +279,6 @@ final class Board {
 			<template data-rtr-t="note"><?php esc_html_e( 'Add your details to it as a comment', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="voted"><?php esc_html_e( 'Voted. Thanks.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="held"><?php esc_html_e( 'Thanks. Your first request shows once it’s been looked at, usually within a day.', 'riviantrackr-requests' ); ?></template>
-			<template data-rtr-t="no-vehicle"><?php esc_html_e( 'Select vehicle', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="short-title"><?php esc_html_e( 'Give it a title of at least 10 characters.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="short-details"><?php esc_html_e( 'Add a sentence or two so others know what you mean.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="error"><?php esc_html_e( 'Something went wrong. Try again in a minute.', 'riviantrackr-requests' ); ?></template>
