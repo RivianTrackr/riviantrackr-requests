@@ -72,6 +72,9 @@ final class Notifier {
 		if ( '' !== $view['update_url'] ) {
 			$lines[] = '';
 			$lines[] = __( 'Release notes:', 'riviantrackr-requests' ) . ' ' . $view['update_url'];
+		} elseif ( '' !== (string) ( $view['source_url'] ?? '' ) ) {
+			$lines[] = '';
+			$lines[] = __( 'Where we saw it:', 'riviantrackr-requests' ) . ' ' . $view['source_url'];
 		}
 		$lines[] = '';
 		$lines[] = __( 'The request:', 'riviantrackr-requests' ) . ' ' . $view['url'];

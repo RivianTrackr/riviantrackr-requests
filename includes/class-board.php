@@ -73,7 +73,7 @@ final class Board {
 		?>
 		<div class="rtr rtr-board" data-rtr-board<?php echo $this->config_attrs(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>>
 			<div class="rtr-head">
-				<p class="rtr-intro"><?php esc_html_e( 'Post a Rivian software bug or a feature you want, and vote for the ones that matter to you. We check every Rivian release against this list.', 'riviantrackr-requests' ); ?></p>
+				<p class="rtr-intro"><?php esc_html_e( 'Post a Rivian software bug, a software feature or a hardware change you want, and vote for the ones that matter to you. We check every Rivian release against this list.', 'riviantrackr-requests' ); ?></p>
 				<button type="button" class="rtr-btn" data-rtr-open><?php esc_html_e( 'Post a request', 'riviantrackr-requests' ); ?></button>
 			</div>
 
@@ -92,6 +92,7 @@ final class Board {
 				<div class="rtr-chips" role="group" aria-label="<?php esc_attr_e( 'Type', 'riviantrackr-requests' ); ?>">
 					<button type="button" aria-pressed="false" data-rtr-type="bug"><?php esc_html_e( 'Bugs', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-type="wish"><?php esc_html_e( 'Wishes', 'riviantrackr-requests' ); ?></button>
+					<button type="button" aria-pressed="false" data-rtr-type="hardware"><?php esc_html_e( 'Hardware', 'riviantrackr-requests' ); ?></button>
 				</div>
 			</div>
 
@@ -156,12 +157,13 @@ final class Board {
 			. '<span data-rtr-count>' . esc_html( (string) $votes ) . '</span></button>';
 	}
 
-	/** Type and status tags, with the release link once one is attached. */
+	/** Type and status tags, with the release (or hardware source) link once there is one. */
 	public static function tags( array $v ): string {
 		$out    = '<span class="rtr-tag">' . esc_html( $v['type_label'] ) . '</span>';
 		$status = esc_html( $v['status_label'] );
-		if ( '' !== $v['update_url'] && in_array( $v['status'], [ 'early', 'shipped' ], true ) ) {
-			$status = '<a href="' . esc_url( $v['update_url'] ) . '">' . $status . '</a>';
+		$link   = Requests::status_link( $v );
+		if ( '' !== $link ) {
+			$status = '<a href="' . esc_url( $link ) . '">' . $status . '</a>';
 		}
 		if ( 'open' !== $v['status'] ) {
 			$out .= '<span class="rtr-tag rtr-tag--' . esc_attr( $v['status'] ) . '">' . $status . '</span>';
@@ -179,6 +181,7 @@ final class Board {
 				<div class="rtr-pick__opts">
 					<label><input type="radio" name="type" value="bug"> <span><?php esc_html_e( 'Bug', 'riviantrackr-requests' ); ?></span></label>
 					<label><input type="radio" name="type" value="wish" checked> <span><?php esc_html_e( 'Wish', 'riviantrackr-requests' ); ?></span></label>
+					<label><input type="radio" name="type" value="hardware"> <span><?php esc_html_e( 'Hardware', 'riviantrackr-requests' ); ?></span></label>
 				</div>
 			</fieldset>
 			<label for="rtr-title"><?php esc_html_e( 'Title', 'riviantrackr-requests' ); ?></label>
