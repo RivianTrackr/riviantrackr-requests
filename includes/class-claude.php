@@ -50,7 +50,7 @@ final class Claude {
 			$list[] = '<request id="' . (int) $item['id'] . '">' . self::clean( (string) $item['title'] )
 				. ( '' !== (string) $item['excerpt'] ? ' | ' . self::clean( (string) $item['excerpt'] ) : '' ) . '</request>';
 		}
-		$prompt = "A member is about to post this to the board:\n\n<new_request>\nType: " . ( [ 'bug' => 'Bug report', 'hardware' => 'Hardware wish' ][ $draft['type'] ] ?? 'Feature wish' )
+		$prompt = "A member is about to post this to the board:\n\n<new_request>\nType: " . ( 'bug' === $draft['type'] ? 'Bug report' : 'Feature wish' )
 			. "\nTitle: " . self::clean( $draft['title'] ) . "\nDetails: " . self::clean( $draft['details'] ) . "\n</new_request>\n\n"
 			. "Requests already on the board:\n\n<existing>\n" . implode( "\n", $list ) . "\n</existing>\n\n"
 			. "Return the existing requests that ask for the same thing (relation same) or something close enough that the member should look before posting (relation related). At most 3, best first, and only IDs from the list. Return an empty list when nothing fits, which is common.\n"

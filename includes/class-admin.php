@@ -152,7 +152,7 @@ final class Admin {
 			'rtr-src',
 			'<input id="rtr-src" type="url" name="rtr_source_url" class="rtra-input rtra-input--wide" value="' . esc_attr( $source['url'] ) . '" placeholder="https://">'
 			. '<input type="text" name="rtr_source_label" class="rtra-input rtra-input--wide rtra-input--after" value="' . esc_attr( $source['label'] ) . '" placeholder="' . esc_attr__( 'Where it came from, like RJ on X', 'riviantrackr-requests' ) . '" aria-label="' . esc_attr__( 'Source label', 'riviantrackr-requests' ) . '">',
-			__( 'Optional for Planned. A link, a name, or both: the request says “Planned, according to …”. Needed for Shipped hardware with no release.', 'riviantrackr-requests' )
+			__( 'Optional for Planned. A link, a name, or both: the request says “Planned, according to …”.', 'riviantrackr-requests' )
 		);
 		echo '<div class="rtra-grid">';
 		self::row( __( 'Release', 'riviantrackr-requests' ), 'rtr-update', self::select( 'rtr-update', 'rtr_update_id', $updates, (string) $update ), __( 'For In early access and Shipped.', 'riviantrackr-requests' ) );
@@ -306,7 +306,7 @@ final class Admin {
 
 		$status = sanitize_key( wp_unslash( $_POST['rtr_status'] ?? 'open' ) );
 		$update = absint( $_POST['rtr_update_id'] ?? 0 );
-		$error  = self::status_error( $status, $url, $update, isset( Requests::TYPES[ $type ] ) ? $type : 'wish' );
+		$error  = self::status_error( $status, $url, $update );
 		if ( '' !== $error ) {
 			set_transient( 'rtr_notice_' . get_current_user_id(), $error, MINUTE_IN_SECONDS );
 			return;
@@ -324,7 +324,7 @@ final class Admin {
 			return '';
 		}
 		$update = Requests::update_id( $id );
-		$error  = self::status_error( $status, (string) get_post_meta( $id, Requests::META_SRC_URL, true ), $update, Requests::type( $id ) );
+		$error  = self::status_error( $status, (string) get_post_meta( $id, Requests::META_SRC_URL, true ), $update );
 		if ( '' !== $error ) {
 			/* translators: 1: request title, 2: why the status was not changed */
 			set_transient( 'rtr_notice_' . get_current_user_id(), sprintf( __( '%1$s: %2$s Open the request to add it.', 'riviantrackr-requests' ), get_the_title( $id ), $error ), MINUTE_IN_SECONDS );
@@ -335,14 +335,11 @@ final class Admin {
 	}
 
 	/** Why a status can't be saved, or "". Pure apart from translation. */
-	public static function status_error( string $status, string $source_url, int $update_id, string $type = 'wish' ): string {
+	public static function status_error( string $status, string $source_url, int $update_id ): string {
 		if ( ! isset( Requests::STATUSES[ $status ] ) ) {
 			return __( 'Unknown status.', 'riviantrackr-requests' );
 		}
-		if ( 'shipped' === $status && 'hardware' === $type && $update_id <= 0 && '' === $source_url ) {
-			return __( 'Shipped hardware needs a release or a source link. The status was not changed.', 'riviantrackr-requests' );
-		}
-		if ( in_array( $status, [ 'early', 'shipped' ], true ) && $update_id <= 0 && ! ( 'shipped' === $status && 'hardware' === $type ) ) {
+		if ( in_array( $status, [ 'early', 'shipped' ], true ) && $update_id <= 0 ) {
 			return __( 'Pick the release for In early access or Shipped. The status was not changed.', 'riviantrackr-requests' );
 		}
 		return '';
@@ -941,7 +938,7 @@ final class Admin {
 		<div class="wrap rtra-settings-wrap">
 			<div class="rtra-header">
 				<h1><?php esc_html_e( 'Owner requests', 'riviantrackr-requests' ); ?></h1>
-				<p><?php esc_html_e( 'The public board where owners post and vote on Rivian bugs, wishes and hardware changes.', 'riviantrackr-requests' ); ?></p>
+				<p><?php esc_html_e( 'The public board where owners post and vote on Rivian software bugs and wishes.', 'riviantrackr-requests' ); ?></p>
 			</div>
 
 			<?php if ( isset( $_GET['saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
