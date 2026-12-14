@@ -231,6 +231,7 @@ final class Single {
 					'duplicate' => __( 'Duplicate', 'riviantrackr-requests' ),
 					'fixed'     => __( 'Fixed another way', 'riviantrackr-requests' ),
 					'off_topic' => __( 'Off topic', 'riviantrackr-requests' ),
+					'hardware'  => __( 'Hardware', 'riviantrackr-requests' ),
 				],
 				$reason
 			)
@@ -257,6 +258,7 @@ final class Single {
 		return match ( $reason ) {
 			'fixed'     => __( 'Closed. Rivian solved this another way.', 'riviantrackr-requests' ),
 			'off_topic' => __( 'Closed as off topic for this board.', 'riviantrackr-requests' ),
+			'hardware'  => __( 'Closed. This board is for software, and this asks for a hardware change.', 'riviantrackr-requests' ),
 			default     => __( 'Closed.', 'riviantrackr-requests' ),
 		};
 	}

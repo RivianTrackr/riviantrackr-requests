@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.2] - 2026-12-14
+
+### Added
+- Closed because: Hardware. The request page and its row on the Closed tab say "Closed. This board is for software, and this asks for a hardware change."
+
 ## [1.1.1] - 2026-12-14
 
 ### Added
