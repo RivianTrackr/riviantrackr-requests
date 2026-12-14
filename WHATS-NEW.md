@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.1.0 - 2026-12-14
+
+- **A Closed tab.** See every request that was closed or merged, and why: which request it was merged into, or the reason it was closed.
+
 ## 1.0.0 - 2026-12-14
 
 - **Owner requests is open.** Post a Rivian software bug or a software feature you want, and vote for the ones that matter to you.
