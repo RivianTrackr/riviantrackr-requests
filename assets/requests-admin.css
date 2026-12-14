@@ -1475,3 +1475,23 @@ body.post-type-rt_request.post-new-php .postbox .handle-actions .toggle-indicato
 .rtra-dupe__from .rtra-field-description {
 	margin-left: 6px;
 }
+
+/* Tidy up: the request as it reads now, above the suggested copy. */
+.rtra-tidy__now {
+	max-width: 720px;
+	padding: 12px 14px;
+	border: 1px solid var(--rtra-border);
+	border-radius: var(--rtra-radius-input);
+	background: var(--rtra-bg-light);
+	color: var(--rtra-text-secondary);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.rtra-tidy__now p {
+	margin: 0 0 8px;
+}
+
+.rtra-tidy__now p:last-child {
+	margin-bottom: 0;
+}

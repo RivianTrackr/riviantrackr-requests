@@ -193,6 +193,11 @@ final class Admin {
 			$label = sprintf( _n( 'Clear %d report', 'Clear %d reports', $reports, 'riviantrackr-requests' ), $reports );
 			echo '<div class="rtra-field-row"><label class="rtra-check rtra-check--report"><input type="checkbox" name="rtr_clear_reports" value="1"> ' . esc_html( $label ) . '</label></div>';
 		}
+		$restore = Tidy::restore_url( $id );
+		if ( '' !== $restore ) {
+			echo '<div class="rtra-field-row"><p class="rtra-field-description">' . esc_html__( 'The title and description were tidied up.', 'riviantrackr-requests' )
+				. ' <a href="' . esc_url( $restore ) . '">' . esc_html__( 'Restore original', 'riviantrackr-requests' ) . '</a></p></div>';
+		}
 		echo '</div>';
 	}
 
@@ -366,6 +371,9 @@ final class Admin {
 		}
 		if ( isset( $_GET['rtr_merged'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Merged. Votes moved and the duplicate is closed.', 'riviantrackr-requests' ) . '</p></div>';
+		}
+		if ( isset( $_GET['restored'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'The owner’s original title and description are back.', 'riviantrackr-requests' ) . '</p></div>';
 		}
 	}
 
@@ -828,7 +836,7 @@ final class Admin {
 		$ours = PostType::TYPE === ( get_current_screen()->post_type ?? '' );
 		$list = 'edit.php' === $hook && $ours;
 		$edit = in_array( $hook, [ 'post.php', 'post-new.php' ], true ) && $ours;
-		if ( ! $list && ! $edit && ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) && ! str_ends_with( $hook, '_page_rtr-duplicates' ) ) {
+		if ( ! $list && ! $edit && ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) && ! str_ends_with( $hook, '_page_rtr-duplicates' ) && ! str_ends_with( $hook, '_page_rtr-tidy' ) ) {
 			return;
 		}
 		if ( $edit ) {
