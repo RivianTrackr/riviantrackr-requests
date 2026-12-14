@@ -184,7 +184,7 @@ final class Notifier {
 		$author = get_userdata( (int) get_post_field( 'post_author', $id ) );
 		$who    = $author ? $author->display_name . ' (' . $author->user_email . ')' : __( 'a member', 'riviantrackr-requests' );
 		/* translators: 1: type, 2: vehicles or "All models", 3: member name and email */
-		return sprintf( __( '%1$s · %2$s · from %3$s', 'riviantrackr-requests' ), $view['type_label'], '' !== $view['vehicle'] ? str_replace( ',', ', ', $view['vehicle'] ) : __( 'All models', 'riviantrackr-requests' ), $who );
+		return sprintf( __( '%1$s · %2$s · from %3$s', 'riviantrackr-requests' ), $view['type_label'], $view['vehicle'], $who );
 	}
 
 	public function reported( string $kind, int $id, int $count ): void {

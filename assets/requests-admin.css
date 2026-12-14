@@ -897,9 +897,113 @@ body.post-type-rt_request.edit-php .column-rtr_check {
 		margin: 20px 12px;
 	}
 
+	body.post-type-rt_request.edit-php .wrap h1.wp-heading-inline {
+		font-size: 24px;
+		line-height: 36px;
+	}
+
 	body.post-type-rt_request.edit-php .wrap .page-title-action {
-		position: static;
-		margin-top: 12px;
+		top: 0;
+		padding: 7px 12px;
+		font-size: 13px;
+	}
+
+	/* One filter row: bulk actions and type. Date and page links move to the bottom bar. */
+	body.post-type-rt_request.edit-php .tablenav.top #filter-by-date,
+	body.post-type-rt_request.edit-php .tablenav.top .tablenav-pages {
+		display: none;
+	}
+
+	body.post-type-rt_request.edit-php .tablenav .actions {
+		display: flex;
+		justify-content: flex-start;
+		width: 100%;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding: 0;
+	}
+
+	body.post-type-rt_request.edit-php .tablenav .actions select {
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: none;
+		margin: 0;
+	}
+
+	body.post-type-rt_request.edit-php .tablenav .actions .button {
+		margin: 0;
+	}
+
+	body.post-type-rt_request.edit-php .tablenav.top {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		height: auto;
+	}
+
+	body.post-type-rt_request.edit-php .tablenav.top br.clear {
+		display: none;
+	}
+
+	/* Rows: room for the details toggle, and votes and status always shown under the title. */
+	body.post-type-rt_request.edit-php .wp-list-table .column-primary {
+		padding-right: 44px;
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tr:not(.inline-edit-row):not(.no-items):not(.is-expanded) td.column-rtr_status,
+	body.post-type-rt_request.edit-php .wp-list-table tr:not(.inline-edit-row):not(.no-items):not(.is-expanded) td.column-rtr_votes {
+		display: inline-flex !important;
+		flex: 0 0 auto;
+		align-items: center;
+		width: auto !important;
+		padding: 0 0 14px;
+		border: 0;
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tbody tr:not(.inline-edit-row) {
+		flex-wrap: wrap;
+		border-bottom: 1px solid var(--rtra-border);
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tbody tr:not(.inline-edit-row) > th,
+	body.post-type-rt_request.edit-php .wp-list-table tbody tr:not(.inline-edit-row) > td {
+		border-bottom: 0;
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tbody tr:not(.inline-edit-row) > .check-column {
+		flex: 0 0 59px;
+		box-sizing: border-box;
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tbody tr:not(.inline-edit-row) > .column-primary {
+		flex: 1 1 calc(100% - 59px);
+		box-sizing: border-box;
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tbody tr:not(.inline-edit-row):not(.is-expanded) > .column-primary {
+		padding-bottom: 6px;
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tbody tr.is-expanded > td:not(.check-column) {
+		flex: 1 1 100%;
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tr:not(.is-expanded) td.column-rtr_votes {
+		padding-left: 75px !important;
+		padding-right: 12px !important;
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tr:not(.is-expanded) td.column-rtr_votes::before,
+	body.post-type-rt_request.edit-php .wp-list-table tr:not(.is-expanded) td.column-rtr_status::before {
+		display: none;
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tr:not(.is-expanded) .rtra-votes-word {
+		display: inline;
+	}
+
+	body.post-type-rt_request.edit-php .wp-list-table tr:not(.is-expanded) .column-rtr_votes .rtra-votes {
+		font-size: 13px;
 	}
 
 	body.post-type-rt_request.edit-php .search-box {
@@ -1264,6 +1368,11 @@ body.post-type-rt_request.post-new-php .postbox .button:not(#publish) {
 		position: static;
 		margin-top: 12px;
 	}
+
+	body.post-type-rt_request.post-php #wpbody-content .wrap,
+	body.post-type-rt_request.post-new-php #wpbody-content .wrap {
+		margin: 20px 10px 20px 0;
+	}
 }
 
 .rtra-box > .rtra-grid:last-child {
@@ -1328,4 +1437,12 @@ body.post-type-rt_request.post-new-php .postbox .handle-actions .toggle-indicato
 	background-size: 16px 16px;
 	-webkit-appearance: none;
 	appearance: none;
+}
+
+/* Mobile list: "vote"/"votes" after the count, shown only under the title. */
+.rtra-votes-word {
+	display: none;
+	margin-left: 4px;
+	font-size: 13px;
+	color: var(--rtra-text-secondary);
 }

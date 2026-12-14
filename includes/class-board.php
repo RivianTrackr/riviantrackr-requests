@@ -199,7 +199,7 @@ final class Board {
 				<?php endif; ?>
 				<div class="rtr-meta">
 					<?php echo self::tags( $v ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
-					<?php if ( '' !== $v['vehicle'] ) : ?>
+					<?php if ( __( 'All models', 'riviantrackr-requests' ) !== $v['vehicle'] ) : // Rows name models only when a request is limited to some. ?>
 						<span><?php echo esc_html( $v['vehicle'] ); ?></span>
 					<?php endif; ?>
 					<?php if ( $v['comments'] > 0 ) : ?>

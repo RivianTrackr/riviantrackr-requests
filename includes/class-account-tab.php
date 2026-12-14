@@ -22,7 +22,7 @@ final class AccountTab {
 	}
 
 	/** Rows shown per section before "Show all". */
-	private const SHOWN = 5;
+	private const SHOWN = 3;
 
 	/**
 	 * @param array<int,array<string,mixed>> $tabs Tabs in display order.
@@ -103,9 +103,8 @@ final class AccountTab {
 	}
 
 	/**
-	 * Rows like the account page's reviews and saved tires: the vote count
-	 * where they show a photo, the title with a status badge, then type,
-	 * vehicle and date.
+	 * One compact card of rows, each a single tap target: the vote count,
+	 * the title, then status, type and models on one line.
 	 *
 	 * @param int[] $ids Request IDs.
 	 */
@@ -113,40 +112,34 @@ final class AccountTab {
 		if ( [] === $ids ) {
 			return '<p class="rtpk-account__empty">' . esc_html( $empty ) . '</p>';
 		}
-		$format = (string) get_option( 'date_format' );
-		$html   = '<ul class="rtpk-account__list">';
+		$html = '<ul class="rtr-acct-list">';
 		foreach ( $ids as $i => $id ) {
 			$v       = Requests::view( $id );
 			$pending = 'pending' === get_post_status( $id );
-			$badge   = $pending ? '' : match ( $v['status'] ) {
-				'shipped'         => ' rtpk-badge--success',
-				'open', 'closed'  => ' rtpk-badge--muted',
-				default           => '',
+			$tone    = $pending ? '' : match ( $v['status'] ) {
+				'shipped'        => ' rtr-acct-status--done',
+				'planned', 'early' => ' rtr-acct-status--on',
+				default          => '',
 			};
 			$meta = [ $v['type_label'] ];
-			if ( '' !== $v['vehicle'] ) {
+			if ( __( 'All models', 'riviantrackr-requests' ) !== $v['vehicle'] ) {
 				$meta[] = $v['vehicle'];
 			}
-			if ( '' !== $v['date'] ) {
-				/* translators: %s: date */
-				$meta[] = sprintf( __( 'Posted %s', 'riviantrackr-requests' ), mysql2date( $format, get_date_from_gmt( $v['date'] ) ) );
-			}
-
-			$html .= '<li class="rtpk-account__item"' . ( $i >= self::SHOWN ? ' data-rtr-extra hidden' : '' ) . '>';
+			$tag   = $pending ? 'div' : 'a';
+			$href  = $pending ? '' : ' href="' . esc_url( $v['url'] ) . '"';
+			$html .= '<li' . ( $i >= self::SHOWN ? ' data-rtr-extra hidden' : '' ) . '><' . $tag . ' class="rtr-acct-row"' . $href . '>';
 			/* translators: %d: number of votes */
-			$html .= '<span class="rtpk-account__thumb rtr-acct-votes" aria-label="' . esc_attr( sprintf( _n( '%d vote', '%d votes', $v['votes'], 'riviantrackr-requests' ), $v['votes'] ) ) . '"><strong aria-hidden="true">' . esc_html( number_format_i18n( $v['votes'] ) ) . '</strong><span aria-hidden="true">' . esc_html( _n( 'vote', 'votes', $v['votes'], 'riviantrackr-requests' ) ) . '</span></span>';
-			$html .= '<div class="rtpk-account__item-body"><div class="rtpk-account__item-head">';
-			$html .= $pending ? '<span class="rtpk-account__item-name">' . esc_html( $v['title'] ) . '</span>' : '<a class="rtpk-account__item-name" href="' . esc_url( $v['url'] ) . '">' . esc_html( $v['title'] ) . '</a>';
-			$html .= '<span class="rtpk-badge' . $badge . '">' . esc_html( $pending ? __( 'Waiting for a look', 'riviantrackr-requests' ) : $v['status_label'] ) . '</span>';
-			$html .= '</div><p class="rtpk-account__item-meta">' . esc_html( implode( ' · ', $meta ) ) . '</p></div>';
+			$html .= '<span class="rtr-acct-row__votes" aria-label="' . esc_attr( sprintf( _n( '%d vote', '%d votes', $v['votes'], 'riviantrackr-requests' ), $v['votes'] ) ) . '"><strong aria-hidden="true">' . esc_html( number_format_i18n( $v['votes'] ) ) . '</strong><span aria-hidden="true">' . esc_html( _n( 'vote', 'votes', $v['votes'], 'riviantrackr-requests' ) ) . '</span></span>';
+			$html .= '<span class="rtr-acct-row__body"><span class="rtr-acct-row__title">' . esc_html( $v['title'] ) . '</span>';
+			$html .= '<span class="rtr-acct-row__meta"><span class="rtr-acct-status' . $tone . '">' . esc_html( $pending ? __( 'Waiting for a look', 'riviantrackr-requests' ) : $v['status_label'] ) . '</span> · ' . esc_html( implode( ' · ', $meta ) ) . '</span></span>';
 			if ( ! $pending ) {
-				$html .= '<div class="rtpk-account__item-actions"><a class="rtpk-btn rtpk-btn--ghost rtpk-btn--sm" href="' . esc_url( $v['url'] ) . '">' . esc_html__( 'View', 'riviantrackr-requests' ) . '</a></div>';
+				$html .= '<svg class="rtr-acct-row__go" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>';
 			}
-			$html .= '</li>';
+			$html .= '</' . $tag . '></li>';
 		}
 		$html .= '</ul>';
 		if ( count( $ids ) > self::SHOWN ) {
-			$html .= '<button type="button" class="rtpk-btn rtpk-btn--ghost rtpk-btn--sm rtr-acct-more" data-rtr-more data-less="' . esc_attr__( 'Show fewer', 'riviantrackr-requests' ) . '" aria-expanded="false">'
+			$html .= '<button type="button" class="rtr-acct-more" data-rtr-more data-less="' . esc_attr__( 'Show fewer', 'riviantrackr-requests' ) . '" aria-expanded="false">'
 				/* translators: %d: number of requests */
 				. esc_html( sprintf( __( 'Show all %d', 'riviantrackr-requests' ), count( $ids ) ) ) . '</button>';
 		}
