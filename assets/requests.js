@@ -385,7 +385,7 @@
 					vehicle: picked(editForm),
 				};
 				if (editForm.elements.status) {
-					['status', 'update_id', 'source_url', 'source_label', 'closed_reason'].forEach((k) => {
+					['status', 'update_id', 'source_url', 'source_label', 'closed_reason', 'closed_note'].forEach((k) => {
 						body[k] = editForm.elements[k].value;
 					});
 				}

@@ -173,6 +173,12 @@ final class Admin {
 		);
 		echo '</div>';
 		self::row(
+			__( 'Closed note', 'riviantrackr-requests' ),
+			'rtr-closed-note',
+			'<input id="rtr-closed-note" type="text" name="rtr_closed_note" class="rtra-input rtra-input--wide" maxlength="' . esc_attr( (string) Requests::CLOSED_NOTE_MAX ) . '" value="' . esc_attr( (string) get_post_meta( $id, Requests::META_CLOSED_NOTE, true ) ) . '">',
+			__( 'Optional. Shown on the request page after the reason, like “Rivian said this won’t come to Gen 1.”', 'riviantrackr-requests' )
+		);
+		self::row(
 			__( 'Votes from elsewhere', 'riviantrackr-requests' ),
 			'rtr-outside',
 			'<input id="rtr-outside" type="number" min="0" max="9999" step="1" name="rtr_votes_outside" class="rtra-input" value="' . esc_attr( (string) Votes::outside( $id ) ) . '">',
@@ -295,6 +301,7 @@ final class Admin {
 
 		$reason = sanitize_key( wp_unslash( $_POST['rtr_closed_reason'] ?? '' ) );
 		in_array( $reason, [ 'duplicate', 'fixed', 'off_topic' ], true ) ? update_post_meta( $id, '_rtr_closed_reason', $reason ) : delete_post_meta( $id, '_rtr_closed_reason' );
+		Requests::set_closed_note( $id, wp_unslash( (string) ( $_POST['rtr_closed_note'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized inside.
 
 		if ( isset( $_POST['rtr_votes_outside'] ) ) {
 			Votes::set_outside( $id, min( 9999, absint( $_POST['rtr_votes_outside'] ) ) );
