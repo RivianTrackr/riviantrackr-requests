@@ -5,6 +5,7 @@
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
+- All requests: the Add request button no longer runs into the Screen Options tab.
 - Admin sidebar: Owner requests shows a count of everything waiting (held, reported, release matches, duplicates), and All requests shows held and reported.
 - All requests: closed requests are left out unless you pick Closed, and the list sorts by votes, most first, unless you click another column.
 - Duplicates: the board is scanned every morning at 8 (site time), and the alert address gets one email listing new suggestions. A suggestion is only emailed once. The scan button has room around it, and Duplicates sits above Settings in the menu.
