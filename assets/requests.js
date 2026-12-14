@@ -417,7 +417,12 @@
 		const shown = rows.filter((row) => {
 			const status = row.dataset.status;
 			const ok =
-				(view.tab === 'shipped' || view.tab === 'closed' ? status === view.tab : status !== 'shipped' && status !== 'closed') &&
+				// Planned (with In early access, like the header count), Shipped and Closed list only those; Top and New list everything not shipped or closed.
+				(view.tab === 'planned'
+					? status === 'planned' || status === 'early'
+					: ['shipped', 'closed'].includes(view.tab)
+						? status === view.tab
+						: status !== 'shipped' && status !== 'closed') &&
 				(!view.type || row.dataset.type === view.type) &&
 				words.every((w) => row.dataset.text.includes(w));
 			row.hidden = !ok;
@@ -437,7 +442,7 @@
 		btn.textContent = btn.dataset.label.replace('%d', String(Math.min(PAGE, shown.length - view.limit)));
 		$('[data-rtr-empty]').hidden = shown.length > 0;
 		$$('[data-rtr-empty-for]').forEach((el) => {
-			el.hidden = el.dataset.rtrEmptyFor !== (view.tab === 'shipped' || view.tab === 'closed' ? view.tab : 'open');
+			el.hidden = el.dataset.rtrEmptyFor !== (['planned', 'shipped', 'closed'].includes(view.tab) ? view.tab : 'open');
 		});
 	}
 
@@ -449,7 +454,7 @@
 
 	if (board) {
 		const initial = new URL(window.location.href).searchParams.get('tab');
-		if (initial === 'new' || initial === 'shipped' || initial === 'closed') {
+		if (['new', 'planned', 'shipped', 'closed'].includes(initial)) {
 			view.tab = initial;
 			$$('[data-rtr-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rtrTab === initial)));
 		}

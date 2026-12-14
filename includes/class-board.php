@@ -142,6 +142,7 @@ final class Board {
 				<div class="rtr-seg" role="group" aria-label="<?php esc_attr_e( 'Show', 'riviantrackr-requests' ); ?>">
 					<button type="button" aria-pressed="true" data-rtr-tab="top"><?php esc_html_e( 'Top', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-tab="new"><?php esc_html_e( 'New', 'riviantrackr-requests' ); ?></button>
+					<button type="button" aria-pressed="false" data-rtr-tab="planned"><?php esc_html_e( 'Planned', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-tab="shipped"><?php esc_html_e( 'Shipped', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-tab="closed"><?php esc_html_e( 'Closed', 'riviantrackr-requests' ); ?></button>
 				</div>
@@ -165,6 +166,7 @@ final class Board {
 			<p class="rtr-empty" data-rtr-empty<?php echo [] === $posts ? '' : ' hidden'; ?>>
 				<span data-rtr-empty-for="open"><?php esc_html_e( 'Nothing here yet. Be the first to post one.', 'riviantrackr-requests' ); ?></span>
 				<span data-rtr-empty-for="shipped" hidden><?php esc_html_e( 'Nothing has shipped yet. Requests show here once a release brings them.', 'riviantrackr-requests' ); ?></span>
+				<span data-rtr-empty-for="planned" hidden><?php esc_html_e( 'Nothing is planned yet. Requests show here once Rivian says they’re coming.', 'riviantrackr-requests' ); ?></span>
 				<span data-rtr-empty-for="closed" hidden><?php esc_html_e( 'Nothing has been closed.', 'riviantrackr-requests' ); ?></span>
 			</p>
 
