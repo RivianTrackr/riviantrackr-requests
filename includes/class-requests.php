@@ -28,9 +28,8 @@ final class Requests {
 	public const INDEX_TRANSIENT = 'rtr_index';
 
 	public const TYPES = [
-		'bug'      => 'Bug',
-		'wish'     => 'Wish',
-		'hardware' => 'Hardware',
+		'bug'  => 'Bug',
+		'wish' => 'Wish',
 	];
 
 	/** Models a request can name, in display order. */
@@ -116,8 +115,8 @@ final class Requests {
 	}
 
 	/**
-	 * Where a status tag links: the release for software, or the source for
-	 * hardware that shipped without one. Pure.
+	 * Where a status tag links: the release, or the source when a shipped
+	 * request has no release. Pure.
 	 *
 	 * @param array<string,mixed> $v Requests::view().
 	 */

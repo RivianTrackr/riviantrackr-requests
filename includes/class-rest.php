@@ -326,7 +326,7 @@ final class Rest {
 			$url    = esc_url_raw( (string) $request->get_param( 'source_url' ) );
 			$label  = sanitize_text_field( (string) $request->get_param( 'source_label' ) );
 			$reason = sanitize_key( (string) $request->get_param( 'closed_reason' ) );
-			$error  = isset( Requests::STATUSES[ $status ] ) ? Admin::status_error( $status, $url, $update, $draft['type'] ) : __( 'Pick a status.', 'riviantrackr-requests' );
+			$error  = isset( Requests::STATUSES[ $status ] ) ? Admin::status_error( $status, $url, $update ) : __( 'Pick a status.', 'riviantrackr-requests' );
 			if ( '' !== $error ) {
 				return new \WP_Error( 'rtr_status', $error, [ 'status' => 400 ] );
 			}

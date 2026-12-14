@@ -80,7 +80,7 @@ final class ReleaseCheck {
 		}
 		update_post_meta( $post_id, self::META_HASH, $hash );
 
-		$open = array_values( array_filter( Requests::index(), static fn( array $i ): bool => in_array( $i['status'], [ 'open', 'planned' ], true ) && 'hardware' !== ( $i['type'] ?? '' ) ) );
+		$open = array_values( array_filter( Requests::index(), static fn( array $i ): bool => in_array( $i['status'], [ 'open', 'planned' ], true ) ) );
 		if ( [] === $open ) {
 			return;
 		}

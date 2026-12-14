@@ -147,7 +147,6 @@ final class Board {
 				<div class="rtr-chips" role="group" aria-label="<?php esc_attr_e( 'Type', 'riviantrackr-requests' ); ?>">
 					<button type="button" aria-pressed="false" data-rtr-type="bug"><?php esc_html_e( 'Bugs', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-type="wish"><?php esc_html_e( 'Wishes', 'riviantrackr-requests' ); ?></button>
-					<button type="button" aria-pressed="false" data-rtr-type="hardware"><?php esc_html_e( 'Hardware', 'riviantrackr-requests' ); ?></button>
 				</div>
 			</div>
 
@@ -226,7 +225,7 @@ final class Board {
 			. '<span data-rtr-count>' . esc_html( (string) $votes ) . '</span></button>';
 	}
 
-	/** Type and status tags, with the release (or hardware source) link once there is one. */
+	/** Type and status tags, with the release link once there is one. */
 	public static function tags( array $v ): string {
 		$out    = '<span class="rtr-tag">' . esc_html( $v['type_label'] ) . '</span>';
 		$status = esc_html( $v['status_label'] );
@@ -257,7 +256,6 @@ final class Board {
 				<div class="rtr-pick__opts">
 					<label><input type="radio" name="type" value="bug"> <span><?php esc_html_e( 'Bug', 'riviantrackr-requests' ); ?></span></label>
 					<label><input type="radio" name="type" value="wish" checked> <span><?php esc_html_e( 'Wish', 'riviantrackr-requests' ); ?></span></label>
-					<label><input type="radio" name="type" value="hardware"> <span><?php esc_html_e( 'Hardware', 'riviantrackr-requests' ); ?></span></label>
 				</div>
 			</fieldset>
 			<label for="rtr-title"><?php esc_html_e( 'Title', 'riviantrackr-requests' ); ?></label>
