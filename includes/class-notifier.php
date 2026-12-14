@@ -12,12 +12,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  * button, its from address), or plain text through wp_mail when that plugin
  * is inactive. Brevo sends them via WP Mail SMTP on the site.
  * Members get one email when something they posted or voted for ships,
- * unless they turned it off in My account. The owner hears about held
+ * and the poster hears when their request is approved or closed, unless
+ * they turned email off in My account. The owner hears about held
  * requests, reports and release-note matches.
  */
 final class Notifier {
 
-	public const SHIPPED_EVENT = 'riviantrackr_requests_shipped_mail';
+	public const SHIPPED_EVENT  = 'riviantrackr_requests_shipped_mail';
+	public const APPROVED_EVENT = 'riviantrackr_requests_approved_mail';
+	public const CLOSED_EVENT   = 'riviantrackr_requests_closed_mail';
 	public const OPT_OUT_META  = 'riviantrackr_requests_email_off';
 
 	public function __construct( private Settings $settings ) {}
@@ -25,12 +28,98 @@ final class Notifier {
 	public function register_hooks(): void {
 		add_action( 'riviantrackr_requests_status_changed', [ $this, 'on_status' ], 10, 2 );
 		add_action( self::SHIPPED_EVENT, [ $this, 'send_shipped' ] );
+		add_action( 'transition_post_status', [ $this, 'on_publish' ], 10, 3 );
+		add_action( self::APPROVED_EVENT, [ $this, 'send_approved' ] );
+		add_action( self::CLOSED_EVENT, [ $this, 'send_closed' ] );
+	}
+
+	/** A held request was approved: tell the poster, from cron. */
+	public function on_publish( string $new, string $old, \WP_Post $post ): void {
+		if ( 'publish' === $new && 'pending' === $old && PostType::TYPE === $post->post_type && ! get_post_meta( $post->ID, '_rtr_approved_mailed', true ) ) {
+			wp_schedule_single_event( time() + 60, self::APPROVED_EVENT, [ (int) $post->ID ] );
+		}
+	}
+
+	public function send_approved( int $id ): void {
+		// A held request merged into another is closed, and gets the closed email instead.
+		if ( 'publish' !== get_post_status( $id ) || 'closed' === Requests::status( $id ) || get_post_meta( $id, '_rtr_approved_mailed', true ) ) {
+			return;
+		}
+		update_post_meta( $id, '_rtr_approved_mailed', time() );
+		$to = self::poster( $id );
+		if ( '' !== $to ) {
+			self::send( $to, self::approved_mail( Requests::view( $id ), Settings::account_url() . '#requests' ) );
+		}
+	}
+
+	public function send_closed( int $id ): void {
+		if ( 'closed' !== Requests::status( $id ) || get_post_meta( $id, '_rtr_closed_mailed', true ) ) {
+			return;
+		}
+		update_post_meta( $id, '_rtr_closed_mailed', time() );
+		$to = self::poster( $id );
+		if ( '' !== $to ) {
+			self::send( $to, self::closed_mail( Requests::view( $id ), Single::closed_summary( $id ), Settings::account_url() . '#requests' ) );
+		}
+	}
+
+	/** The poster's address, or '' when they opted out or run the board. */
+	private static function poster( int $id ): string {
+		$author = (int) get_post_field( 'post_author', $id );
+		$user   = get_userdata( $author );
+		if ( ! $user instanceof \WP_User || '' === $user->user_email || user_can( $user, 'edit_others_posts' ) || [] === self::recipients( $author, [] ) ) {
+			return '';
+		}
+		return $user->user_email;
+	}
+
+	/**
+	 * Your request is live. Pure apart from translation.
+	 *
+	 * @param array<string,mixed> $view Requests::view().
+	 * @return array<string,string>
+	 */
+	public static function approved_mail( array $view, string $prefs_url ): array {
+		return [
+			/* translators: %s: request title */
+			'subject'     => sprintf( __( 'Your request is live: %s', 'riviantrackr-requests' ), $view['title'] ),
+			/* translators: %s: request title */
+			'body'        => sprintf( __( 'Your request "%s" was approved and is on the board now. Share it with other owners so they can vote for it.', 'riviantrackr-requests' ), $view['title'] ),
+			'link'        => (string) $view['url'],
+			'button'      => __( 'View request', 'riviantrackr-requests' ),
+			'footnote'    => __( 'You get an email when a request you posted is approved, closed or ships.', 'riviantrackr-requests' ),
+			'unsubscribe' => $prefs_url,
+		];
+	}
+
+	/**
+	 * Your request was closed, and why. Pure apart from translation.
+	 *
+	 * @param array<string,mixed> $view Requests::view().
+	 * @param string              $why  Single::closed_summary().
+	 * @return array<string,string>
+	 */
+	public static function closed_mail( array $view, string $why, string $prefs_url ): array {
+		return [
+			/* translators: %s: request title */
+			'subject'     => sprintf( __( 'Your request was closed: %s', 'riviantrackr-requests' ), $view['title'] ),
+			/* translators: %s: request title */
+			'body'        => sprintf( __( 'Your request "%s" was closed.', 'riviantrackr-requests' ), $view['title'] ) . ( '' !== $why ? "\n\n" . $why : '' ),
+			'link'        => (string) $view['url'],
+			'button'      => __( 'View request', 'riviantrackr-requests' ),
+			'footnote'    => __( 'You get an email when a request you posted is approved, closed or ships.', 'riviantrackr-requests' ),
+			'unsubscribe' => $prefs_url,
+		];
 	}
 
 	/** Mail goes out from cron, not inside the click that shipped it. */
 	public function on_status( int $id, string $status ): void {
 		if ( 'shipped' === $status && ! get_post_meta( $id, '_rtr_shipped_mailed', true ) ) {
 			wp_schedule_single_event( time() + 60, self::SHIPPED_EVENT, [ $id ] );
+		}
+		// A minute later, so the closed reason and note saved with it are in.
+		if ( 'closed' === $status && ! get_post_meta( $id, '_rtr_closed_mailed', true ) ) {
+			wp_schedule_single_event( time() + 60, self::CLOSED_EVENT, [ $id ] );
 		}
 	}
 
@@ -85,7 +174,7 @@ final class Notifier {
 			'body'        => $body,
 			'link'        => (string) $view['url'],
 			'button'      => __( 'View request', 'riviantrackr-requests' ),
-			'footnote'    => __( 'You get one email when something you posted or voted for ships.', 'riviantrackr-requests' ),
+			'footnote'    => __( 'You get an email when something you posted or voted for ships.', 'riviantrackr-requests' ),
 			'unsubscribe' => $prefs_url,
 		];
 	}
