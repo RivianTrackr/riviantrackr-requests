@@ -1,0 +1,45 @@
+<?php
+declare(strict_types=1);
+
+namespace RivianTrackr\Requests;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Wiring. Each part registers its own hooks.
+ */
+final class Plugin {
+
+	private static ?Plugin $instance = null;
+
+	public static function instance(): self {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	public function boot(): void {
+		Installer::maybe_upgrade();
+
+		$settings = new Settings();
+		$notifier = new Notifier( $settings );
+
+		( new PostType() )->register_hooks();
+		( new Cache( $settings ) )->register_hooks();
+		$notifier->register_hooks();
+		( new Board( $settings ) )->register_hooks();
+		( new Single( $settings ) )->register_hooks();
+		( new Rest( $settings, $notifier ) )->register_hooks();
+		( new ReleaseCheck( $notifier ) )->register_hooks();
+		( new Seo() )->register_hooks();
+		( new AccountTab( $settings ) )->register_hooks();
+		( new WhatsNew() )->register_hooks();
+
+		if ( is_admin() ) {
+			( new Admin( $settings ) )->register_hooks();
+		}
+	}
+}
