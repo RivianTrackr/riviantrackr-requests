@@ -47,7 +47,37 @@ final class Admin {
 	/* ───────────────────────── Edit screen ───────────────────────── */
 
 	public function meta_box(): void {
-		add_meta_box( 'rtr-request', __( 'Request', 'riviantrackr-requests' ), [ $this, 'render_box' ], PostType::TYPE, 'side', 'high' );
+		add_meta_box( 'rtr-request', __( 'Request details', 'riviantrackr-requests' ), [ $this, 'render_box' ], PostType::TYPE, 'normal', 'high' );
+		// Boxes from other plugins and core that mean nothing for a request.
+		foreach ( [ 'aioseo-settings', 'wpseo_meta', 'slugdiv', 'postcustom', 'trackbacksdiv', 'commentstatusdiv' ] as $box ) {
+			remove_meta_box( $box, PostType::TYPE, 'normal' );
+			remove_meta_box( $box, PostType::TYPE, 'advanced' );
+			remove_meta_box( $box, PostType::TYPE, 'side' );
+		}
+	}
+
+	/** One field row in the Request details box. */
+	private static function row( string $label, string $for, string $field, string $help = '' ): void {
+		echo '<div class="rtra-field-row">';
+		if ( '' !== $for ) {
+			echo '<label class="rtra-field-label" for="' . esc_attr( $for ) . '">' . esc_html( $label ) . '</label>';
+		} else {
+			echo '<span class="rtra-field-label">' . esc_html( $label ) . '</span>';
+		}
+		if ( '' !== $help ) {
+			echo '<p class="rtra-field-description">' . esc_html( $help ) . '</p>';
+		}
+		echo $field; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts below.
+		echo '</div>';
+	}
+
+	/** @param array<string,string> $options Value => label. */
+	private static function select( string $id, string $name, array $options, string $current ): string {
+		$html = '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="rtra-input">';
+		foreach ( $options as $value => $label ) {
+			$html .= '<option value="' . esc_attr( (string) $value ) . '"' . selected( $current, (string) $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		return $html . '</select>';
 	}
 
 	public function render_box( \WP_Post $post ): void {
@@ -58,59 +88,63 @@ final class Admin {
 		$update  = Requests::update_id( $id );
 		$reports = (array) get_post_meta( $id, Requests::META_REPORTS, true );
 		wp_nonce_field( 'rtr_box', 'rtr_box_nonce' );
-		?>
-		<p><label for="rtr-type"><strong><?php esc_html_e( 'Type', 'riviantrackr-requests' ); ?></strong></label><br>
-			<select id="rtr-type" name="rtr_type" class="widefat">
-				<?php foreach ( Requests::TYPES as $key => $label ) : ?>
-					<option value="<?php echo esc_attr( $key ); ?>"<?php selected( Requests::type( $id ), $key ); ?>><?php echo esc_html( $label ); ?></option>
-				<?php endforeach; ?>
-			</select></p>
-		<p><label for="rtr-status"><strong><?php esc_html_e( 'Status', 'riviantrackr-requests' ); ?></strong></label><br>
-			<select id="rtr-status" name="rtr_status" class="widefat">
-				<?php foreach ( Requests::STATUSES as $key => $label ) : ?>
-					<option value="<?php echo esc_attr( $key ); ?>"<?php selected( $status, $key ); ?>><?php echo esc_html( $label ); ?></option>
-				<?php endforeach; ?>
-			</select></p>
-		<p><label for="rtr-src"><strong><?php esc_html_e( 'Source', 'riviantrackr-requests' ); ?></strong></label><br>
-			<input id="rtr-src" type="url" name="rtr_source_url" class="widefat" value="<?php echo esc_attr( $source['url'] ); ?>" placeholder="https://">
-			<input type="text" name="rtr_source_label" class="widefat" value="<?php echo esc_attr( $source['label'] ); ?>" placeholder="<?php esc_attr_e( 'Where it came from, like RJ on X', 'riviantrackr-requests' ); ?>" style="margin-top:4px">
-			<span class="description"><?php esc_html_e( 'Required for Planned, and for Shipped hardware with no release. Shown on the request.', 'riviantrackr-requests' ); ?></span></p>
-		<p><label for="rtr-update"><strong><?php esc_html_e( 'Release', 'riviantrackr-requests' ); ?></strong></label><br>
-			<select id="rtr-update" name="rtr_update_id" class="widefat">
-				<option value="0"><?php esc_html_e( 'None', 'riviantrackr-requests' ); ?></option>
-				<?php foreach ( self::recent_updates( $update ) as $uid ) : ?>
-					<option value="<?php echo esc_attr( (string) $uid ); ?>"<?php selected( $update, $uid ); ?>><?php echo esc_html( get_the_title( $uid ) ); ?></option>
-				<?php endforeach; ?>
-			</select>
-			<span class="description"><?php esc_html_e( 'For In early access and Shipped.', 'riviantrackr-requests' ); ?></span></p>
-		<p><label for="rtr-reason"><strong><?php esc_html_e( 'Closed because', 'riviantrackr-requests' ); ?></strong></label><br>
-			<select id="rtr-reason" name="rtr_closed_reason" class="widefat">
-				<option value=""><?php esc_html_e( 'No reason shown', 'riviantrackr-requests' ); ?></option>
-				<option value="duplicate"<?php selected( $reason, 'duplicate' ); ?>><?php esc_html_e( 'Duplicate (use Merge)', 'riviantrackr-requests' ); ?></option>
-				<option value="fixed"<?php selected( $reason, 'fixed' ); ?>><?php esc_html_e( 'Fixed another way', 'riviantrackr-requests' ); ?></option>
-				<option value="off_topic"<?php selected( $reason, 'off_topic' ); ?>><?php esc_html_e( 'Off topic', 'riviantrackr-requests' ); ?></option>
-			</select></p>
-		<p><label for="rtr-vehicle"><strong><?php esc_html_e( 'Vehicle', 'riviantrackr-requests' ); ?></strong></label><br>
-			<input id="rtr-vehicle" type="text" name="rtr_vehicle" class="widefat" value="<?php echo esc_attr( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ); ?>"><br><span class="description"><?php esc_html_e( 'Any of R1T, R1S, R2, R3, separated by commas.', 'riviantrackr-requests' ); ?></span></p>
-		<p>
-		<?php
-		/* translators: %d: number of votes */
-		echo esc_html( sprintf( _n( '%d vote', '%d votes', Requests::votes( $id ), 'riviantrackr-requests' ), Requests::votes( $id ) ) );
-		if ( 'spam' === get_post_meta( $id, '_rtr_akismet', true ) ) {
-			echo '<br><strong>' . esc_html__( 'Akismet flagged this as possible spam.', 'riviantrackr-requests' ) . '</strong>';
+
+		$updates = [ '0' => __( 'None', 'riviantrackr-requests' ) ];
+		foreach ( self::recent_updates( $update ) as $uid ) {
+			$updates[ (string) $uid ] = get_the_title( $uid );
 		}
-		?>
-		</p>
-		<?php echo $this->check_html( $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
-		<?php if ( [] !== array_filter( $reports ) ) : ?>
-			<p><label><input type="checkbox" name="rtr_clear_reports" value="1">
-			<?php
+		$picked = array_filter( array_map( 'trim', explode( ',', (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ) ) );
+		$boxes  = '<div class="rtra-checks">';
+		foreach ( Requests::VEHICLES as $model ) {
+			$boxes .= '<label class="rtra-check"><input type="checkbox" name="rtr_vehicle[]" value="' . esc_attr( $model ) . '"' . checked( in_array( $model, $picked, true ), true, false ) . '> ' . esc_html( $model ) . '</label>';
+		}
+		$boxes .= '</div>';
+		$reports = count( array_filter( $reports ) );
+
+		echo '<div class="rtra-settings-wrap rtra-box">';
+		if ( 'spam' === get_post_meta( $id, '_rtr_akismet', true ) ) {
+			echo '<p class="rtra-flag">' . esc_html__( 'Akismet flagged this as possible spam.', 'riviantrackr-requests' ) . '</p>';
+		}
+		echo '<div class="rtra-grid">';
+		self::row( __( 'Type', 'riviantrackr-requests' ), 'rtr-type', self::select( 'rtr-type', 'rtr_type', Requests::TYPES, Requests::type( $id ) ) );
+		self::row( __( 'Status', 'riviantrackr-requests' ), 'rtr-status', self::select( 'rtr-status', 'rtr_status', Requests::STATUSES, $status ) );
+		echo '</div>';
+		self::row( __( 'Vehicle', 'riviantrackr-requests' ), '', $boxes, __( 'Leave all unticked when it applies to every model.', 'riviantrackr-requests' ) );
+		self::row(
+			__( 'Source', 'riviantrackr-requests' ),
+			'rtr-src',
+			'<input id="rtr-src" type="url" name="rtr_source_url" class="rtra-input rtra-input--wide" value="' . esc_attr( $source['url'] ) . '" placeholder="https://">'
+			. '<input type="text" name="rtr_source_label" class="rtra-input rtra-input--wide rtra-input--after" value="' . esc_attr( $source['label'] ) . '" placeholder="' . esc_attr__( 'Where it came from, like RJ on X', 'riviantrackr-requests' ) . '" aria-label="' . esc_attr__( 'Source label', 'riviantrackr-requests' ) . '">',
+			__( 'Needed for Planned, and for Shipped hardware with no release. Shown on the request.', 'riviantrackr-requests' )
+		);
+		echo '<div class="rtra-grid">';
+		self::row( __( 'Release', 'riviantrackr-requests' ), 'rtr-update', self::select( 'rtr-update', 'rtr_update_id', $updates, (string) $update ), __( 'For In early access and Shipped.', 'riviantrackr-requests' ) );
+		self::row(
+			__( 'Closed because', 'riviantrackr-requests' ),
+			'rtr-reason',
+			self::select(
+				'rtr-reason',
+				'rtr_closed_reason',
+				[
+					''          => __( 'No reason shown', 'riviantrackr-requests' ),
+					'duplicate' => __( 'Duplicate (use Merge)', 'riviantrackr-requests' ),
+					'fixed'     => __( 'Fixed another way', 'riviantrackr-requests' ),
+					'off_topic' => __( 'Off topic', 'riviantrackr-requests' ),
+				],
+				$reason
+			)
+		);
+		echo '</div>';
+		$check = $this->check_html( $id );
+		if ( '' !== $check ) {
+			echo '<div class="rtra-field-row rtra-check-result">' . $check . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
+		}
+		if ( $reports > 0 ) {
 			/* translators: %d: number of reports */
-			echo esc_html( sprintf( _n( 'Clear %d report', 'Clear %d reports', count( array_filter( $reports ) ), 'riviantrackr-requests' ), count( array_filter( $reports ) ) ) );
-			?>
-			</label></p>
-		<?php endif; ?>
-		<?php
+			$label = sprintf( _n( 'Clear %d report', 'Clear %d reports', $reports, 'riviantrackr-requests' ), $reports );
+			echo '<div class="rtra-field-row"><label class="rtra-check rtra-check--report"><input type="checkbox" name="rtr_clear_reports" value="1"> ' . esc_html( $label ) . '</label></div>';
+		}
+		echo '</div>';
 	}
 
 	/** @return int[] The last 30 update posts, plus the linked one. */
@@ -155,7 +189,7 @@ final class Admin {
 			return '';
 		}
 		$by = 'claude' === ( $check['source'] ?? '' ) ? __( 'Checked by Claude when posted', 'riviantrackr-requests' ) : __( 'Matched by wording when posted', 'riviantrackr-requests' );
-		return '<hr><p><strong>' . esc_html( $by ) . '</strong></p>' . $html;
+		return '<p class="rtra-field-label">' . esc_html( $by ) . '</p>' . $html;
 	}
 
 	/**
@@ -628,13 +662,33 @@ final class Admin {
 
 	/** The light admin theme the passkeys settings use, on this plugin's two screens. */
 	public function enqueue( string $hook ): void {
-		$list = 'edit.php' === $hook && PostType::TYPE === ( get_current_screen()->post_type ?? '' );
-		if ( ! $list && ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) ) {
+		$ours = PostType::TYPE === ( get_current_screen()->post_type ?? '' );
+		$list = 'edit.php' === $hook && $ours;
+		$edit = in_array( $hook, [ 'post.php', 'post-new.php' ], true ) && $ours;
+		if ( ! $list && ! $edit && ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) ) {
+			return;
+		}
+		if ( $edit ) {
+			wp_enqueue_style( 'rtr-admin', RTR_URL . 'assets/requests-admin.css', [], RTR_VERSION . '.' . (string) (int) @filemtime( RTR_DIR . 'assets/requests-admin.css' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to 0.
+			wp_enqueue_script( 'rtr-admin-list', RTR_URL . 'assets/requests-admin.js', [], RTR_VERSION . '.' . (string) (int) @filemtime( RTR_DIR . 'assets/requests-admin.js' ), true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to 0.
+			$id       = (int) ( $_GET['post'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
+			$subtitle = '';
+			if ( $id > 0 && PostType::TYPE === get_post_type( $id ) ) {
+				$votes    = Requests::votes( $id );
+				/* translators: %d: number of votes */
+				$subtitle = Requests::TYPES[ Requests::type( $id ) ] . ' · ' . Requests::status_label( Requests::status( $id ) ) . ' · ' . sprintf( _n( '%d vote', '%d votes', $votes, 'riviantrackr-requests' ), $votes ) . ' · #' . $id;
+			}
+			$data = [
+				'subtitle' => $subtitle,
+				'back'     => [ admin_url( 'edit.php?post_type=' . PostType::TYPE ), __( 'All requests', 'riviantrackr-requests' ) ],
+				'view'     => $id > 0 && 'publish' === get_post_status( $id ) ? [ (string) get_permalink( $id ), __( 'View request', 'riviantrackr-requests' ) ] : null,
+			];
+			wp_add_inline_script( 'rtr-admin-list', 'window.rtrAdminScreen = ' . wp_json_encode( $data ) . ';', 'before' );
 			return;
 		}
 		if ( $list ) {
 			wp_enqueue_script( 'rtr-admin-list', RTR_URL . 'assets/requests-admin.js', [ 'inline-edit-post' ], RTR_VERSION . '.' . (string) (int) @filemtime( RTR_DIR . 'assets/requests-admin.js' ), true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to 0.
-			wp_add_inline_script( 'rtr-admin-list', 'window.rtrAdminSubtitle = ' . wp_json_encode( __( 'Every request on the board. Filter by status, approve held ones, or select several for a bulk change.', 'riviantrackr-requests' ) ) . ';', 'before' );
+			wp_add_inline_script( 'rtr-admin-list', 'window.rtrAdminScreen = ' . wp_json_encode( [ 'subtitle' => __( 'Every request on the board. Filter by status, approve held ones, or select several for a bulk change.', 'riviantrackr-requests' ) ] ) . ';', 'before' );
 		}
 		wp_enqueue_style( 'rtr-admin', RTR_URL . 'assets/requests-admin.css', [], RTR_VERSION . '.' . (string) (int) @filemtime( RTR_DIR . 'assets/requests-admin.css' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to 0.
 	}

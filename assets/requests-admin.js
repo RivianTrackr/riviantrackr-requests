@@ -1,14 +1,32 @@
 /**
- * Owner requests list: a one-line description under the title, and fill the Quick Edit type, status and vehicle fields
+ * Owner requests admin: a back link, a view link and a one-line description
+ * around the title; on the list, fill the Quick Edit type, status and vehicle fields
  * from the hidden data in each row's Status column.
  */
 (() => {
 	'use strict';
+	const screen = window.rtrAdminScreen || {};
 	const title = document.querySelector('.wrap h1.wp-heading-inline');
-	if (title && window.rtrAdminSubtitle) {
+	if (title && screen.back) {
+		const back = document.createElement('a');
+		back.className = 'rtra-back';
+		back.href = screen.back[0];
+		back.textContent = screen.back[1];
+		title.before(back);
+	}
+	if (title && screen.view) {
+		const view = document.createElement('a');
+		view.className = 'rtra-view';
+		view.href = screen.view[0];
+		view.target = '_blank';
+		view.rel = 'noopener';
+		view.textContent = screen.view[1];
+		title.after(view);
+	}
+	if (title && screen.subtitle) {
 		const sub = document.createElement('p');
 		sub.className = 'rtra-subtitle';
-		sub.textContent = window.rtrAdminSubtitle;
+		sub.textContent = screen.subtitle;
 		(document.querySelector('.wrap .page-title-action') || title).after(sub);
 	}
 	if (!window.inlineEditPost) {
