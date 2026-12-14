@@ -75,6 +75,11 @@ final class RequestsTest extends TestCase {
 		$this->assertNotSame( '', Admin::status_error( 'early', 'https://rivian.com/news/1', 0 ) );
 	}
 
+	public function test_closed_note_is_trimmed(): void {
+		$this->assertSame( 'Rivian said no.', Requests::clean_closed_note( '  Rivian said no.  ' ) );
+		$this->assertSame( Requests::CLOSED_NOTE_MAX, mb_strlen( Requests::clean_closed_note( str_repeat( 'a', 400 ) ) ) );
+	}
+
 	public function test_vehicles(): void {
 		$this->assertSame( 'R1T, R2', Requests::vehicles( [ 'r2', 'R1T', 'Model Y' ] ) );
 		$this->assertSame( 'R1S', Requests::vehicles( ' r1s , ' ) );

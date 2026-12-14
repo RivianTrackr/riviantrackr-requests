@@ -100,6 +100,10 @@ final class Single {
 					} else {
 						echo esc_html( self::closed_text( $reason ) );
 					}
+					$note = (string) get_post_meta( $id, Requests::META_CLOSED_NOTE, true );
+					if ( '' !== $note ) {
+						echo ' ' . esc_html( $note );
+					}
 					?>
 				</p>
 			<?php endif; ?>
@@ -230,6 +234,9 @@ final class Single {
 				],
 				$reason
 			)
+			. '<label for="rtr-mod-note">' . esc_html__( 'Closed note', 'riviantrackr-requests' ) . '</label>'
+			. '<input id="rtr-mod-note" type="text" name="closed_note" class="rtr-field" maxlength="' . esc_attr( (string) Requests::CLOSED_NOTE_MAX ) . '" value="' . esc_attr( (string) get_post_meta( $id, Requests::META_CLOSED_NOTE, true ) ) . '">'
+			. '<p class="rtr-small">' . esc_html__( 'Optional. Shown after the reason on a closed request.', 'riviantrackr-requests' ) . '</p>'
 			. ( current_user_can( 'delete_others_posts' )
 				? '<div class="rtr-mod__delete"><button type="button" class="rtr-btn rtr-btn--danger" data-rtr-delete="' . esc_attr( (string) $id ) . '" data-confirm="' . esc_attr__( 'Delete this request? Its votes and comments go with it. You can restore it from the trash in wp-admin.', 'riviantrackr-requests' ) . '">' . esc_html__( 'Delete request', 'riviantrackr-requests' ) . '</button></div>'
 				: '' );
