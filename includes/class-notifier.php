@@ -148,7 +148,7 @@ final class Notifier {
 	public function held( int $id, bool $spam ): void {
 		$reason = $spam
 			? __( 'Akismet thinks it may be spam.', 'riviantrackr-requests' )
-			: __( 'It’s this member’s first request.', 'riviantrackr-requests' );
+			: __( 'Approve it to put it on the board.', 'riviantrackr-requests' );
 		$this->owner(
 			/* translators: %s: request title */
 			sprintf( __( 'Request waiting for approval: %s', 'riviantrackr-requests' ), get_the_title( $id ) ),

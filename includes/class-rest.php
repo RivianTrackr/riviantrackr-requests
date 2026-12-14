@@ -223,10 +223,10 @@ final class Rest {
 			return new \WP_Error( 'rtr_daily', __( 'That’s three requests today. Post more tomorrow.', 'riviantrackr-requests' ), [ 'status' => 429 ] );
 		}
 
+		// Every member's request waits for an editor's approval. Editors' own go live.
 		$trusted = user_can( $user, 'edit_others_posts' );
-		$first   = ! $trusted && ! self::has_published( $user->ID );
 		$spam    = ! $trusted && Spam::is_spam( $user, $draft['title'], $draft['details'] );
-		$status  = ( $first || $spam ) ? 'pending' : 'publish';
+		$status  = $trusted ? 'publish' : 'pending';
 
 		$id = wp_insert_post(
 			[
@@ -374,20 +374,6 @@ final class Rest {
 			]
 		);
 		return count( $query->posts );
-	}
-
-	private static function has_published( int $user_id ): bool {
-		$query = new \WP_Query(
-			[
-				'post_type'      => PostType::TYPE,
-				'post_status'    => 'publish',
-				'author'         => $user_id,
-				'fields'         => 'ids',
-				'posts_per_page' => 1,
-				'no_found_rows'  => true,
-			]
-		);
-		return [] !== $query->posts;
 	}
 
 	private static function picked_vehicles( \WP_REST_Request $request ): string {
