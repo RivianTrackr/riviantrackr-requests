@@ -415,9 +415,10 @@
 		const words = view.q.toLowerCase().split(/\s+/).filter(Boolean);
 		const rows = $$('.rtr-row', list);
 		const shown = rows.filter((row) => {
-			const done = row.dataset.status === 'shipped' || row.dataset.status === 'closed';
+			const status = row.dataset.status;
 			const ok =
-				(view.tab === 'shipped' ? done : !done) &&
+				status !== 'closed' &&
+				(view.tab === 'shipped' ? status === 'shipped' : status !== 'shipped') &&
 				(!view.type || row.dataset.type === view.type) &&
 				words.every((w) => row.dataset.text.includes(w));
 			row.hidden = !ok;
@@ -436,6 +437,9 @@
 		const btn = $('button', more);
 		btn.textContent = btn.dataset.label.replace('%d', String(Math.min(PAGE, shown.length - view.limit)));
 		$('[data-rtr-empty]').hidden = shown.length > 0;
+		$$('[data-rtr-empty-for]').forEach((el) => {
+			el.hidden = el.dataset.rtrEmptyFor !== (view.tab === 'shipped' ? 'shipped' : 'open');
+		});
 	}
 
 	// A new tab, type or search starts again from the first page.

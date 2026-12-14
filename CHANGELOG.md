@@ -5,6 +5,7 @@
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
+- Closed requests no longer show on the Shipped tab. They're left off the board, and their own pages still load with the closed note.
 - Every member's new request is held for approval, not only their first. Editors' own requests still go live. The post form and the thanks message say so.
 - Admin sidebar: Held for a look sits under All requests with its own count and opens only the held requests. Reported shows there too while anything is reported. All requests no longer carries a count.
 - All requests: the Add request button no longer runs into the Screen Options tab.
