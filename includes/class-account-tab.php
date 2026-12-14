@@ -65,6 +65,13 @@ final class AccountTab {
 		$posted_ids = array_map( static fn( \WP_Post $p ): int => (int) $p->ID, $posted );
 		$voted      = array_values( array_diff( Votes::mine( $user->ID ), $posted_ids ) );
 		$voted      = array_values( array_filter( $voted, static fn( int $id ): bool => 'publish' === get_post_status( $id ) ) );
+		// Followed and still open: voters and authors hear anyway, so they're left out.
+		$following  = array_values(
+			array_filter(
+				array_reverse( Requests::following( $user->ID ) ),
+				static fn( int $id ): bool => 'publish' === get_post_status( $id ) && ! Requests::is_done( Requests::status( $id ) ) && ! in_array( $id, $posted_ids, true ) && ! in_array( $id, $voted, true )
+			)
+		);
 		$email_on   = ! get_user_meta( $user->ID, Notifier::OPT_OUT_META, true );
 		$name_on    = ! get_user_meta( $user->ID, Votes::HIDE_NAME_META, true );
 
@@ -86,14 +93,22 @@ final class AccountTab {
 			<?php echo self::list( $voted, __( 'You have not voted for anyone else’s request yet.', 'riviantrackr-requests' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 		</div>
 
+		<?php if ( [] !== $following ) : ?>
+			<div class="rtpk-account__block rtr-acct-section" data-rtr-following data-rest="<?php echo esc_url( rest_url( 'riviantrackr-requests/v1/follow' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>">
+				<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'You follow', 'riviantrackr-requests' ); ?></h4>
+				<?php echo self::list( $following, '', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
+				<p class="rtpk-account__empty" data-rtr-following-empty hidden><?php esc_html_e( 'You don’t follow any requests now.', 'riviantrackr-requests' ); ?></p>
+			</div>
+		<?php endif; ?>
+
 		<form class="rtpk-account__block rtr-acct-section rtr-acct-email" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="rtr_email_pref">
 			<?php wp_nonce_field( 'rtr_email_pref' ); ?>
 			<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Email updates', 'riviantrackr-requests' ); ?></h4>
-			<p class="rtpk-account__desc"><?php esc_html_e( 'When a request you posted is approved or closed, and when one you posted or voted for ships. Nothing else.', 'riviantrackr-requests' ); ?></p>
+			<p class="rtpk-account__desc"><?php esc_html_e( 'When a request you posted is approved or closed, and when one you posted, voted for or follow ships. Nothing else.', 'riviantrackr-requests' ); ?></p>
 			<label class="rtpk-garage__check rtr-acct-check">
 				<input type="checkbox" name="email_on" value="1"<?php checked( $email_on ); ?>>
-				<span><?php esc_html_e( 'Email me about requests I posted or voted for', 'riviantrackr-requests' ); ?></span>
+				<span><?php esc_html_e( 'Email me about requests I posted, voted for or follow', 'riviantrackr-requests' ); ?></span>
 			</label>
 			<div class="rtpk-account__actions">
 				<button type="submit" class="rtpk-btn rtpk-btn--primary"><?php esc_html_e( 'Save', 'riviantrackr-requests' ); ?></button>
@@ -124,11 +139,11 @@ final class AccountTab {
 	 *
 	 * @param int[] $ids Request IDs.
 	 */
-	private static function list( array $ids, string $empty ): string {
+	private static function list( array $ids, string $empty, bool $unfollow = false ): string {
 		if ( [] === $ids ) {
 			return '<p class="rtpk-account__empty">' . esc_html( $empty ) . '</p>';
 		}
-		$html = '<ul class="rtr-acct-list">';
+		$html = '<ul class="rtr-acct-list' . ( $unfollow ? ' rtr-acct-list--follow' : '' ) . '">';
 		foreach ( $ids as $i => $id ) {
 			$v       = Requests::view( $id );
 			$pending = 'pending' === get_post_status( $id );
@@ -151,7 +166,12 @@ final class AccountTab {
 			if ( ! $pending ) {
 				$html .= '<svg class="rtr-acct-row__go" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>';
 			}
-			$html .= '</' . $tag . '></li>';
+			$html .= '</' . $tag . '>';
+			if ( $unfollow ) {
+				/* translators: %s: request title */
+				$html .= '<button type="button" class="rtr-acct-unfollow" data-rtr-unfollow="' . esc_attr( (string) $id ) . '" aria-label="' . esc_attr( sprintf( __( 'Unfollow %s', 'riviantrackr-requests' ), $v['title'] ) ) . '">' . esc_html__( 'Unfollow', 'riviantrackr-requests' ) . '</button>';
+			}
+			$html .= '</li>';
 		}
 		$html .= '</ul>';
 		if ( count( $ids ) > self::SHOWN ) {

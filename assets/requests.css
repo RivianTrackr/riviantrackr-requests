@@ -1116,6 +1116,52 @@ a.rtr-acct-row:focus-visible {
 	color: var(--rtpk-text-muted);
 }
 
+.rtr-acct-list--follow > li {
+	display: flex;
+	align-items: center;
+}
+
+.rtr-acct-list--follow .rtr-acct-row {
+	flex: 1;
+	min-width: 0;
+	padding-right: 8px;
+}
+
+/* Unfollow takes the chevron's place. */
+.rtr-acct-list--follow .rtr-acct-row__go {
+	display: none;
+}
+
+.rtr-acct-unfollow {
+	flex: none;
+	min-height: 36px;
+	margin-right: 12px;
+	padding: 6px 12px;
+	border: 1px solid var(--rtpk-border);
+	border-radius: 20px;
+	background: transparent;
+	color: var(--rtpk-text-secondary);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: border-color 0.15s ease;
+}
+
+.rtr-acct-unfollow:hover {
+	border-color: var(--rtpk-accent);
+}
+
+.rtr-acct-unfollow:focus-visible {
+	outline: 2px solid var(--rtpk-accent);
+	outline-offset: 2px;
+}
+
+.rtr-acct-unfollow:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
 .rtr-acct-more {
 	display: block;
 	width: 100%;
