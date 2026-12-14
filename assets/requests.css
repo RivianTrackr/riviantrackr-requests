@@ -347,12 +347,14 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	color: var(--rtr-text-2);
 }
 
-/* Board rows: one meta line, "Wish · R2 · 23 comments". */
-.rtr-row .rtr-meta {
+/* Board rows and the request page: one meta line, "Wish · R2 · 23 comments". */
+.rtr-row .rtr-meta,
+.rtr-single__head .rtr-meta {
 	gap: 4px 0;
 }
 
-.rtr-row .rtr-meta > * + *::before {
+.rtr-row .rtr-meta > * + *::before,
+.rtr-single__head .rtr-meta > * + *::before {
 	content: "·";
 	margin: 0 7px;
 	color: var(--rtr-muted);
@@ -692,6 +694,10 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	margin: 0;
 }
 
+.rtr-single__head .rtr-meta + .rtr-meta {
+	margin-top: 2px;
+}
+
 .rtr-single__head .rtr-vote {
 	flex-shrink: 0;
 }
@@ -699,6 +705,11 @@ html[data-rt-theme="light"] .rtr-link--comment {
 .rtr-meta time {
 	font-family: var(--rtr-mono);
 	font-size: 12px;
+}
+
+.rtr-meta time::before {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 13px;
 }
 
 .rtr-vote--lg {
