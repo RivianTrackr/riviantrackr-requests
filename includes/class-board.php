@@ -249,9 +249,9 @@ final class Board {
 				</div>
 			</fieldset>
 			<label for="rtr-title"><?php esc_html_e( 'Title', 'riviantrackr-requests' ); ?></label>
-			<input id="rtr-title" name="title" class="rtr-field" maxlength="<?php echo esc_attr( (string) Rest::TITLE_MAX ); ?>" required placeholder="<?php esc_attr_e( 'Set a charge limit for each saved location', 'riviantrackr-requests' ); ?>">
+			<input id="rtr-title" name="title" class="rtr-field" maxlength="<?php echo esc_attr( (string) Rest::TITLE_MAX ); ?>" data-min="<?php echo esc_attr( (string) Rest::TITLE_MIN ); ?>" required placeholder="<?php esc_attr_e( 'Set a charge limit for each saved location', 'riviantrackr-requests' ); ?>">
 			<label for="rtr-details"><?php esc_html_e( 'Details', 'riviantrackr-requests' ); ?></label>
-			<textarea id="rtr-details" name="details" class="rtr-field" rows="4" maxlength="<?php echo esc_attr( (string) Rest::DETAILS_MAX ); ?>" required placeholder="<?php esc_attr_e( 'What happens, or what you want, and why it matters.', 'riviantrackr-requests' ); ?>"></textarea>
+			<textarea id="rtr-details" name="details" class="rtr-field" rows="4" maxlength="<?php echo esc_attr( (string) Rest::DETAILS_MAX ); ?>" data-min="<?php echo esc_attr( (string) Rest::DETAILS_MIN ); ?>" required placeholder="<?php esc_attr_e( 'What happens, or what you want, and why it matters.', 'riviantrackr-requests' ); ?>"></textarea>
 			<?php echo Requests::vehicle_field(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 
 			<div class="rtr-sim" data-rtr-sim hidden>

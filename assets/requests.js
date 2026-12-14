@@ -73,6 +73,29 @@
 		}
 	}
 
+	// Live character count under each field with a min and max length.
+	function counters(f) {
+		if (!f) {
+			return;
+		}
+		const fmt = (n) => n.toLocaleString();
+		f.querySelectorAll('.rtr-field[maxlength][data-min]').forEach((field) => {
+			const out = document.createElement('p');
+			out.className = 'rtr-count';
+			field.after(out);
+			const min = Number(field.dataset.min);
+			const max = Number(field.maxLength);
+			const update = () => {
+				const n = field.value.trim().length;
+				out.textContent = n < min ? `${fmt(n)} characters, ${fmt(min - n)} more to go` : `${fmt(n)} / ${fmt(max)}`;
+				out.classList.toggle('is-short', n > 0 && n < min);
+			};
+			field.addEventListener('input', update);
+			f.addEventListener('reset', () => setTimeout(update));
+			update();
+		});
+	}
+
 	function picked(f) {
 		return [...f.querySelectorAll('input[name="vehicle"]:checked')].map((i) => i.value);
 	}
@@ -284,6 +307,7 @@
 	});
 
 	const editForm = $('[data-rtr-edit-form]');
+	counters(editForm);
 	if (editForm) {
 		editForm.addEventListener('submit', async (e) => {
 			e.preventDefault();
@@ -372,6 +396,7 @@
 	/* ───────────── Post form ───────────── */
 
 	const form = $('[data-rtr-form]');
+	counters(form);
 	let checkedFor = '';
 
 	function message(msg) {

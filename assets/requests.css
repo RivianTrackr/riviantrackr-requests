@@ -67,6 +67,23 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	white-space: nowrap;
 }
 
+.rtr-count {
+	margin: 6px 0 0;
+	text-align: right;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: var(--rtr-muted);
+}
+
+.rtr-count.is-short {
+	color: var(--rtr-accent-text, var(--rtr-muted));
+}
+
+.rtr-form > .rtr-count + label,
+.rtr-form > .rtr-count + .rtr-pick {
+	margin-top: 4px;
+}
+
 .rtr-small {
 	display: block;
 	font-size: 13px;
