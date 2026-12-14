@@ -1527,7 +1527,7 @@ html:has(.rtr-dialog[open]) {
 	}
 }
 
-/* Phone: Top / New / Shipped spans the board, like Type in the post sheet. */
+/* Phone: the five tabs span the board, like Type in the post sheet, with tighter padding so they fit. */
 @media (max-width: 600px) {
 	.rtr-seg {
 		display: flex;
@@ -1535,7 +1535,16 @@ html:has(.rtr-dialog[open]) {
 	}
 
 	.rtr-seg button {
-		flex: 1;
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: 6px 4px;
+		white-space: nowrap;
+	}
+}
+
+@media (max-width: 400px) {
+	.rtr-seg button {
+		font-size: 13px;
 	}
 }
 
