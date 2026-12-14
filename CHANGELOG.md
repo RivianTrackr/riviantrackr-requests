@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.1] - 2026-12-14
+
+### Changed
+- With RivianTrackr Passkeys 1.16.0 or later, the Email updates setting is an "Owner requests" switch on My account → Notifications (`riviantrackr_passkeys_notifications` filter, saves as it changes). The Requests tab shows "Email updates are on/off. Manage emails" in its place, and emails link to `#notifications`. Older passkeys versions keep the form on the Requests tab.
+
 ## [1.2.0] - 2026-12-14
 
 ### Added

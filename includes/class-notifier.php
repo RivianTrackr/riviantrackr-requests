@@ -48,7 +48,7 @@ final class Notifier {
 		update_post_meta( $id, '_rtr_approved_mailed', time() );
 		$to = self::poster( $id );
 		if ( '' !== $to ) {
-			self::send( $to, self::approved_mail( Requests::view( $id ), Settings::account_url() . '#requests' ) );
+			self::send( $to, self::approved_mail( Requests::view( $id ), self::prefs_url() ) );
 		}
 	}
 
@@ -59,7 +59,7 @@ final class Notifier {
 		update_post_meta( $id, '_rtr_closed_mailed', time() );
 		$to = self::poster( $id );
 		if ( '' !== $to ) {
-			self::send( $to, self::closed_mail( Requests::view( $id ), Single::closed_summary( $id ), Settings::account_url() . '#requests' ) );
+			self::send( $to, self::closed_mail( Requests::view( $id ), Single::closed_summary( $id ), self::prefs_url() ) );
 		}
 	}
 
@@ -71,6 +71,14 @@ final class Notifier {
 			return '';
 		}
 		return $user->user_email;
+	}
+
+	/**
+	 * Where a member turns these emails off: the Notifications tab, or the
+	 * Requests tab on passkeys versions before 1.16.0.
+	 */
+	public static function prefs_url(): string {
+		return Settings::account_url() . ( AccountTab::has_notifications_tab() ? '#notifications' : '#requests' );
 	}
 
 	/**
@@ -137,7 +145,7 @@ final class Notifier {
 				continue;
 			}
 			$author = $user_id === (int) get_post_field( 'post_author', $id );
-			self::send( $user->user_email, self::shipped_mail( $view, $author, Settings::account_url() . '#requests', ! $author && ! in_array( $user_id, $voters, true ) ) );
+			self::send( $user->user_email, self::shipped_mail( $view, $author, self::prefs_url(), ! $author && ! in_array( $user_id, $voters, true ) ) );
 		}
 	}
 

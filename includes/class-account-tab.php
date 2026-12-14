@@ -9,8 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * A Requests tab on the passkeys account page: what the member posted, what
- * they voted for, and the one email setting. Does nothing when that plugin
- * is inactive.
+ * they voted for or follow, and whether their name shows. The email setting
+ * is a switch on the Notifications tab (passkeys 1.16.0 and later), or a
+ * form here on older versions. Does nothing when that plugin is inactive.
  */
 final class AccountTab {
 
@@ -19,6 +20,50 @@ final class AccountTab {
 	public function register_hooks(): void {
 		add_filter( 'riviantrackr_passkeys_account_tabs', [ $this, 'add_tab' ], 20, 2 );
 		add_action( 'admin_post_rtr_email_pref', [ $this, 'save_pref' ] );
+		add_filter( 'riviantrackr_passkeys_notifications', [ $this, 'add_notification' ], 10, 2 );
+	}
+
+	/**
+	 * Whether the passkeys plugin has a Notifications tab (1.16.0 and later),
+	 * where the email setting lives instead of this tab.
+	 */
+	public static function has_notifications_tab(): bool {
+		return class_exists( '\\RivianTrackr\\Passkeys\\Notifications' );
+	}
+
+	/**
+	 * The Owner requests switch on the Notifications tab.
+	 *
+	 * @param array<int,array<string,mixed>> $items Notification items.
+	 * @param \WP_User|null                  $user  The member.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public function add_notification( $items, $user = null ): array {
+		$items = is_array( $items ) ? $items : [];
+		if ( ! $user instanceof \WP_User ) {
+			return $items;
+		}
+		$items[] = [
+			'id'    => 'requests',
+			'label' => __( 'Owner requests', 'riviantrackr-requests' ),
+			'desc'  => __( 'When a request you posted, voted for or follow is approved, closed or ships.', 'riviantrackr-requests' ),
+			'on'    => ! get_user_meta( $user->ID, Notifier::OPT_OUT_META, true ),
+			'set'   => [ self::class, 'set_email' ],
+			'order' => 20,
+		];
+		return $items;
+	}
+
+	/**
+	 * Turn request emails on or off for a member.
+	 */
+	public static function set_email( int $user_id, bool $on ): bool {
+		if ( $on ) {
+			delete_user_meta( $user_id, Notifier::OPT_OUT_META );
+		} else {
+			update_user_meta( $user_id, Notifier::OPT_OUT_META, 1 );
+		}
+		return true;
 	}
 
 	/** Rows shown per section before "Show all". */
@@ -101,6 +146,9 @@ final class AccountTab {
 			</div>
 		<?php endif; ?>
 
+		<?php if ( self::has_notifications_tab() ) : ?>
+			<?php echo \RivianTrackr\Passkeys\Notifications::manage_line( __( 'Email updates', 'riviantrackr-requests' ), $email_on ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
+		<?php else : ?>
 		<form class="rtpk-account__block rtr-acct-section rtr-acct-email" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="rtr_email_pref">
 			<?php wp_nonce_field( 'rtr_email_pref' ); ?>
@@ -114,6 +162,7 @@ final class AccountTab {
 				<button type="submit" class="rtpk-btn rtpk-btn--primary"><?php esc_html_e( 'Save', 'riviantrackr-requests' ); ?></button>
 			</div>
 		</form>
+		<?php endif; ?>
 
 		<form class="rtpk-account__block rtr-acct-section rtr-acct-email" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="rtr_email_pref">
