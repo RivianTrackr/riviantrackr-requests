@@ -6,7 +6,7 @@
 - Trending tab, after Top: open requests with member votes in the last 21 days, most first (`data-trend`, `Votes::recent()`), `?tab=trending`.
 - Reply from RivianTrackr: an optional note (up to 600 characters) set in wp-admin or the moderator panel, shown under the request in the same box as the update notes in articles, labelled From RivianTrackr (`_rtr_official`).
 - Follow, Edit and Report on the request page are outlined pill buttons with icons, Report on the right. Following turns the Follow pill gold.
-- Follow: a Follow button on the request page for members who want the shipped email without voting. Hidden for voters, who hear anyway. REST `follow`, kept in `_rtr_followers` (post) and `_rtr_following` (user). The shipped email goes to followers too, worded for them.
+- Follow: a Follow button on the request page for members who want the shipped email without voting. Hidden for voters, who hear anyway. REST `follow`, kept in `_rtr_followers` (post) and `_rtr_following` (user). The shipped email goes to followers too, worded for them. My account → Requests lists them under You follow, each with an Unfollow button (requests they voted for, posted or that shipped are left out).
 - Share card: each request page's og:image and twitter:image is a 1200×630 card with the title, votes and status, drawn with GD into uploads/rtr-cards/ and redrawn when those change.
 - Newsletter section: the `riviantrackr_newsletter_requests` filter gives RivianTrackr Weekly the requests newly Planned in an issue's window (`_rtr_planned_at`, set the first time a request is Planned or In early access) and up to four new requests by votes.
 
