@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.1.1 - 2026-12-14
+
+- **Filter by vehicle.** Pick R1T, R1S or R2 to see the requests for your model, along with the ones for every model.
+
 ## 1.0.1 - 2026-12-14
 
 - **A Planned tab.** See the requests Rivian has said are coming.

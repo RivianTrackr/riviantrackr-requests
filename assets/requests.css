@@ -311,6 +311,62 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	color: var(--rtr-accent-text);
 }
 
+/* Vehicle picker: a native select drawn as a chip, with a chevron of its own. */
+.rtr-vsel {
+	position: relative;
+	display: inline-flex;
+}
+
+.rtr-vsel select {
+	min-height: 36px;
+	margin: 0;
+	padding: 6px 32px 6px 14px;
+	border: 1px solid var(--rtr-line);
+	border-radius: 20px;
+	background: transparent;
+	color: var(--rtr-text-2);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	appearance: none;
+	-webkit-appearance: none;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.rtr-vsel select:hover {
+	border-color: var(--rtr-gold);
+}
+
+.rtr-vsel select:focus-visible {
+	outline: 2px solid var(--rtr-gold);
+	outline-offset: 2px;
+}
+
+.rtr-vsel::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: 14px;
+	width: 6px;
+	height: 6px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	color: var(--rtr-muted);
+	transform: translateY(-70%) rotate(45deg);
+	pointer-events: none;
+}
+
+.rtr-vsel.is-on select {
+	border-color: color-mix(in srgb, var(--rtr-gold) 45%, transparent);
+	background: var(--rtr-tint);
+	color: var(--rtr-accent-text);
+}
+
+.rtr-vsel.is-on::after {
+	color: var(--rtr-accent-text);
+}
+
 .rtr-rows {
 	list-style: none;
 	margin: 0;

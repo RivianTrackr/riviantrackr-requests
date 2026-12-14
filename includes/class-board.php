@@ -149,6 +149,14 @@ final class Board {
 				<div class="rtr-chips" role="group" aria-label="<?php esc_attr_e( 'Type', 'riviantrackr-requests' ); ?>">
 					<button type="button" aria-pressed="false" data-rtr-type="bug"><?php esc_html_e( 'Bugs', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-type="wish"><?php esc_html_e( 'Wishes', 'riviantrackr-requests' ); ?></button>
+					<span class="rtr-vsel">
+						<select data-rtr-vehicle aria-label="<?php esc_attr_e( 'Vehicle', 'riviantrackr-requests' ); ?>">
+							<option value=""><?php esc_html_e( 'All vehicles', 'riviantrackr-requests' ); ?></option>
+							<?php foreach ( Requests::VEHICLES as $model ) : ?>
+								<option value="<?php echo esc_attr( $model ); ?>"><?php echo esc_html( $model ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</span>
 				</div>
 			</div>
 
@@ -195,7 +203,7 @@ final class Board {
 		$text = mb_strtolower( $v['title'] . ' ' . Requests::excerpt( (string) get_post_field( 'post_content', $id ), 400 ) );
 		ob_start();
 		?>
-		<li class="rtr-row" data-id="<?php echo esc_attr( (string) $id ); ?>" data-type="<?php echo esc_attr( $v['type'] ); ?>" data-status="<?php echo esc_attr( $v['status'] ); ?>" data-votes="<?php echo esc_attr( (string) $v['votes'] ); ?>" data-date="<?php echo esc_attr( $v['date'] ); ?>" data-text="<?php echo esc_attr( $text ); ?>"<?php echo $done ? ' hidden' : ''; ?>>
+		<li class="rtr-row" data-id="<?php echo esc_attr( (string) $id ); ?>" data-type="<?php echo esc_attr( $v['type'] ); ?>" data-vehicle="<?php echo esc_attr( str_replace( ', ', ' ', Requests::vehicles( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ) ) ); ?>" data-status="<?php echo esc_attr( $v['status'] ); ?>" data-votes="<?php echo esc_attr( (string) $v['votes'] ); ?>" data-date="<?php echo esc_attr( $v['date'] ); ?>" data-text="<?php echo esc_attr( $text ); ?>"<?php echo $done ? ' hidden' : ''; ?>>
 			<?php echo self::vote_button( $id, $v['title'], $v['votes'], $done ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 			<div class="rtr-row__main">
 				<a class="rtr-row__title" href="<?php echo esc_url( $v['url'] ); ?>"><?php echo esc_html( $v['title'] ); ?></a>
