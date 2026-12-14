@@ -153,6 +153,7 @@ final class Notifier {
 			/* translators: %s: request title */
 			sprintf( __( 'Request waiting for approval: %s', 'riviantrackr-requests' ), get_the_title( $id ) ),
 			[
+				self::summary( $id ),
 				$reason,
 				'',
 				(string) get_post_field( 'post_content', $id ),
@@ -164,20 +165,26 @@ final class Notifier {
 
 	/** A member's request went live without a hold. Lets the owner check its type, status and vehicle. */
 	public function posted( int $id ): void {
-		$view   = Requests::view( $id );
-		$author = get_userdata( (int) get_post_field( 'post_author', $id ) );
 		$this->owner(
 			/* translators: %s: request title */
-			sprintf( __( 'New request: %s', 'riviantrackr-requests' ), $view['title'] ),
+			sprintf( __( 'New request: %s', 'riviantrackr-requests' ), get_the_title( $id ) ),
 			[
-				/* translators: 1: type, 2: vehicles or "All models", 3: member name */
-				sprintf( __( '%1$s · %2$s · from %3$s', 'riviantrackr-requests' ), $view['type_label'], '' !== $view['vehicle'] ? str_replace( ',', ', ', $view['vehicle'] ) : __( 'All models', 'riviantrackr-requests' ), $author ? $author->display_name : __( 'a member', 'riviantrackr-requests' ) ),
+				self::summary( $id ),
 				'',
 				(string) get_post_field( 'post_content', $id ),
 			],
 			admin_url( 'post.php?post=' . $id . '&action=edit' ),
 			__( 'Check it', 'riviantrackr-requests' )
 		);
+	}
+
+	/** "Wish · R2 · from Dana Smith (dana@example.com)" for owner emails. */
+	private static function summary( int $id ): string {
+		$view   = Requests::view( $id );
+		$author = get_userdata( (int) get_post_field( 'post_author', $id ) );
+		$who    = $author ? $author->display_name . ' (' . $author->user_email . ')' : __( 'a member', 'riviantrackr-requests' );
+		/* translators: 1: type, 2: vehicles or "All models", 3: member name and email */
+		return sprintf( __( '%1$s · %2$s · from %3$s', 'riviantrackr-requests' ), $view['type_label'], '' !== $view['vehicle'] ? str_replace( ',', ', ', $view['vehicle'] ) : __( 'All models', 'riviantrackr-requests' ), $who );
 	}
 
 	public function reported( string $kind, int $id, int $count ): void {
