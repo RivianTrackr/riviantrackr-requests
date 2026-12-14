@@ -65,11 +65,11 @@ final class AccountTab {
 		$posted_ids = array_map( static fn( \WP_Post $p ): int => (int) $p->ID, $posted );
 		$voted      = array_values( array_diff( Votes::mine( $user->ID ), $posted_ids ) );
 		$voted      = array_values( array_filter( $voted, static fn( int $id ): bool => 'publish' === get_post_status( $id ) ) );
-		// Followed and still open: voters and authors hear anyway, so they're left out.
+		// Everything they follow that is still open, newest follow first.
 		$following  = array_values(
 			array_filter(
 				array_reverse( Requests::following( $user->ID ) ),
-				static fn( int $id ): bool => 'publish' === get_post_status( $id ) && ! Requests::is_done( Requests::status( $id ) ) && ! in_array( $id, $posted_ids, true ) && ! in_array( $id, $voted, true )
+				static fn( int $id ): bool => 'publish' === get_post_status( $id ) && ! Requests::is_done( Requests::status( $id ) )
 			)
 		);
 		$email_on   = ! get_user_meta( $user->ID, Notifier::OPT_OUT_META, true );
