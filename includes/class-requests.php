@@ -114,7 +114,7 @@ final class Requests {
 		'' !== $note ? update_post_meta( $id, self::META_CLOSED_NOTE, $note ) : delete_post_meta( $id, self::META_CLOSED_NOTE );
 	}
 
-	/** Shipped and closed requests leave the main list. Shipped ones go to the Shipped tab, closed ones leave the board. Pure. */
+	/** Shipped and closed requests leave the main list for the Shipped and Closed tabs. Pure. */
 	public static function is_done( string $status ): bool {
 		return in_array( $status, [ 'shipped', 'closed' ], true );
 	}

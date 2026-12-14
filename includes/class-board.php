@@ -143,6 +143,7 @@ final class Board {
 					<button type="button" aria-pressed="true" data-rtr-tab="top"><?php esc_html_e( 'Top', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-tab="new"><?php esc_html_e( 'New', 'riviantrackr-requests' ); ?></button>
 					<button type="button" aria-pressed="false" data-rtr-tab="shipped"><?php esc_html_e( 'Shipped', 'riviantrackr-requests' ); ?></button>
+					<button type="button" aria-pressed="false" data-rtr-tab="closed"><?php esc_html_e( 'Closed', 'riviantrackr-requests' ); ?></button>
 				</div>
 				<div class="rtr-chips" role="group" aria-label="<?php esc_attr_e( 'Type', 'riviantrackr-requests' ); ?>">
 					<button type="button" aria-pressed="false" data-rtr-type="bug"><?php esc_html_e( 'Bugs', 'riviantrackr-requests' ); ?></button>
@@ -153,10 +154,6 @@ final class Board {
 			<ol class="rtr-rows" data-rtr-rows>
 				<?php
 				foreach ( $posts as $post ) {
-					// Closed requests (duplicates, won't happen) stay off the board. Their pages still load.
-					if ( 'closed' === Requests::status( (int) $post->ID ) ) {
-						continue;
-					}
 					echo self::row( (int) $post->ID ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
 				}
 				?>
@@ -168,6 +165,7 @@ final class Board {
 			<p class="rtr-empty" data-rtr-empty<?php echo [] === $posts ? '' : ' hidden'; ?>>
 				<span data-rtr-empty-for="open"><?php esc_html_e( 'Nothing here yet. Be the first to post one.', 'riviantrackr-requests' ); ?></span>
 				<span data-rtr-empty-for="shipped" hidden><?php esc_html_e( 'Nothing has shipped yet. Requests show here once a release brings them.', 'riviantrackr-requests' ); ?></span>
+				<span data-rtr-empty-for="closed" hidden><?php esc_html_e( 'Nothing has been closed.', 'riviantrackr-requests' ); ?></span>
 			</p>
 
 			<div class="rtr-foot">
@@ -190,7 +188,8 @@ final class Board {
 	public static function row( int $id ): string {
 		$v    = Requests::view( $id );
 		$done = Requests::is_done( $v['status'] );
-		$desc = Requests::excerpt( (string) get_post_field( 'post_content', $id ), 160 );
+		// A closed row says why (merged into another request, or the reason) in place of its details.
+		$desc = 'closed' === $v['status'] ? Single::closed_summary( $id ) : Requests::excerpt( (string) get_post_field( 'post_content', $id ), 160 );
 		$text = mb_strtolower( $v['title'] . ' ' . Requests::excerpt( (string) get_post_field( 'post_content', $id ), 400 ) );
 		ob_start();
 		?>
