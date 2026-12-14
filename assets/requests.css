@@ -741,49 +741,250 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	text-decoration: underline;
 }
 
-/* ───────── What's new ───────── */
+/* ───────── What's new ─────────
+   The release cards match the tire guide's Changelog. The board opens them
+   in a dialog (.rtr-sheet, the tire guide's dialog shell on a native
+   <dialog>); the What's new page shows the same cards. */
 
-.rtr-wn-release {
-	padding: 20px 0;
-	border-top: 1px solid var(--rtr-line);
+.rtr-wn {
+	display: grid;
+	gap: 12px;
 }
 
-.rtr-wn-release:first-child {
-	border-top: 0;
-	padding-top: 0;
+.rtr-wn-release {
+	padding: 16px 18px;
+	border: 1px solid var(--rtr-line);
+	border-radius: 12px;
+	background: var(--rtr-deep);
+}
+
+.rtr-wn > .rtr-wn-release {
+	padding: 20px 24px;
+	background: var(--rtr-card);
 }
 
 .rtr-wn-head {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px 12px;
-	align-items: baseline;
-	margin-bottom: 8px;
+	gap: 10px;
+	align-items: center;
+	margin-bottom: 10px;
 }
 
 .rtr-wn-version {
+	display: inline-flex;
+	align-items: center;
+	height: 30px;
+	padding: 0 12px;
+	border: 1px solid color-mix(in srgb, var(--rtr-gold) 30%, transparent);
+	border-radius: 20px;
+	background: color-mix(in srgb, var(--rtr-gold) 12%, var(--rtr-deep));
+	color: var(--rtr-accent-text);
 	font-family: var(--rtr-mono);
-	font-weight: 600;
-	color: var(--rtr-heading);
+	font-size: 12px;
+	font-weight: 700;
 }
 
 .rtr-wn-date {
 	font-size: 13px;
+	font-weight: 500;
 	color: var(--rtr-muted);
 }
 
+.rtr-wn-latest {
+	display: inline-flex;
+	align-items: center;
+	height: 22px;
+	padding: 0 8px;
+	border-radius: 6px;
+	background: #4ade80;
+	color: #15130e;
+	font-size: 12px;
+	font-weight: 700;
+}
+
 .rtr-wn-list {
+	display: grid;
+	gap: 8px;
 	margin: 0;
-	padding-left: 20px;
+	padding: 0;
+	list-style: none;
 }
 
 .rtr-wn-list li {
-	margin: 0 0 8px;
+	position: relative;
+	margin: 0;
+	padding-left: 16px;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--rtr-text);
+}
+
+.rtr-wn-list li::before {
+	content: "";
+	position: absolute;
+	top: 8px;
+	left: 3px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--rtr-gold);
 }
 
 .rtr-wn-list strong {
 	color: var(--rtr-heading);
 	font-weight: 600;
+}
+
+.rtr-wn-empty,
+.rtr-dialog .rtr-wn-empty {
+	margin: 0;
+	font-size: 14px;
+	color: var(--rtr-muted);
+}
+
+/* The footer link gets a dot while the newest release is unopened in this browser. */
+.rtr-wn-dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-left: 6px;
+	border-radius: 50%;
+	background: var(--rtr-gold);
+	vertical-align: 1px;
+}
+
+.rtr-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* The dialog shell: title left, a bordered 40px close button right, only the body scrolls. */
+.rtr-dialog.rtr-sheet {
+	width: min(600px, calc(100vw - 32px));
+	max-width: none;
+	max-height: 90dvh;
+	padding: 0;
+	overflow: hidden;
+}
+
+.rtr-sheet[open] {
+	display: flex;
+	flex-direction: column;
+}
+
+.rtr-sheet__head {
+	display: flex;
+	flex-shrink: 0;
+	gap: 12px;
+	align-items: center;
+	padding: 16px 20px;
+	border-bottom: 1px solid var(--rtr-line);
+}
+
+.rtr-sheet__title {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.3;
+	color: var(--rtr-heading);
+}
+
+.rtr-sheet__close {
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 1px solid var(--rtr-line);
+	border-radius: 8px;
+	background: transparent;
+	color: var(--rtr-text);
+	cursor: pointer;
+	transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+.rtr-sheet__close:hover {
+	border-color: var(--rtr-gold);
+	background: color-mix(in srgb, var(--rtr-gold) 10%, transparent);
+}
+
+.rtr-sheet__close:active {
+	transform: scale(0.93);
+}
+
+.rtr-sheet__close:focus-visible,
+.rtr-sheet__more a:focus-visible {
+	outline: 2px solid var(--rtr-gold);
+	outline-offset: 2px;
+}
+
+.rtr-sheet__body {
+	display: grid;
+	flex: 1 1 auto;
+	gap: 12px;
+	min-height: 0;
+	padding: 20px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.rtr-dialog .rtr-sheet__more {
+	margin: 4px 0 0;
+	text-align: center;
+}
+
+.rtr-dialog .rtr-sheet__more a {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--rtr-muted);
+	text-decoration: none;
+}
+
+.rtr-dialog .rtr-sheet__more a:hover {
+	color: var(--rtr-accent-text);
+}
+
+/* The page behind an open dialog does not scroll. */
+html:has(.rtr-dialog[open]) {
+	overflow: hidden;
+}
+
+/* Phone: a bottom sheet that slides up, rounded at the top. */
+@media (max-width: 640px) {
+	.rtr-dialog.rtr-sheet {
+		width: 100%;
+		max-height: 92dvh;
+		margin: auto 0 0;
+		border-bottom: 0;
+		border-radius: 16px 16px 0 0;
+		box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+	}
+
+	.rtr-sheet[open] {
+		animation: rtr-sheet-up 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+	}
+
+	.rtr-sheet__head {
+		padding: 14px 16px;
+	}
+
+	.rtr-sheet__body {
+		padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+	}
+}
+
+@keyframes rtr-sheet-up {
+	from {
+		translate: 0 100%;
+	}
 }
 
 /* ───────── Small screens ───────── */
@@ -815,6 +1016,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 @media (prefers-reduced-motion: reduce) {
 	.rtr *,
 	.rtr-dialog,
+	.rtr-sheet__close,
 	.rtr-toast {
 		animation: none !important;
 		transition: none !important;
