@@ -148,9 +148,9 @@ final class Single {
 						</div>
 					</fieldset>
 					<label for="rtr-edit-title-field"><?php esc_html_e( 'Title', 'riviantrackr-requests' ); ?></label>
-					<input id="rtr-edit-title-field" name="title" class="rtr-field" maxlength="<?php echo esc_attr( (string) Rest::TITLE_MAX ); ?>" required value="<?php echo esc_attr( (string) get_post_field( 'post_title', $id, 'raw' ) ); ?>">
+					<input id="rtr-edit-title-field" name="title" class="rtr-field" maxlength="<?php echo esc_attr( (string) Rest::TITLE_MAX ); ?>" data-min="<?php echo esc_attr( (string) Rest::TITLE_MIN ); ?>" required value="<?php echo esc_attr( (string) get_post_field( 'post_title', $id, 'raw' ) ); ?>">
 					<label for="rtr-edit-details"><?php esc_html_e( 'Details', 'riviantrackr-requests' ); ?></label>
-					<textarea id="rtr-edit-details" name="details" class="rtr-field" rows="6" maxlength="<?php echo esc_attr( (string) Rest::DETAILS_MAX ); ?>" required><?php echo esc_textarea( (string) get_post_field( 'post_content', $id, 'raw' ) ); ?></textarea>
+					<textarea id="rtr-edit-details" name="details" class="rtr-field" rows="6" maxlength="<?php echo esc_attr( (string) Rest::DETAILS_MAX ); ?>" data-min="<?php echo esc_attr( (string) Rest::DETAILS_MIN ); ?>" required><?php echo esc_textarea( (string) get_post_field( 'post_content', $id, 'raw' ) ); ?></textarea>
 					<?php echo Requests::vehicle_field( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 					<p class="rtr-msg" data-rtr-msg role="alert" hidden></p>
 					<div class="rtr-actions">
