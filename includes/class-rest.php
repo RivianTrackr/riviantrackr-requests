@@ -274,10 +274,6 @@ final class Rest {
 		);
 	}
 
-	/** Authors can edit a request while it is still Open. Pure. */
-	public static function editable( string $status ): bool {
-		return 'open' === $status;
-	}
 
 	/** A moderator moves a request to the trash from its page. It can be restored in wp-admin. */
 	public function delete( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
@@ -294,8 +290,9 @@ final class Rest {
 	}
 
 	/**
-	 * The author changes the type, title or details of their own request.
-	 * Moderators can edit any request at any status, and also send status,
+	 * Moderators only: members can't edit a request once posted, so an
+	 * approved request can't be rewritten unseen. Moderators edit any
+	 * request at any status, and also send status,
 	 * update_id, source_url, source_label, closed_reason and closed_note. Votes,
 	 * comments and the slug stay.
 	 */
@@ -303,11 +300,11 @@ final class Rest {
 		$id   = absint( $request->get_param( 'id' ) );
 		$user = wp_get_current_user();
 		$mod  = user_can( $user, 'edit_others_posts' );
-		if ( ! self::is_live( $id ) || ( ! $mod && (int) get_post_field( 'post_author', $id ) !== (int) $user->ID ) ) {
-			return new \WP_Error( 'rtr_not_yours', __( 'You can only edit your own requests.', 'riviantrackr-requests' ), [ 'status' => 403 ] );
+		if ( ! $mod ) {
+			return new \WP_Error( 'rtr_no_edit', __( 'Requests can’t be edited once posted.', 'riviantrackr-requests' ), [ 'status' => 403 ] );
 		}
-		if ( ! $mod && ! self::editable( Requests::status( $id ) ) ) {
-			return new \WP_Error( 'rtr_locked', __( 'This request can’t be edited anymore because it’s already Planned or further along.', 'riviantrackr-requests' ), [ 'status' => 409 ] );
+		if ( ! self::is_live( $id ) ) {
+			return new \WP_Error( 'rtr_missing', __( 'That request is gone.', 'riviantrackr-requests' ), [ 'status' => 404 ] );
 		}
 		$draft = self::draft( $request );
 		if ( is_wp_error( $draft ) ) {
@@ -315,9 +312,6 @@ final class Rest {
 		}
 		if ( ! RateLimit::hit( $user->ID, 'edit', HOUR_IN_SECONDS, 10 ) ) {
 			return self::slow_down();
-		}
-		if ( ! $mod && Spam::is_spam( $user, $draft['title'], $draft['details'] ) ) {
-			return new \WP_Error( 'rtr_spam', __( 'That edit couldn’t be saved. Try different wording.', 'riviantrackr-requests' ), [ 'status' => 400 ] );
 		}
 		$moderate = $mod && null !== $request->get_param( 'status' );
 		if ( $moderate ) {
