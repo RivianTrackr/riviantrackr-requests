@@ -50,7 +50,7 @@ final class Requests {
 	/** The vehicle checkboxes for the post and edit forms. */
 	public static function vehicle_field( string $stored = '' ): string {
 		$on  = '' === $stored ? [] : explode( ', ', $stored );
-		$out = '<fieldset class="rtr-pick rtr-pick--multi"><legend>' . esc_html__( 'Vehicle (optional, pick any)', 'riviantrackr-requests' ) . '</legend><div class="rtr-pick__opts">';
+		$out = '<fieldset class="rtr-pick rtr-pick--multi"><legend>' . esc_html__( 'Vehicle (optional)', 'riviantrackr-requests' ) . '</legend><div class="rtr-pick__opts">';
 		foreach ( self::VEHICLES as $model ) {
 			$out .= '<label><input type="checkbox" name="vehicle" value="' . esc_attr( $model ) . '"' . checked( in_array( $model, $on, true ), true, false ) . '> <span>' . esc_html( $model ) . '</span></label>';
 		}
