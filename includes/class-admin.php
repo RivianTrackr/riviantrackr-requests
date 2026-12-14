@@ -151,8 +151,8 @@ final class Admin {
 			__( 'Source', 'riviantrackr-requests' ),
 			'rtr-src',
 			'<input id="rtr-src" type="url" name="rtr_source_url" class="rtra-input rtra-input--wide" value="' . esc_attr( $source['url'] ) . '" placeholder="https://">'
-			. '<input type="text" name="rtr_source_label" class="rtra-input rtra-input--wide rtra-input--after" value="' . esc_attr( $source['label'] ) . '" placeholder="' . esc_attr__( 'Where it came from, like RJ on X', 'riviantrackr-requests' ) . '" aria-label="' . esc_attr__( 'Source label', 'riviantrackr-requests' ) . '">',
-			__( 'Optional for Planned. A link, a name, or both: the request says “Planned, according to …”.', 'riviantrackr-requests' )
+			. '<input type="text" name="rtr_source_label" class="rtra-input rtra-input--wide rtra-input--after" value="' . esc_attr( $source['label'] ) . '" placeholder="' . esc_attr__( 'Message, like Coming with Point to Point, per RJ on X', 'riviantrackr-requests' ) . '" aria-label="' . esc_attr__( 'Planned message', 'riviantrackr-requests' ) . '">',
+			__( 'Optional for Planned. A message, a link, or both: the request says “Planned – your message”, with a Source link when there’s a link.', 'riviantrackr-requests' )
 		);
 		echo '<div class="rtra-grid">';
 		self::row( __( 'Release', 'riviantrackr-requests' ), 'rtr-update', self::select( 'rtr-update', 'rtr_update_id', $updates, (string) $update ), __( 'For In early access and Shipped.', 'riviantrackr-requests' ) );
