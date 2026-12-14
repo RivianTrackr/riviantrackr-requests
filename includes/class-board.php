@@ -154,6 +154,10 @@ final class Board {
 			<ol class="rtr-rows" data-rtr-rows>
 				<?php
 				foreach ( $posts as $post ) {
+					// Closed requests (duplicates, won't happen) stay off the board. Their pages still load.
+					if ( 'closed' === Requests::status( (int) $post->ID ) ) {
+						continue;
+					}
 					echo self::row( (int) $post->ID ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
 				}
 				?>
@@ -163,7 +167,8 @@ final class Board {
 				<button type="button" data-label="<?php esc_attr_e( 'Show %d more', 'riviantrackr-requests' ); ?>"><?php esc_html_e( 'Show more', 'riviantrackr-requests' ); ?></button>
 			</div>
 			<p class="rtr-empty" data-rtr-empty<?php echo [] === $posts ? '' : ' hidden'; ?>>
-				<?php esc_html_e( 'Nothing here yet. Be the first to post one.', 'riviantrackr-requests' ); ?>
+				<span data-rtr-empty-for="open"><?php esc_html_e( 'Nothing here yet. Be the first to post one.', 'riviantrackr-requests' ); ?></span>
+				<span data-rtr-empty-for="shipped" hidden><?php esc_html_e( 'Nothing has shipped yet. Requests show here once a release brings them.', 'riviantrackr-requests' ); ?></span>
 			</p>
 
 			<div class="rtr-foot">
