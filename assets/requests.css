@@ -1352,7 +1352,6 @@ html:has(.rtr-dialog[open]) {
 
 	.rtr-bar,
 	.rtr-search,
-	.rtr-form,
 	.rtr-foot {
 		padding-inline: 14px;
 	}
@@ -1383,8 +1382,8 @@ html:has(.rtr-dialog[open]) {
 	}
 }
 
-/* Edit dialog on a request page: the post form's fields without its panel. */
-.rtr-sheet .rtr-form--edit {
+/* Post and edit sheets: the form's fields without its panel. */
+.rtr-sheet .rtr-form {
 	padding: 0;
 	border: 0;
 	background: none;
@@ -1487,4 +1486,11 @@ html:has(.rtr-dialog[open]) {
 
 .rtr-dialog .rtr-btn--danger:hover {
 	background: color-mix(in srgb, var(--rtr-red) 10%, transparent);
+}
+
+/* Phone: the post and edit buttons split the sheet's width, in easy reach. */
+@media (max-width: 480px) {
+	.rtr-sheet .rtr-actions .rtr-btn {
+		flex: 1;
+	}
 }

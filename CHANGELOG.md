@@ -5,6 +5,7 @@
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
+- Post a request opens in the same sheet as Edit: a bottom sheet on phones with a title and close button, a dialog on wider screens. The board no longer jumps, and on a phone the keyboard waits until you tap a field.
 - iPhone: the theme's label margin pushed the Type and Vehicle picks up. Cleared on the pickers.
 - Even spacing in the post and edit forms: the character count keeps its line, so every field is 20px from the next whether the count shows or not.
 - Safari: the picked Type option sat high in its box because the space before its label drew an extra line. Labels are flex now, and the hidden radio takes no room.
