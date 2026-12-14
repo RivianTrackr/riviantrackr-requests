@@ -15,12 +15,90 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class AccountTab {
 
+	/** The Requests tab and stat icon. */
+	public const ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>';
+
 	public function __construct( private Settings $settings ) {}
 
 	public function register_hooks(): void {
 		add_filter( 'riviantrackr_passkeys_account_tabs', [ $this, 'add_tab' ], 20, 2 );
 		add_action( 'admin_post_rtr_email_pref', [ $this, 'save_pref' ] );
 		add_filter( 'riviantrackr_passkeys_notifications', [ $this, 'add_notification' ], 10, 2 );
+		add_filter( 'riviantrackr_passkeys_overview_stats', [ $this, 'add_stat' ], 10, 2 );
+		add_filter( 'riviantrackr_passkeys_overview_activity', [ $this, 'add_activity' ], 10, 2 );
+	}
+
+	/**
+	 * "Request votes" on the account Overview.
+	 *
+	 * @param array<int,array<string,mixed>> $stats Overview stats.
+	 * @param \WP_User|null                  $user  The member.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public function add_stat( $stats, $user = null ): array {
+		$stats = is_array( $stats ) ? $stats : [];
+		if ( ! $user instanceof \WP_User ) {
+			return $stats;
+		}
+		$stats[] = [
+			'tab'   => 'requests',
+			'icon'  => self::ICON,
+			'value' => number_format_i18n( count( Votes::mine( $user->ID ) ) ),
+			'label' => __( 'Request votes', 'riviantrackr-requests' ),
+			'order' => 20,
+		];
+		return $stats;
+	}
+
+	/**
+	 * Requests the member posted and voted for, on the account Overview's
+	 * recent activity. Their own request's automatic vote is left out.
+	 *
+	 * @param array<int,array<string,mixed>> $items Activity items.
+	 * @param \WP_User|null                  $user  The member.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public function add_activity( $items, $user = null ): array {
+		$items = is_array( $items ) ? $items : [];
+		if ( ! $user instanceof \WP_User ) {
+			return $items;
+		}
+		$posted = get_posts(
+			[
+				'post_type'      => PostType::TYPE,
+				'post_status'    => 'publish',
+				'author'         => $user->ID,
+				'posts_per_page' => 5,
+				'no_found_rows'  => true,
+			]
+		);
+		$own = [];
+		foreach ( $posted as $post ) {
+			$own[]   = (int) $post->ID;
+			$items[] = self::activity_item( __( 'Posted', 'riviantrackr-requests' ), (int) $post->ID, (int) strtotime( $post->post_date_gmt . ' UTC' ) );
+		}
+		foreach ( Votes::latest_for_user( $user->ID, 5 ) as $vote ) {
+			if ( in_array( $vote['request_id'], $own, true ) || (int) get_post_field( 'post_author', $vote['request_id'] ) === $user->ID || 'publish' !== get_post_status( $vote['request_id'] ) ) {
+				continue;
+			}
+			$items[] = self::activity_item( __( 'Voted for', 'riviantrackr-requests' ), $vote['request_id'], $vote['time'] );
+		}
+		return $items;
+	}
+
+	/**
+	 * @return array{verb:string,title:string,url:string,meta:string,time:int}
+	 */
+	private static function activity_item( string $verb, int $id, int $time ): array {
+		$votes = (int) get_post_meta( $id, Requests::META_VOTES, true );
+		return [
+			'verb'  => $verb,
+			'title' => wp_strip_all_tags( get_the_title( $id ) ),
+			'url'   => (string) get_permalink( $id ),
+			/* translators: 1: request status, 2: number of votes */
+			'meta'  => sprintf( _n( '%1$s · %2$s vote', '%1$s · %2$s votes', $votes, 'riviantrackr-requests' ), Requests::status_label( Requests::status( $id ) ), number_format_i18n( $votes ) ),
+			'time'  => $time,
+		];
 	}
 
 	/**
@@ -79,7 +157,7 @@ final class AccountTab {
 		$tab  = [
 			'id'     => 'requests',
 			'label'  => __( 'Requests', 'riviantrackr-requests' ),
-			'icon'   => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>',
+			'icon'   => self::ICON,
 			'render' => [ $this, 'render' ],
 		];
 		foreach ( array_values( $tabs ) as $i => $existing ) {
