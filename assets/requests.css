@@ -343,9 +343,20 @@ html[data-rt-theme="light"] .rtr-link--comment {
 }
 
 .rtr-tag {
-	font-size: 13px;
-	font-weight: 600;
+	font-weight: 500;
 	color: var(--rtr-text-2);
+}
+
+/* Board rows: one meta line, "Wish · R2 · 23 comments". */
+.rtr-row .rtr-meta {
+	gap: 4px 0;
+}
+
+.rtr-row .rtr-meta > * + *::before {
+	content: "·";
+	margin: 0 7px;
+	color: var(--rtr-muted);
+	font-weight: 400;
 }
 
 .rtr-tag a {

@@ -195,16 +195,12 @@ final class Board {
 				<?php endif; ?>
 				<div class="rtr-meta">
 					<?php echo self::tags( $v ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
-					<?php foreach ( array_filter( explode( ', ', $v['vehicle'] ) ) as $model ) : ?>
-						<span class="rtr-tag"><?php echo esc_html( $model ); ?></span>
-					<?php endforeach; ?>
+					<?php if ( '' !== $v['vehicle'] ) : ?>
+						<span><?php echo esc_html( $v['vehicle'] ); ?></span>
+					<?php endif; ?>
 					<?php if ( $v['comments'] > 0 ) : ?>
-						<span>
-						<?php
-						/* translators: %d: number of comments */
-						echo esc_html( sprintf( _n( '%d comment', '%d comments', $v['comments'], 'riviantrackr-requests' ), $v['comments'] ) );
-						?>
-						</span>
+						<?php /* translators: %d: number of comments */ ?>
+						<span><?php echo esc_html( sprintf( _n( '%d comment', '%d comments', $v['comments'], 'riviantrackr-requests' ), $v['comments'] ) ); ?></span>
 					<?php endif; ?>
 				</div>
 			</div>
