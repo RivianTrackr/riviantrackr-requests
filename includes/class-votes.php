@@ -74,6 +74,33 @@ final class Votes {
 		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $user_id ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- IDs are integers.
 	}
 
+	/**
+	 * A member's most recent votes, newest first.
+	 *
+	 * @return array<int,array{request_id:int,time:int}>
+	 */
+	public static function latest_for_user( int $user_id, int $limit = 5 ): array {
+		global $wpdb;
+		if ( $user_id <= 0 ) {
+			return [];
+		}
+		$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				'SELECT request_id, created FROM ' . self::table() . ' WHERE user_id = %d ORDER BY created DESC, id DESC LIMIT %d', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name.
+				$user_id,
+				max( 1, $limit )
+			),
+			ARRAY_A
+		);
+		return array_map(
+			static fn( array $r ): array => [
+				'request_id' => (int) $r['request_id'],
+				'time'       => (int) strtotime( (string) $r['created'] . ' UTC' ),
+			],
+			$rows
+		);
+	}
+
 	/** User meta: set when a member doesn't want their name shown on requests they vote for. */
 	public const HIDE_NAME_META = 'riviantrackr_requests_name_off';
 
