@@ -8,9 +8,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * wp-admin: the request box on the edit screen, list columns with the
- * duplicate hint and Merge, the Release matches queue, and settings. Plain
- * WordPress admin styles.
+ * wp-admin: the request box on the edit screen; the list with status
+ * views, a type filter, Approve, bulk status changes and Quick Edit for
+ * type, status and vehicles; the Release matches queue; and settings.
  */
 final class Admin {
 
@@ -27,6 +27,14 @@ final class Admin {
 		add_action( 'manage_' . PostType::TYPE . '_posts_custom_column', [ $this, 'column' ], 10, 2 );
 		add_filter( 'manage_edit-' . PostType::TYPE . '_sortable_columns', [ $this, 'sortable' ] );
 		add_action( 'pre_get_posts', [ $this, 'sort_by_votes' ] );
+		add_action( 'pre_get_posts', [ $this, 'filter_list' ] );
+		add_filter( 'views_edit-' . PostType::TYPE, [ $this, 'views' ] );
+		add_action( 'restrict_manage_posts', [ $this, 'type_filter' ] );
+		add_filter( 'post_row_actions', [ $this, 'row_actions' ], 10, 2 );
+		add_filter( 'bulk_actions-edit-' . PostType::TYPE, [ $this, 'bulk_actions' ] );
+		add_filter( 'handle_bulk_actions-edit-' . PostType::TYPE, [ $this, 'handle_bulk' ], 10, 3 );
+		add_action( 'quick_edit_custom_box', [ $this, 'quick_edit' ], 10, 2 );
+		add_action( 'admin_post_rtr_approve', [ $this, 'approve' ] );
 		add_action( 'admin_menu', [ $this, 'menu' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
 		add_action( 'admin_post_rtr_merge', [ $this, 'merge' ] );
@@ -163,7 +171,15 @@ final class Admin {
 		$id   = (int) $post_id;
 		$type = sanitize_key( wp_unslash( $_POST['rtr_type'] ?? 'wish' ) );
 		update_post_meta( $id, Requests::META_TYPE, isset( Requests::TYPES[ $type ] ) ? $type : 'wish' );
-		update_post_meta( $id, Requests::META_VEHICLE, Requests::vehicles( sanitize_text_field( wp_unslash( $_POST['rtr_vehicle'] ?? '' ) ) ) );
+		$vehicles = wp_unslash( $_POST['rtr_vehicle'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Normalised by Requests::vehicles().
+		update_post_meta( $id, Requests::META_VEHICLE, Requests::vehicles( is_array( $vehicles ) ? array_map( 'sanitize_text_field', $vehicles ) : sanitize_text_field( (string) $vehicles ) ) );
+
+		// Quick Edit sends type, vehicles and status only: keep the rest as stored.
+		if ( ! empty( $_POST['rtr_quick'] ) ) {
+			$status = sanitize_key( wp_unslash( $_POST['rtr_status'] ?? '' ) );
+			$this->change_status( $id, $status );
+			return;
+		}
 
 		$url   = esc_url_raw( wp_unslash( $_POST['rtr_source_url'] ?? '' ) );
 		$label = sanitize_text_field( wp_unslash( $_POST['rtr_source_label'] ?? '' ) );
@@ -185,6 +201,26 @@ final class Admin {
 			return;
 		}
 		Requests::set_status( $id, $status, in_array( $status, [ 'early', 'shipped' ], true ) ? $update : 0 );
+	}
+
+	/**
+	 * Move a request to a status using what is already stored for it (source
+	 * link, release). Returns the reason it was refused, or "", and leaves
+	 * the refusal as an admin notice.
+	 */
+	private function change_status( int $id, string $status ): string {
+		if ( '' === $status || Requests::status( $id ) === $status ) {
+			return '';
+		}
+		$update = Requests::update_id( $id );
+		$error  = self::status_error( $status, (string) get_post_meta( $id, Requests::META_SRC_URL, true ), $update, Requests::type( $id ) );
+		if ( '' !== $error ) {
+			/* translators: 1: request title, 2: why the status was not changed */
+			set_transient( 'rtr_notice_' . get_current_user_id(), sprintf( __( '%1$s: %2$s Open the request to add it.', 'riviantrackr-requests' ), get_the_title( $id ), $error ), MINUTE_IN_SECONDS );
+			return $error;
+		}
+		Requests::set_status( $id, $status, in_array( $status, [ 'early', 'shipped' ], true ) ? $update : 0 );
+		return '';
 	}
 
 	/** Why a status can't be saved, or "". Pure apart from translation. */
@@ -211,6 +247,11 @@ final class Admin {
 			delete_transient( $key );
 			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html( $notice ) . '</p></div>';
 		}
+		$done = absint( $_GET['rtr_done'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( $done > 0 ) {
+			/* translators: %d: number of requests */
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sprintf( _n( '%d request updated.', '%d requests updated.', $done, 'riviantrackr-requests' ), $done ) ) . '</p></div>';
+		}
 		if ( isset( $_GET['rtr_merged'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Merged. Votes moved and the duplicate is closed.', 'riviantrackr-requests' ) . '</p></div>';
 		}
@@ -227,9 +268,11 @@ final class Admin {
 		foreach ( (array) $cols as $key => $label ) {
 			$out[ $key ] = $label;
 			if ( 'title' === $key ) {
-				$out['rtr_votes']  = __( 'Votes', 'riviantrackr-requests' );
-				$out['rtr_status'] = __( 'Status', 'riviantrackr-requests' );
-				$out['rtr_check']  = __( 'Duplicate check', 'riviantrackr-requests' );
+				$out['rtr_votes']   = __( 'Votes', 'riviantrackr-requests' );
+				$out['rtr_status']  = __( 'Status', 'riviantrackr-requests' );
+				$out['rtr_type']    = __( 'Type', 'riviantrackr-requests' );
+				$out['rtr_vehicle'] = __( 'Vehicle', 'riviantrackr-requests' );
+				$out['rtr_check']   = __( 'Duplicate check', 'riviantrackr-requests' );
 			}
 		}
 		return $out;
@@ -238,18 +281,265 @@ final class Admin {
 	public function column( $col, $post_id ): void {
 		$id = (int) $post_id;
 		if ( 'rtr_votes' === $col ) {
-			echo esc_html( (string) Requests::votes( $id ) );
+			echo '<strong class="rtra-votes">' . esc_html( number_format_i18n( Requests::votes( $id ) ) ) . '</strong>';
 		} elseif ( 'rtr_status' === $col ) {
-			$v = Requests::view( $id );
-			echo esc_html( $v['type_label'] . ' · ' . $v['status_label'] );
+			$status = Requests::status( $id );
+			if ( 'pending' === get_post_status( $id ) ) {
+				echo '<span class="rtra-pill rtra-pill--held">' . esc_html__( 'Held for a look', 'riviantrackr-requests' ) . '</span>';
+			} else {
+				echo '<span class="rtra-pill rtra-pill--' . esc_attr( $status ) . '">' . esc_html( Requests::status_label( $status ) ) . '</span>';
+			}
 			$reports = count( array_filter( (array) get_post_meta( $id, Requests::META_REPORTS, true ) ) );
 			if ( $reports > 0 ) {
 				/* translators: %d: number of reports */
-				echo '<br><strong>' . esc_html( sprintf( _n( '%d report', '%d reports', $reports, 'riviantrackr-requests' ), $reports ) ) . '</strong>';
+				echo '<br><span class="rtra-reports">' . esc_html( sprintf( _n( '%d report', '%d reports', $reports, 'riviantrackr-requests' ), $reports ) ) . '</span>';
 			}
+			// Values Quick Edit fills its fields from.
+			printf(
+				'<div class="hidden" id="rtr-inline-%1$d" data-type="%2$s" data-status="%3$s" data-vehicle="%4$s"></div>',
+				(int) $id,
+				esc_attr( Requests::type( $id ) ),
+				esc_attr( $status ),
+				esc_attr( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) )
+			);
+		} elseif ( 'rtr_type' === $col ) {
+			echo esc_html( Requests::TYPES[ Requests::type( $id ) ] );
+		} elseif ( 'rtr_vehicle' === $col ) {
+			$vehicle = (string) get_post_meta( $id, Requests::META_VEHICLE, true );
+			echo '' === $vehicle ? '<span aria-hidden="true">—</span>' : esc_html( $vehicle );
 		} elseif ( 'rtr_check' === $col ) {
 			echo $this->check_html( $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
 		}
+	}
+
+	/** Status links above the list, after WordPress's own (All, Published, Pending). */
+	public function views( $views ): array {
+		$views   = (array) $views;
+		$current = sanitize_key( wp_unslash( $_GET['rtr_status'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$base    = admin_url( 'edit.php?post_type=' . PostType::TYPE );
+		if ( isset( $views['pending'] ) ) {
+			$views['pending'] = str_replace( __( 'Pending' ), __( 'Held for a look', 'riviantrackr-requests' ), $views['pending'] ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- Core string.
+		}
+		foreach ( [ 'open', 'planned', 'early', 'shipped', 'closed' ] as $status ) {
+			$n = self::count_status( $status );
+			if ( 0 === $n && $current !== $status ) {
+				continue;
+			}
+			$views[ 'rtr_' . $status ] = sprintf(
+				'<a href="%1$s"%2$s>%3$s <span class="count">(%4$s)</span></a>',
+				esc_url( add_query_arg( 'rtr_status', $status, $base ) ),
+				$current === $status ? ' class="current" aria-current="page"' : '',
+				esc_html( Requests::status_label( $status ) ),
+				esc_html( number_format_i18n( $n ) )
+			);
+		}
+		$reported = self::count_reported();
+		if ( $reported > 0 || 'reported' === $current ) {
+			$views['rtr_reported'] = sprintf(
+				'<a href="%1$s"%2$s>%3$s <span class="count">(%4$s)</span></a>',
+				esc_url( add_query_arg( 'rtr_status', 'reported', $base ) ),
+				'reported' === $current ? ' class="current" aria-current="page"' : '',
+				esc_html__( 'Reported', 'riviantrackr-requests' ),
+				esc_html( number_format_i18n( $reported ) )
+			);
+		}
+		return $views;
+	}
+
+	private static function count_status( string $status ): int {
+		$query = new \WP_Query(
+			[
+				'post_type'      => PostType::TYPE,
+				'post_status'    => 'publish',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'meta_query'     => self::status_meta( $status ), // phpcs:ignore WordPress.DB.SlowDBQuery
+			]
+		);
+		return (int) $query->found_posts;
+	}
+
+	private static function count_reported(): int {
+		$query = new \WP_Query(
+			[
+				'post_type'      => PostType::TYPE,
+				'post_status'    => [ 'publish', 'pending' ],
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'meta_query'     => [ [ 'key' => Requests::META_REPORTS, 'compare' => 'EXISTS' ] ], // phpcs:ignore WordPress.DB.SlowDBQuery
+			]
+		);
+		return (int) $query->found_posts;
+	}
+
+	/** Open also covers requests saved before the status meta existed. */
+	private static function status_meta( string $status ): array {
+		if ( 'open' === $status ) {
+			return [
+				'relation' => 'OR',
+				[ 'key' => Requests::META_STATUS, 'value' => 'open' ],
+				[ 'key' => Requests::META_STATUS, 'compare' => 'NOT EXISTS' ],
+			];
+		}
+		return [ [ 'key' => Requests::META_STATUS, 'value' => $status ] ];
+	}
+
+	public function filter_list( \WP_Query $query ): void {
+		if ( ! is_admin() || ! $query->is_main_query() || PostType::TYPE !== $query->get( 'post_type' ) ) {
+			return;
+		}
+		$status = sanitize_key( wp_unslash( $_GET['rtr_status'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$type   = sanitize_key( wp_unslash( $_GET['rtr_type'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$meta   = [];
+		if ( 'reported' === $status ) {
+			$meta[] = [ 'key' => Requests::META_REPORTS, 'compare' => 'EXISTS' ];
+		} elseif ( isset( Requests::STATUSES[ $status ] ) ) {
+			$query->set( 'post_status', 'publish' );
+			$meta[] = self::status_meta( $status );
+		}
+		if ( isset( Requests::TYPES[ $type ] ) ) {
+			$meta[] = 'wish' === $type
+				? [
+					'relation' => 'OR',
+					[ 'key' => Requests::META_TYPE, 'value' => 'wish' ],
+					[ 'key' => Requests::META_TYPE, 'compare' => 'NOT EXISTS' ],
+				]
+				: [ 'key' => Requests::META_TYPE, 'value' => $type ];
+		}
+		if ( [] !== $meta ) {
+			$query->set( 'meta_query', $meta ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		}
+	}
+
+	public function type_filter( string $post_type ): void {
+		if ( PostType::TYPE !== $post_type ) {
+			return;
+		}
+		$current = sanitize_key( wp_unslash( $_GET['rtr_type'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$status  = sanitize_key( wp_unslash( $_GET['rtr_status'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( '' !== $status ) {
+			echo '<input type="hidden" name="rtr_status" value="' . esc_attr( $status ) . '">';
+		}
+		echo '<label class="screen-reader-text" for="rtr-type-filter">' . esc_html__( 'Filter by type', 'riviantrackr-requests' ) . '</label>';
+		echo '<select id="rtr-type-filter" name="rtr_type"><option value="">' . esc_html__( 'All types', 'riviantrackr-requests' ) . '</option>';
+		foreach ( Requests::TYPES as $key => $label ) {
+			echo '<option value="' . esc_attr( $key ) . '"' . selected( $current, $key, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select>';
+	}
+
+	/**
+	 * Approve for held requests, then Quick Edit for type, status and vehicles.
+	 *
+	 * @param array<string,string> $actions Row actions.
+	 */
+	public function row_actions( $actions, $post ): array {
+		$actions = (array) $actions;
+		if ( ! $post instanceof \WP_Post || PostType::TYPE !== $post->post_type || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return $actions;
+		}
+		if ( 'pending' === $post->post_status ) {
+			$url     = wp_nonce_url( admin_url( 'admin-post.php?action=rtr_approve&id=' . $post->ID ), 'rtr_approve_' . $post->ID );
+			$actions = [ 'rtr_approve' => '<a href="' . esc_url( $url ) . '" class="rtra-approve">' . esc_html__( 'Approve', 'riviantrackr-requests' ) . '</a>' ] + $actions;
+		}
+		if ( isset( $actions['inline hide-if-no-js'] ) ) {
+			$actions['inline hide-if-no-js'] = str_replace( __( 'Quick&nbsp;Edit' ), __( 'Quick edit', 'riviantrackr-requests' ), $actions['inline hide-if-no-js'] ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- Core string.
+		}
+		return $actions;
+	}
+
+	public function approve(): void {
+		$id = absint( $_GET['id'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
+		check_admin_referer( 'rtr_approve_' . $id );
+		if ( PostType::TYPE !== get_post_type( $id ) || ! current_user_can( 'publish_post', $id ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'riviantrackr-requests' ), 403 );
+		}
+		wp_update_post(
+			[
+				'ID'          => $id,
+				'post_status' => 'publish',
+			]
+		);
+		wp_safe_redirect( add_query_arg( 'rtr_done', 1, wp_get_referer() ?: admin_url( 'edit.php?post_type=' . PostType::TYPE ) ) );
+		exit;
+	}
+
+	/**
+	 * @param array<string,string> $actions Bulk actions.
+	 * @return array<string,string>
+	 */
+	public function bulk_actions( $actions ): array {
+		$actions = (array) $actions;
+		unset( $actions['edit'] );
+		$out = [ 'rtr_approve' => __( 'Approve', 'riviantrackr-requests' ) ];
+		foreach ( [ 'open', 'planned', 'early', 'shipped', 'closed' ] as $status ) {
+			/* translators: %s: status */
+			$out[ 'rtr_status_' . $status ] = sprintf( __( 'Set status: %s', 'riviantrackr-requests' ), Requests::status_label( $status ) );
+		}
+		return $out + $actions;
+	}
+
+	/** @param int[] $ids Selected requests. */
+	public function handle_bulk( $redirect, $action, $ids ): string {
+		$done = 0;
+		foreach ( array_map( 'intval', (array) $ids ) as $id ) {
+			if ( PostType::TYPE !== get_post_type( $id ) || ! current_user_can( 'edit_post', $id ) ) {
+				continue;
+			}
+			if ( 'rtr_approve' === $action && 'pending' === get_post_status( $id ) && current_user_can( 'publish_post', $id ) ) {
+				wp_update_post(
+					[
+						'ID'          => $id,
+						'post_status' => 'publish',
+					]
+				);
+				++$done;
+			} elseif ( str_starts_with( (string) $action, 'rtr_status_' ) ) {
+				$status = substr( (string) $action, 11 );
+				if ( Requests::status( $id ) !== $status && '' === $this->change_status( $id, $status ) ) {
+					++$done;
+				}
+			}
+		}
+		return add_query_arg( 'rtr_done', $done, remove_query_arg( 'rtr_done', (string) $redirect ) );
+	}
+
+	/** Type, status and vehicles in Quick Edit. Filled from the hidden data in the Status column. */
+	public function quick_edit( string $column, string $post_type ): void {
+		if ( PostType::TYPE !== $post_type || 'rtr_status' !== $column ) {
+			return;
+		}
+		wp_nonce_field( 'rtr_box', 'rtr_box_nonce' );
+		?>
+		<fieldset class="inline-edit-col-right rtra-quick">
+			<div class="inline-edit-col">
+				<input type="hidden" name="rtr_quick" value="1">
+				<label class="inline-edit-group">
+					<span class="title"><?php esc_html_e( 'Type', 'riviantrackr-requests' ); ?></span>
+					<select name="rtr_type">
+						<?php foreach ( Requests::TYPES as $key => $label ) : ?>
+							<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</label>
+				<label class="inline-edit-group">
+					<span class="title"><?php esc_html_e( 'Status', 'riviantrackr-requests' ); ?></span>
+					<select name="rtr_status">
+						<?php foreach ( Requests::STATUSES as $key => $label ) : ?>
+							<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</label>
+				<div class="inline-edit-group">
+					<span class="title"><?php esc_html_e( 'Vehicle', 'riviantrackr-requests' ); ?></span>
+					<?php foreach ( Requests::VEHICLES as $model ) : ?>
+						<label class="rtra-quick__check"><input type="checkbox" name="rtr_vehicle[]" value="<?php echo esc_attr( $model ); ?>"> <?php echo esc_html( $model ); ?></label>
+					<?php endforeach; ?>
+				</div>
+				<p class="description"><?php esc_html_e( 'Planned, In early access and Shipped need a source or release on the request. Add those on its edit screen.', 'riviantrackr-requests' ); ?></p>
+			</div>
+		</fieldset>
+		<?php
 	}
 
 	/**
@@ -316,8 +606,12 @@ final class Admin {
 
 	/** The light admin theme the passkeys settings use, on this plugin's two screens. */
 	public function enqueue( string $hook ): void {
-		if ( ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) ) {
+		$list = 'edit.php' === $hook && PostType::TYPE === ( get_current_screen()->post_type ?? '' );
+		if ( ! $list && ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) ) {
 			return;
+		}
+		if ( $list ) {
+			wp_enqueue_script( 'rtr-admin-list', RTR_URL . 'assets/requests-admin.js', [ 'inline-edit-post' ], RTR_VERSION . '.' . (string) (int) @filemtime( RTR_DIR . 'assets/requests-admin.js' ), true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to 0.
 		}
 		wp_enqueue_style( 'rtr-admin', RTR_URL . 'assets/requests-admin.css', [], RTR_VERSION . '.' . (string) (int) @filemtime( RTR_DIR . 'assets/requests-admin.css' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing file falls back to 0.
 	}
