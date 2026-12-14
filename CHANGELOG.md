@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.0] - 2026-12-14
+
+### Added
+- Requests → Tidy up: Claude reads the open and held requests and suggests a clearer title and description for the ones that need it, keeping the owner's meaning and voice. Each suggestion shows the current text, with the new title and description to edit, then Apply or Skip. A skipped or tidied request isn't suggested again until its wording changes. The owner's original wording is kept on the request (`_rtr_original`), and Restore original on its edit screen puts it back. The scan runs from cron.
+
 ## [1.0.1] - 2026-12-14
 
 ### Added

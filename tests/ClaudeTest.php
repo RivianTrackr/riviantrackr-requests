@@ -119,4 +119,30 @@ final class ClaudeTest extends TestCase {
 		$this->assertStringContainsString( '<request id="7" votes="3">A 2', $body['messages'][0]['content'] );
 		$this->assertStringContainsString( '4 and 5', $body['messages'][0]['content'] );
 	}
+
+	public function test_tidy_parse(): void {
+		$text    = json_encode(
+			[
+				'matches' => [
+					[ 'id' => 1, 'title' => 'Android Auto and Apple CarPlay.', 'details' => "Please add both.\n\n\nIt matters — a lot.", 'why' => 'Odd capitals' ],
+					[ 'id' => 1, 'title' => 'Again', 'details' => 'Twice.', 'why' => '' ],
+					[ 'id' => 2, 'title' => 'Same title', 'details' => 'Same details.', 'why' => 'Nothing' ],
+					[ 'id' => 3, 'title' => '', 'details' => 'No title.', 'why' => '' ],
+					[ 'id' => 99, 'title' => 'Unknown', 'details' => 'Not shown.', 'why' => '' ],
+				],
+			]
+		);
+		$current = [
+			1 => [ 'title' => 'aNdRoId AuTo', 'details' => 'pls add' ],
+			2 => [ 'title' => 'Same title', 'details' => 'Same   details.' ],
+			3 => [ 'title' => 'x', 'details' => 'y' ],
+		];
+		$out     = Claude::parse_tidy( [ 'content' => [ [ 'type' => 'text', 'text' => $text ] ] ], $current );
+		$this->assertCount( 1, $out );
+		$this->assertSame( 1, $out[0]['id'] );
+		$this->assertSame( 'Android Auto and Apple CarPlay', $out[0]['title'] );
+		$this->assertSame( "Please add both.\n\nIt matters, a lot.", $out[0]['details'] );
+		$body = Claude::tidy_body( [ [ 'id' => 5, 'title' => 'Hi > there', 'details' => 'Text' ] ] );
+		$this->assertStringContainsString( '<request id="5"><title>Hi › there</title>', $body['messages'][0]['content'] );
+	}
 }
