@@ -503,15 +503,29 @@
 
 	const key = (d) => [d.type, d.title, d.details].join('\u0000');
 
+	const postDialog = form && form.closest('dialog');
+
 	function openForm() {
-		form.hidden = false;
-		$('[data-rtr-open]').hidden = true;
-		form.elements.title.focus();
+		if (typeof postDialog.showModal === 'function') {
+			postDialog.showModal();
+		} else {
+			postDialog.setAttribute('open', '');
+		}
+		// On a phone the keyboard would cover the sheet before it is seen, so
+		// focus the title only where there is a real pointer.
+		if (window.matchMedia('(hover: hover)').matches) {
+			form.elements.title.focus();
+		}
 	}
 
 	function closeForm() {
-		form.hidden = true;
-		$('[data-rtr-open]').hidden = false;
+		if (postDialog.open) {
+			postDialog.close();
+		}
+	}
+
+	/** Runs however the sheet closes: Cancel, the close button, Escape or the backdrop. */
+	function resetForm() {
 		$('[data-rtr-sim]', form).hidden = true;
 		message('');
 		checkedFor = '';
@@ -536,6 +550,7 @@
 			state.signedIn ? openForm() : askToSignIn('rtr_post', '1', 'post-title');
 		});
 		$('[data-rtr-cancel]', form).addEventListener('click', closeForm);
+		postDialog.addEventListener('close', resetForm);
 		$('[data-rtr-different]', form).addEventListener('click', () => submit());
 		form.addEventListener('input', () => {
 			if (checkedFor && checkedFor !== key(draft())) {

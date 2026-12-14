@@ -130,9 +130,9 @@ final class Board {
 				<button type="button" class="rtr-btn" data-rtr-open><?php esc_html_e( 'Post a request', 'riviantrackr-requests' ); ?></button>
 			</header>
 
-			<div class="rtr-board">
-
 			<?php echo $this->form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
+
+			<div class="rtr-board">
 
 			<div class="rtr-search">
 				<label class="rtr-vh" for="rtr-q"><?php esc_html_e( 'Search requests', 'riviantrackr-requests' ); ?></label>
@@ -235,11 +235,18 @@ final class Board {
 		return $out;
 	}
 
-	/** The post form, hidden until Post a request. */
+	/** The post form, in the same sheet as the edit form: a dialog on wide
+	 *  screens, a bottom sheet on phones. Opened by Post a request. */
 	private function form(): string {
 		ob_start();
 		?>
-		<form class="rtr-form" data-rtr-form hidden novalidate>
+		<dialog class="rtr-dialog rtr-sheet" data-rtr-post-dialog aria-labelledby="rtr-post-title">
+			<div class="rtr-sheet__head">
+				<h2 id="rtr-post-title" class="rtr-sheet__title"><?php esc_html_e( 'Post a request', 'riviantrackr-requests' ); ?></h2>
+				<button type="button" class="rtr-sheet__close" data-rtr-close aria-label="<?php esc_attr_e( 'Close', 'riviantrackr-requests' ); ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+			</div>
+			<div class="rtr-sheet__body">
+		<form class="rtr-form" data-rtr-form novalidate>
 			<fieldset class="rtr-pick">
 				<legend><?php esc_html_e( 'Type', 'riviantrackr-requests' ); ?></legend>
 				<div class="rtr-pick__opts">
@@ -283,6 +290,8 @@ final class Board {
 			<template data-rtr-t="short-details"><?php esc_html_e( 'Add a sentence or two so others know what you mean.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="error"><?php esc_html_e( 'Something went wrong. Try again in a minute.', 'riviantrackr-requests' ); ?></template>
 		</form>
+			</div>
+		</dialog>
 		<?php
 		return (string) ob_get_clean();
 	}
