@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.2] - 2026-12-14
+
+### Added
+- With RivianTrackr Passkeys 1.17.0 or later, the account Overview gets a "Request votes" tile (`riviantrackr_passkeys_overview_stats`) and the member's latest posted requests and votes in Recent activity (`riviantrackr_passkeys_overview_activity`). The automatic vote on their own request is left out. New `Votes::latest_for_user()`.
+
 ## [1.2.1] - 2026-12-14
 
 ### Changed

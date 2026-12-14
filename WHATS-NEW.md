@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.2.2 - 2026-12-14
+
+- **Your votes on My account.** The Overview shows how many requests you voted for, and your latest votes and posts show under Recent activity.
+
 ## 1.2.1 - 2026-12-14
 
 - **Emails in one place.** Turn request emails on or off in My account → Notifications, next to your other emails.
