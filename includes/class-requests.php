@@ -23,6 +23,20 @@ final class Requests {
 	public const META_DUPE_OF   = '_rtr_duplicate_of';
 	public const META_CHECK     = '_rtr_check';
 	public const META_REPORTS   = '_rtr_reports';
+	/** Why each member reported: list of {user, reason, note, time}. */
+	public const META_REPORT_WHY = '_rtr_report_why';
+	public const REPORT_NOTE_MAX = 280;
+
+	/** Report reasons. The first three only apply to requests, not comments. */
+	public const REPORT_REASONS = [
+		'duplicate' => 'Duplicate',
+		'exists'    => 'Already in the software',
+		'hardware'  => 'Hardware, not software',
+		'spam'      => 'Spam or an ad',
+		'rude'      => 'Rude or offensive',
+		'other'     => 'Something else',
+	];
+	public const REPORT_REQUEST_ONLY = [ 'duplicate', 'exists', 'hardware' ];
 	public const META_OUTSIDE   = '_rtr_votes_outside';
 
 	public const META_CLOSED_NOTE = '_rtr_closed_note';
@@ -48,6 +62,61 @@ final class Requests {
 		$picked = is_array( $input ) ? $input : explode( ',', $input );
 		$picked = array_map( static fn( $v ): string => strtoupper( trim( (string) $v ) ), $picked );
 		return implode( ', ', array_values( array_intersect( self::VEHICLES, $picked ) ) );
+	}
+
+	/** A known reason for this kind, or ''. Pure. */
+	public static function report_reason( string $reason, string $kind ): string {
+		$reason = sanitize_key( $reason );
+		if ( ! isset( self::REPORT_REASONS[ $reason ] ) ) {
+			return '';
+		}
+		return 'comment' === $kind && in_array( $reason, self::REPORT_REQUEST_ONLY, true ) ? '' : $reason;
+	}
+
+	public static function report_reason_label( string $reason ): string {
+		return isset( self::REPORT_REASONS[ $reason ] ) ? __( self::REPORT_REASONS[ $reason ], 'riviantrackr-requests' ) : __( 'No reason given', 'riviantrackr-requests' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Fixed set.
+	}
+
+	/**
+	 * Adds or replaces one member's reason in the stored list, keeping the
+	 * last 50. Pure.
+	 *
+	 * @param mixed $stored
+	 * @return array<int,array{user:int,reason:string,note:string,time:int}>
+	 */
+	public static function add_report_why( $stored, int $user_id, string $reason, string $note, int $time ): array {
+		$list = [];
+		foreach ( is_array( $stored ) ? $stored : [] as $row ) {
+			if ( is_array( $row ) && (int) ( $row['user'] ?? 0 ) > 0 && (int) $row['user'] !== $user_id ) {
+				$list[] = [
+					'user'   => (int) $row['user'],
+					'reason' => (string) ( $row['reason'] ?? '' ),
+					'note'   => (string) ( $row['note'] ?? '' ),
+					'time'   => (int) ( $row['time'] ?? 0 ),
+				];
+			}
+		}
+		$list[] = [ 'user' => $user_id, 'reason' => $reason, 'note' => $note, 'time' => $time ];
+		return array_slice( $list, -50 );
+	}
+
+	/**
+	 * "Duplicate (2), Spam or an ad" for a stored list. Pure.
+	 *
+	 * @param mixed $stored
+	 */
+	public static function report_summary( $stored ): string {
+		$counts = [];
+		foreach ( is_array( $stored ) ? $stored : [] as $row ) {
+			$label            = self::report_reason_label( is_array( $row ) ? (string) ( $row['reason'] ?? '' ) : '' );
+			$counts[ $label ] = ( $counts[ $label ] ?? 0 ) + 1;
+		}
+		arsort( $counts );
+		$parts = [];
+		foreach ( $counts as $label => $n ) {
+			$parts[] = $n > 1 ? $label . ' (' . $n . ')' : $label;
+		}
+		return implode( ', ', $parts );
 	}
 
 	/** What a request shows for its models: none picked, or every one, reads All models. Pure. */

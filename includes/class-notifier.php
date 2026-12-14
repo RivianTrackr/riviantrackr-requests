@@ -187,7 +187,7 @@ final class Notifier {
 		return sprintf( __( '%1$s · %2$s · from %3$s', 'riviantrackr-requests' ), $view['type_label'], $view['vehicle'], $who );
 	}
 
-	public function reported( string $kind, int $id, int $count ): void {
+	public function reported( string $kind, int $id, int $count, string $reason = '', string $note = '' ): void {
 		if ( 'comment' === $kind ) {
 			$comment = get_comment( $id );
 			$text    = $comment instanceof \WP_Comment ? $comment->comment_content : '';
@@ -199,6 +199,8 @@ final class Notifier {
 		$this->owner(
 			'comment' === $kind ? __( 'A comment on Owner requests was reported', 'riviantrackr-requests' ) : __( 'A request was reported', 'riviantrackr-requests' ),
 			[
+				/* translators: %s: report reason */
+				sprintf( __( 'Reason: %s', 'riviantrackr-requests' ), Requests::report_reason_label( $reason ) ) . ( '' !== $note ? ' “' . $note . '”' : '' ),
 				/* translators: %d: number of reports */
 				sprintf( _n( '%d report so far.', '%d reports so far.', $count, 'riviantrackr-requests' ), $count ),
 				'',

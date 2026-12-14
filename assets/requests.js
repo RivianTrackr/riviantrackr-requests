@@ -290,15 +290,55 @@
 			askToSignIn('', '', 'report-title');
 			return;
 		}
-		btn.disabled = true;
-		try {
-			await post('report', { kind: btn.dataset.rtrReport, id: Number(btn.dataset.id) });
-			toast(text('reported'));
-		} catch (err) {
-			btn.disabled = false;
-			toast(err.message !== 'error' ? err.message : text('error'));
+		const dialog = $('[data-rtr-report-dialog]');
+		if (!dialog || typeof dialog.showModal !== 'function') {
+			return;
 		}
+		const form = $('[data-rtr-report-form]', dialog);
+		const kind = btn.dataset.rtrReport;
+		form.reset();
+		form.dataset.kind = kind;
+		form.dataset.id = btn.dataset.id;
+		const heading = $('[data-rtr-report-heading]', dialog);
+		heading.textContent = kind === 'comment' ? heading.dataset.comment : heading.dataset.request;
+		$$('[data-rtr-request-only]', dialog).forEach((l) => (l.hidden = kind === 'comment'));
+		const note = form.elements.note;
+		note.dataset.placeholder = note.dataset.placeholder || note.placeholder;
+		note.placeholder = kind === 'comment' ? '' : note.dataset.placeholder;
+		$('[data-rtr-msg]', form).hidden = true;
+		reportBtn = btn;
+		dialog.showModal();
 	});
+
+	let reportBtn = null;
+	const reportForm = $('[data-rtr-report-form]');
+	if (reportForm) {
+		reportForm.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const msg = $('[data-rtr-msg]', reportForm);
+			const reason = (reportForm.querySelector('input[name="reason"]:checked') || {}).value || '';
+			if (!reason) {
+				msg.textContent = text('report-pick');
+				msg.hidden = false;
+				return;
+			}
+			const submit = $('button[type="submit"]', reportForm);
+			submit.disabled = true;
+			try {
+				await post('report', { kind: reportForm.dataset.kind, id: Number(reportForm.dataset.id), reason, note: reportForm.elements.note.value.trim() });
+				reportForm.closest('dialog').close();
+				if (reportBtn) {
+					reportBtn.disabled = true;
+				}
+				toast(text('reported'));
+			} catch (err) {
+				msg.textContent = err.message !== 'error' ? err.message : text('error');
+				msg.hidden = false;
+			} finally {
+				submit.disabled = false;
+			}
+		});
+	}
 
 	/* ───────────── Edit (request page: the author while Open, moderators always) ───────────── */
 

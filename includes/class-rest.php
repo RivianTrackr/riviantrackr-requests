@@ -400,18 +400,25 @@ final class Rest {
 			}
 			$reports = (array) get_post_meta( $id, Requests::META_REPORTS, true );
 		}
+		$reason = Requests::report_reason( (string) $request->get_param( 'reason' ), $kind );
+		if ( '' === $reason ) {
+			return new \WP_Error( 'rtr_reason', __( 'Pick a reason.', 'riviantrackr-requests' ), [ 'status' => 400 ] );
+		}
+		$note = mb_substr( trim( sanitize_textarea_field( (string) $request->get_param( 'note' ) ) ), 0, Requests::REPORT_NOTE_MAX );
 		if ( ! RateLimit::hit( $user_id, 'report', HOUR_IN_SECONDS, 10 ) ) {
 			return self::slow_down();
 		}
 		$reports = array_values( array_filter( array_map( 'intval', $reports ) ) );
-		if ( ! in_array( $user_id, $reports, true ) ) {
+		$first   = ! in_array( $user_id, $reports, true );
+		if ( $first ) {
 			$reports[] = $user_id;
-			if ( 'comment' === $kind ) {
-				update_comment_meta( $id, Requests::META_REPORTS, $reports );
-			} else {
-				update_post_meta( $id, Requests::META_REPORTS, $reports );
-			}
-			$this->notifier->reported( $kind, $id, count( $reports ) );
+		}
+		$get = 'comment' === $kind ? 'get_comment_meta' : 'get_post_meta';
+		$set = 'comment' === $kind ? 'update_comment_meta' : 'update_post_meta';
+		$set( $id, Requests::META_REPORTS, $reports );
+		$set( $id, Requests::META_REPORT_WHY, Requests::add_report_why( $get( $id, Requests::META_REPORT_WHY, true ), $user_id, $reason, $note, time() ) );
+		if ( $first ) {
+			$this->notifier->reported( $kind, $id, count( $reports ), $reason, $note );
 		}
 		return new \WP_REST_Response( [ 'ok' => true ] );
 	}
