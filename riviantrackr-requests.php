@@ -3,7 +3,7 @@
  * Plugin Name: RivianTrackr Owner Requests
  * Plugin URI: https://riviantrackr.com/requests/
  * Description: A board where members post Rivian software bugs and feature wishes and upvote them. Claude checks new requests for duplicates and matches release notes to requests, and voters hear when something ships.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: RivianTrackr
  * Author URI: https://github.com/RivianTrackr/
  * License: GPL v2 or later
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RTR_VERSION', '1.2.0' );
+define( 'RTR_VERSION', '1.2.1' );
 define( 'RTR_FILE', __FILE__ );
 define( 'RTR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RTR_URL', plugin_dir_url( __FILE__ ) );

@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.2.1 - 2026-12-14
+
+- **Emails in one place.** Turn request emails on or off in My account → Notifications, next to your other emails.
+
 ## 1.2.0 - 2026-12-14
 
 - **Trending.** A new tab for the requests owners are voting on right now, so newer ideas don't get buried under older ones.
