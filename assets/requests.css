@@ -1271,3 +1271,8 @@ html:has(.rtr-dialog[open]) {
 .rtr-more[hidden] {
 	display: none;
 }
+
+/* "Includes N votes from owners who asked on X." under a request's body. */
+.rtr-outside {
+	margin: 12px 0 0;
+}
