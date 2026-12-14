@@ -1,0 +1,95 @@
+<?php
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+use RivianTrackr\Requests\Admin;
+use RivianTrackr\Requests\Notifier;
+use RivianTrackr\Requests\RateLimit;
+use RivianTrackr\Requests\ReleaseCheck;
+use RivianTrackr\Requests\Requests;
+use RivianTrackr\Requests\Rest;
+use RivianTrackr\Requests\WhatsNew;
+
+final class RequestsTest extends TestCase {
+
+	public function test_version_and_status_labels(): void {
+		$this->assertSame( '2026.42', Requests::version_label( 'Rivian Software Update 2026.42' ) );
+		$this->assertSame( '2026.42.1', Requests::version_label( '2026.42.1' ) );
+		$this->assertSame( 'Shipped in 2026.42', Requests::status_label( 'shipped', '2026.42' ) );
+		$this->assertSame( 'In early access in 2026.42', Requests::status_label( 'early', '2026.42' ) );
+		$this->assertSame( 'Shipped', Requests::status_label( 'shipped' ) );
+		$this->assertSame( 'Open', Requests::status_label( 'nonsense' ) );
+	}
+
+	public function test_done_and_indexable(): void {
+		$this->assertTrue( Requests::is_done( 'shipped' ) );
+		$this->assertTrue( Requests::is_done( 'closed' ) );
+		$this->assertFalse( Requests::is_done( 'early' ) );
+		$this->assertTrue( Requests::indexable( 'publish', 'open', 10, 10 ) );
+		$this->assertFalse( Requests::indexable( 'publish', 'open', 9, 10 ) );
+		$this->assertFalse( Requests::indexable( 'publish', 'closed', 500, 10 ) );
+		$this->assertFalse( Requests::indexable( 'pending', 'open', 500, 10 ) );
+	}
+
+	public function test_excerpt_cuts_at_a_word(): void {
+		$this->assertSame( 'Short.', Requests::excerpt( "Short.\n", 20 ) );
+		$this->assertSame( 'Home at 70 and…', Requests::excerpt( 'Home at 70 and work at 90 please', 16 ) );
+	}
+
+	public function test_validate_cleans_and_checks_lengths(): void {
+		$ok = Rest::validate( 'bug', "  Phone   key <b>fails</b> often ", 'It takes three tries every morning.' );
+		$this->assertSame( [ 'type' => 'bug', 'title' => 'Phone key fails often', 'details' => 'It takes three tries every morning.' ], $ok );
+		$this->assertSame( 'wish', Rest::validate( 'hack', 'Long enough title', 'And long enough details here.' )['type'] );
+		$this->assertInstanceOf( WP_Error::class, Rest::validate( 'wish', 'Short', 'And long enough details here.' ) );
+		$this->assertInstanceOf( WP_Error::class, Rest::validate( 'wish', 'Long enough title', 'Too short' ) );
+	}
+
+	public function test_rate_limit_window(): void {
+		$now = 10_000;
+		$this->assertSame( [ 9_500, 9_999 ], RateLimit::prune( [ 1_000, 9_500, 9_999, 20_000 ], $now, 3_600 ) );
+		$this->assertTrue( RateLimit::allowed( [ 9_500, 9_999 ], $now, 3_600, 3 ) );
+		$this->assertFalse( RateLimit::allowed( [ 9_000, 9_500, 9_999 ], $now, 3_600, 3 ) );
+	}
+
+	public function test_release_phase(): void {
+		$this->assertSame( 'shipped', ReleaseCheck::phase_for( '2026-11-01', '2026-11-20' ) );
+		$this->assertSame( 'shipped', ReleaseCheck::phase_for( '', '2026-11-20' ) );
+		$this->assertSame( 'early', ReleaseCheck::phase_for( '2026-11-01', '' ) );
+		$this->assertSame( '', ReleaseCheck::phase_for( '', ' ' ) );
+	}
+
+	public function test_release_notes_become_unique_lines(): void {
+		$html = '<h3>Charging</h3><ul><li>Per-location charge limits.</li><li>Faster &amp; quieter.</li></ul><p>Per-location charge limits.</p>';
+		$this->assertSame( "Charging\nPer-location charge limits.\nFaster & quieter.", ReleaseCheck::html_to_lines( $html, 1000 ) );
+	}
+
+	public function test_planned_needs_a_source_and_shipped_a_release(): void {
+		$this->assertNotSame( '', Admin::status_error( 'planned', '', 0 ) );
+		$this->assertSame( '', Admin::status_error( 'planned', 'https://x.com/rj/status/1', 0 ) );
+		$this->assertNotSame( '', Admin::status_error( 'shipped', '', 0 ) );
+		$this->assertSame( '', Admin::status_error( 'early', '', 123 ) );
+		$this->assertSame( '', Admin::status_error( 'open', '', 0 ) );
+	}
+
+	public function test_ship_email_goes_once_each_minus_opt_outs(): void {
+		$GLOBALS['rtr_test_user_meta'][3][ Notifier::OPT_OUT_META ] = 1;
+		$this->assertSame( [ 1, 2, 4 ], Notifier::recipients( 1, [ 2, 1, 3, 4, 2 ] ) );
+		$body = Notifier::shipped_body(
+			[ 'title' => 'Charge limit per location', 'status_label' => 'Shipped in 2026.42', 'update_url' => 'https://riviantrackr.com/x/', 'url' => 'https://riviantrackr.com/requests/charge/' ],
+			true,
+			'https://riviantrackr.com/account/#requests'
+		);
+		$this->assertStringContainsString( 'Your request "Charge limit per location" is now marked Shipped in 2026.42.', $body );
+		$this->assertStringContainsString( 'https://riviantrackr.com/account/#requests', $body );
+		$this->assertStringNotContainsString( '—', $body );
+	}
+
+	public function test_whats_new_file_parses(): void {
+		$releases = WhatsNew::parse( (string) file_get_contents( RTR_DIR . 'WHATS-NEW.md' ) );
+		$this->assertNotEmpty( $releases );
+		$this->assertMatchesRegularExpression( '/^\d+\.\d+\.\d+$/', $releases[0]['version'] );
+		$this->assertNotEmpty( $releases[0]['items'] );
+		$parsed = WhatsNew::parse( "# Notes\n\n## 1.2.0 - 2027-01-02\n\n- **Lead.** Detail\n  continues.\n- Plain\n" );
+		$this->assertSame( [ [ 'lead' => 'Lead.', 'detail' => 'Detail continues.' ], [ 'lead' => 'Plain', 'detail' => '' ] ], $parsed[0]['items'] );
+	}
+}

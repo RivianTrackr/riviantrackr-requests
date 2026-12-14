@@ -1,0 +1,10 @@
+# What's new in Owner requests
+
+The changes readers can see on the board, newest first, in plain language.
+
+## 0.1.0 - 2026-12-13
+
+- **Owner requests is open.** Post a Rivian software bug or a feature you want, and vote for the ones that matter to you.
+- **Duplicates get caught before you post.** When you press Continue, Claude reads your request against the board and shows any that ask for the same thing, so you can add your vote there instead.
+- **Requests follow Rivian's releases.** When a software update's notes cover a request, it moves to In early access and then to Shipped, linked to the release notes, and everyone who voted gets one email.
+- **Your requests in one place.** The Requests tab in My account lists what you posted and voted for, with the email setting.
