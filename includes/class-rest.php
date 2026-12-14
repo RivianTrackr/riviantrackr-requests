@@ -47,7 +47,7 @@ final class Rest {
 
 	public function routes(): void {
 		$member = static fn(): bool => is_user_logged_in();
-		foreach ( [ 'vote', 'check', 'submit', 'report', 'edit', 'delete' ] as $route ) {
+		foreach ( [ 'vote', 'check', 'submit', 'report', 'edit', 'delete', 'follow' ] as $route ) {
 			register_rest_route(
 				RTR_REST_NAMESPACE,
 				'/' . $route,
@@ -73,6 +73,7 @@ final class Rest {
 		if ( $user_id > 0 ) {
 			$out['nonce']    = wp_create_nonce( 'wp_rest' );
 			$out['votes']    = Votes::mine( $user_id );
+			$out['follows']  = Requests::following( $user_id );
 			$out['userId']   = $user_id;
 			$out['moderator'] = current_user_can( 'edit_others_posts' );
 		}
@@ -328,6 +329,7 @@ final class Rest {
 			'' !== $label ? update_post_meta( $id, Requests::META_SRC_LABEL, $label ) : delete_post_meta( $id, Requests::META_SRC_LABEL );
 			in_array( $reason, [ 'duplicate', 'fixed', 'off_topic', 'hardware' ], true ) ? update_post_meta( $id, '_rtr_closed_reason', $reason ) : delete_post_meta( $id, '_rtr_closed_reason' );
 			Requests::set_closed_note( $id, (string) $request->get_param( 'closed_note' ) );
+			Requests::set_official( $id, (string) $request->get_param( 'official' ) );
 		}
 		$saved = wp_update_post(
 			[
@@ -374,6 +376,21 @@ final class Rest {
 	private static function picked_vehicles( \WP_REST_Request $request ): string {
 		$raw = $request->get_param( 'vehicle' );
 		return Requests::vehicles( is_array( $raw ) ? array_map( 'strval', $raw ) : (string) $raw );
+	}
+
+	/* ───────────────────────── Follow ───────────────────────── */
+
+	/** Follow a request to hear when it ships, without voting. */
+	public function follow( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$id = (int) $request->get_param( 'id' );
+		if ( ! self::is_live( $id ) ) {
+			return new \WP_Error( 'rtr_missing', __( 'That request is gone.', 'riviantrackr-requests' ), [ 'status' => 404 ] );
+		}
+		if ( ! RateLimit::hit( get_current_user_id(), 'follow', MINUTE_IN_SECONDS, 30 ) ) {
+			return self::slow_down();
+		}
+		Requests::set_follow( $id, get_current_user_id(), (bool) $request->get_param( 'on' ) );
+		return new \WP_REST_Response( [ 'ok' => true ] );
 	}
 
 	/* ───────────────────────── Report ───────────────────────── */

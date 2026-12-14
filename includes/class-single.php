@@ -115,6 +115,13 @@ final class Single {
 			<?php endif; ?>
 
 			<div class="rtr-single__body"><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered post content. ?></div>
+			<?php $official = (string) get_post_meta( $id, Requests::META_OFFICIAL, true ); ?>
+			<?php if ( '' !== $official ) : ?>
+				<div class="rtr-official">
+					<p class="rtr-official__label"><?php esc_html_e( 'From RivianTrackr', 'riviantrackr-requests' ); ?></p>
+					<?php echo wpautop( esc_html( $official ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped, then paragraphs. ?>
+				</div>
+			<?php endif; ?>
 			<?php
 			$outside = Votes::outside( $id );
 			$named   = Votes::named( $id );
@@ -135,6 +142,9 @@ final class Single {
 
 			<div class="rtr-single__foot">
 				<button type="button" class="rtr-link" data-rtr-edit="<?php echo esc_attr( (string) $id ); ?>" hidden><?php esc_html_e( 'Edit', 'riviantrackr-requests' ); ?></button>
+				<?php if ( ! $done ) : ?>
+					<button type="button" class="rtr-link rtr-follow" data-rtr-follow="<?php echo esc_attr( (string) $id ); ?>" aria-pressed="false"><span class="rtr-follow__off"><?php esc_html_e( 'Follow', 'riviantrackr-requests' ); ?></span><span class="rtr-follow__on"><?php esc_html_e( 'Following', 'riviantrackr-requests' ); ?></span></button>
+				<?php endif; ?>
 				<button type="button" class="rtr-link" data-rtr-report="request" data-id="<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Report', 'riviantrackr-requests' ); ?></button>
 			</div>
 			<?php
@@ -145,6 +155,9 @@ final class Single {
 			<p class="rtr-toast" role="status" aria-live="polite" data-rtr-toast hidden></p>
 			<template data-rtr-t="reported"><?php esc_html_e( 'Thanks. It’s been sent for a look.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="report-title"><?php esc_html_e( 'Sign in to report', 'riviantrackr-requests' ); ?></template>
+			<template data-rtr-t="follow-title"><?php esc_html_e( 'Sign in to follow', 'riviantrackr-requests' ); ?></template>
+			<template data-rtr-t="followed"><?php esc_html_e( 'Following. You’ll get an email when it ships.', 'riviantrackr-requests' ); ?></template>
+			<template data-rtr-t="unfollowed"><?php esc_html_e( 'You won’t get an email about this one.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="error"><?php esc_html_e( 'Something went wrong. Try again in a minute.', 'riviantrackr-requests' ); ?></template>
 		</div>
 		<?php
@@ -278,6 +291,9 @@ final class Single {
 			. '<label for="rtr-mod-note">' . esc_html__( 'Closed note', 'riviantrackr-requests' ) . '</label>'
 			. '<input id="rtr-mod-note" type="text" name="closed_note" class="rtr-field" maxlength="' . esc_attr( (string) Requests::CLOSED_NOTE_MAX ) . '" value="' . esc_attr( (string) get_post_meta( $id, Requests::META_CLOSED_NOTE, true ) ) . '">'
 			. '<p class="rtr-small">' . esc_html__( 'Optional. Shown after the reason on a closed request.', 'riviantrackr-requests' ) . '</p>'
+			. '<label for="rtr-mod-official">' . esc_html__( 'Reply from RivianTrackr', 'riviantrackr-requests' ) . '</label>'
+			. '<textarea id="rtr-mod-official" name="official" class="rtr-field" rows="3" maxlength="' . esc_attr( (string) Requests::OFFICIAL_MAX ) . '">' . esc_textarea( (string) get_post_meta( $id, Requests::META_OFFICIAL, true ) ) . '</textarea>'
+			. '<p class="rtr-small">' . esc_html__( 'Optional. Shown under the request as “From RivianTrackr”.', 'riviantrackr-requests' ) . '</p>'
 			. ( current_user_can( 'delete_others_posts' )
 				? '<div class="rtr-mod__delete"><button type="button" class="rtr-btn rtr-btn--danger" data-rtr-delete="' . esc_attr( (string) $id ) . '" data-confirm="' . esc_attr__( 'Delete this request? Its votes and comments go with it. You can restore it from the trash in wp-admin.', 'riviantrackr-requests' ) . '">' . esc_html__( 'Delete request', 'riviantrackr-requests' ) . '</button></div>'
 				: '' );

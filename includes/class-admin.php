@@ -200,6 +200,12 @@ final class Admin {
 			__( 'Optional. Shown on the request page after the reason, like “Rivian said this won’t come to Gen 1.”', 'riviantrackr-requests' )
 		);
 		self::row(
+			__( 'Reply from RivianTrackr', 'riviantrackr-requests' ),
+			'rtr-official',
+			'<textarea id="rtr-official" name="rtr_official" class="rtra-input rtra-input--wide" rows="3" maxlength="' . esc_attr( (string) Requests::OFFICIAL_MAX ) . '">' . esc_textarea( (string) get_post_meta( $id, Requests::META_OFFICIAL, true ) ) . '</textarea>',
+			__( 'Optional. Shown under the request as “From RivianTrackr”, like “Rivian confirmed this at Autonomy Day.”', 'riviantrackr-requests' )
+		);
+		self::row(
 			__( 'Votes from elsewhere', 'riviantrackr-requests' ),
 			'rtr-outside',
 			'<input id="rtr-outside" type="number" min="0" max="9999" step="1" name="rtr_votes_outside" class="rtra-input" value="' . esc_attr( (string) Votes::outside( $id ) ) . '">',
@@ -328,6 +334,7 @@ final class Admin {
 		$reason = sanitize_key( wp_unslash( $_POST['rtr_closed_reason'] ?? '' ) );
 		in_array( $reason, [ 'duplicate', 'fixed', 'off_topic', 'hardware' ], true ) ? update_post_meta( $id, '_rtr_closed_reason', $reason ) : delete_post_meta( $id, '_rtr_closed_reason' );
 		Requests::set_closed_note( $id, wp_unslash( (string) ( $_POST['rtr_closed_note'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized inside.
+		Requests::set_official( $id, wp_unslash( (string) ( $_POST['rtr_official'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized inside.
 
 		if ( isset( $_POST['rtr_votes_outside'] ) ) {
 			Votes::set_outside( $id, min( 9999, absint( $_POST['rtr_votes_outside'] ) ) );

@@ -153,6 +153,21 @@ final class Votes {
 		return sprintf( esc_html__( '%1$s voted for this, with %2$s.', 'riviantrackr-requests' ), $who, implode( ' ' . esc_html__( 'and', 'riviantrackr-requests' ) . ' ', $tail ) );
 	}
 
+	/**
+	 * Member votes per request since $since (Unix time), for Trending.
+	 *
+	 * @return array<int,int> Request ID => votes.
+	 */
+	public static function recent( int $since ): array {
+		global $wpdb;
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT request_id, COUNT(*) AS n FROM ' . self::table() . ' WHERE created >= %s GROUP BY request_id', gmdate( 'Y-m-d H:i:s', $since ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		$out  = [];
+		foreach ( (array) $rows as $row ) {
+			$out[ (int) $row->request_id ] = (int) $row->n;
+		}
+		return $out;
+	}
+
 	/** @return int[] Members who voted for a request. */
 	public static function voters( int $request_id ): array {
 		global $wpdb;

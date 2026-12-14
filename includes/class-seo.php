@@ -18,6 +18,43 @@ final class Seo {
 	public function register_hooks(): void {
 		add_filter( 'wp_robots', [ $this, 'wp_robots' ], 20 );
 		add_filter( 'aioseo_robots_meta', [ $this, 'aioseo_robots' ], 20 );
+		add_filter( 'aioseo_facebook_tags', [ $this, 'facebook' ], 20 );
+		add_filter( 'aioseo_twitter_tags', [ $this, 'twitter' ], 20 );
+	}
+
+	/** The share card for the request being viewed, or ''. */
+	private static function card(): string {
+		return is_singular( PostType::TYPE ) && 'publish' === get_post_status( (int) get_queried_object_id() ) ? Card::url( (int) get_queried_object_id() ) : '';
+	}
+
+	/**
+	 * @param array<string,mixed> $tags
+	 * @return array<string,mixed>
+	 */
+	public function facebook( $tags ): array {
+		$tags = is_array( $tags ) ? $tags : [];
+		$url  = self::card();
+		if ( '' !== $url ) {
+			$tags['og:image']            = $url;
+			$tags['og:image:secure_url'] = $url;
+			$tags['og:image:width']      = Card::W;
+			$tags['og:image:height']     = Card::H;
+		}
+		return $tags;
+	}
+
+	/**
+	 * @param array<string,mixed> $tags
+	 * @return array<string,mixed>
+	 */
+	public function twitter( $tags ): array {
+		$tags = is_array( $tags ) ? $tags : [];
+		$url  = self::card();
+		if ( '' !== $url ) {
+			$tags['twitter:card']  = 'summary_large_image';
+			$tags['twitter:image'] = $url;
+		}
+		return $tags;
 	}
 
 	private function hide(): bool {
