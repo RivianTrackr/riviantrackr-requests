@@ -517,11 +517,25 @@ html[data-rt-theme="light"] .rtr-link--comment {
 
 .rtr-pick label {
 	position: relative;
+	display: flex;
 }
 
+/* The radio or checkbox stays in the tab order but takes no room. Flex on the
+   label also drops the space between it and the span, which Safari otherwise
+   draws as an extra line under the pick. */
 .rtr-pick input {
 	position: absolute;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	margin: 0;
 	opacity: 0;
+	pointer-events: none;
+}
+
+.rtr-pick__opts span {
+	flex: 1;
 }
 
 .rtr-pick__opts span {
