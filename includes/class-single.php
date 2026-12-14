@@ -99,6 +99,10 @@ final class Single {
 			<template data-rtr-t="error"><?php esc_html_e( 'Something went wrong. Try again in a minute.', 'riviantrackr-requests' ); ?></template>
 		</div>
 		<?php
+		if ( apply_filters( 'riviantrackr_requests_no_ads', true ) ) {
+			// Mediavine reads this marker and skips every ad unit on the page, as on the board page.
+			echo '<div id="mediavine-settings" data-blocklist-all="1"></div>';
+		}
 		return (string) ob_get_clean();
 	}
 
