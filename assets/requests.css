@@ -20,7 +20,7 @@
 	--rtr-blue: #60a5fa;
 	--rtr-red: #ef4444;
 	--rtr-tint: color-mix(in srgb, #fba919 12%, var(--rtr-card));
-	--rtr-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+	--rtr-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
 }
 
 html[data-rt-theme="light"] .rtr,
@@ -1492,5 +1492,21 @@ html:has(.rtr-dialog[open]) {
 @media (max-width: 480px) {
 	.rtr-sheet .rtr-actions .rtr-btn {
 		flex: 1;
+	}
+}
+
+/* Phone: the theme stacks 122px between a request and its comments (our
+   margin, its container padding and the comments padding). Keep about 32px. */
+@media (max-width: 600px) {
+	.single-rt_request .rtr-single {
+		margin-bottom: 0;
+	}
+
+	.single-rt_request .ct-container-full {
+		padding-bottom: 32px;
+	}
+
+	.single-rt_request .ct-comments-container .ct-container-narrow {
+		padding-top: 0;
 	}
 }
