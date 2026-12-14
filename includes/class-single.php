@@ -134,7 +134,7 @@ final class Single {
 			<?php endif; ?>
 
 			<div class="rtr-single__foot">
-				<button type="button" class="rtr-link" data-rtr-edit="<?php echo esc_attr( (string) $id ); ?>" data-author="<?php echo esc_attr( (string) get_post_field( 'post_author', $id ) ); ?>" data-open="<?php echo Rest::editable( $v['status'] ) ? '1' : '0'; ?>" hidden><?php esc_html_e( 'Edit', 'riviantrackr-requests' ); ?></button>
+				<button type="button" class="rtr-link" data-rtr-edit="<?php echo esc_attr( (string) $id ); ?>" hidden><?php esc_html_e( 'Edit', 'riviantrackr-requests' ); ?></button>
 				<button type="button" class="rtr-link" data-rtr-report="request" data-id="<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Report', 'riviantrackr-requests' ); ?></button>
 			</div>
 			<?php
@@ -200,7 +200,7 @@ final class Single {
 		?>
 		<dialog class="rtr-dialog rtr-sheet" data-rtr-edit-dialog aria-labelledby="rtr-edit-title">
 			<div class="rtr-sheet__head">
-				<h2 id="rtr-edit-title" class="rtr-sheet__title" data-rtr-mod-title="<?php esc_attr_e( 'Edit request', 'riviantrackr-requests' ); ?>"><?php esc_html_e( 'Edit your request', 'riviantrackr-requests' ); ?></h2>
+				<h2 id="rtr-edit-title" class="rtr-sheet__title" data-rtr-mod-title="<?php esc_attr_e( 'Edit request', 'riviantrackr-requests' ); ?>"><?php esc_html_e( 'Edit request', 'riviantrackr-requests' ); ?></h2>
 				<button type="button" class="rtr-sheet__close" data-rtr-close aria-label="<?php esc_attr_e( 'Close', 'riviantrackr-requests' ); ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 			</div>
 			<div class="rtr-sheet__body">
@@ -224,7 +224,6 @@ final class Single {
 						<button type="submit" class="rtr-btn"><?php esc_html_e( 'Save changes', 'riviantrackr-requests' ); ?></button>
 						<button type="button" class="rtr-btn rtr-btn--ghost" data-rtr-close><?php esc_html_e( 'Cancel', 'riviantrackr-requests' ); ?></button>
 					</div>
-					<p class="rtr-small" data-rtr-author-note><?php esc_html_e( 'You can edit a request until it’s marked Planned. Votes and comments stay.', 'riviantrackr-requests' ); ?></p>
 				</form>
 			</div>
 		</dialog>

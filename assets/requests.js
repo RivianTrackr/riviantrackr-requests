@@ -352,8 +352,8 @@
 		if (!btn) {
 			return;
 		}
-		const mine = state.userId > 0 && Number(btn.dataset.author) === state.userId && btn.dataset.open === '1';
-		if (mine || state.moderator) {
+		// Only moderators edit; members can't change a request once posted.
+		if (state.moderator) {
 			btn.hidden = false;
 		}
 	}
@@ -374,10 +374,6 @@
 		slot.hidden = false;
 		const title = $('#rtr-edit-title', dialog);
 		title.textContent = title.dataset.rtrModTitle;
-		const note = $('[data-rtr-author-note]', dialog);
-		if (note) {
-			note.hidden = true;
-		}
 	}
 
 	document.addEventListener('click', async (e) => {
