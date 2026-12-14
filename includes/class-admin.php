@@ -39,6 +39,7 @@ final class Admin {
 		add_action( 'quick_edit_custom_box', [ $this, 'quick_edit' ], 10, 2 );
 		add_action( 'admin_post_rtr_approve', [ $this, 'approve' ] );
 		add_action( 'admin_menu', [ $this, 'menu' ] );
+		add_action( 'admin_menu', [ $this, 'bubbles' ], 99 );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue' ] );
 		add_action( 'admin_post_rtr_merge', [ $this, 'merge' ] );
 		add_action( 'admin_post_rtr_decide', [ $this, 'decide' ] );
@@ -523,6 +524,20 @@ final class Admin {
 		} elseif ( isset( Requests::STATUSES[ $status ] ) ) {
 			$query->set( 'post_status', 'publish' );
 			$meta[] = self::status_meta( $status );
+		} elseif ( '' === sanitize_key( wp_unslash( $_GET['post_status'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			// The plain list leaves closed requests out. The Closed link shows them.
+			$meta[] = [
+				'relation' => 'OR',
+				[
+					'key'     => Requests::META_STATUS,
+					'value'   => 'closed',
+					'compare' => '!=',
+				],
+				[
+					'key'     => Requests::META_STATUS,
+					'compare' => 'NOT EXISTS',
+				],
+			];
 		}
 		if ( isset( Requests::TYPES[ $type ] ) ) {
 			$meta[] = 'wish' === $type
@@ -534,7 +549,7 @@ final class Admin {
 				: [ 'key' => Requests::META_TYPE, 'value' => $type ];
 		}
 		if ( [] !== $meta ) {
-			$query->set( 'meta_query', $meta ); // phpcs:ignore WordPress.DB.SlowDBQuery
+			$query->set( 'meta_query', array_merge( (array) $query->get( 'meta_query' ), $meta ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
 	}
 
@@ -678,11 +693,39 @@ final class Admin {
 		return (array) $cols;
 	}
 
+	/**
+	 * Most votes first unless another column was picked. Requests with no
+	 * vote count saved yet still show, at the bottom.
+	 */
 	public function sort_by_votes( \WP_Query $query ): void {
-		if ( is_admin() && $query->is_main_query() && 'rtr_votes' === $query->get( 'orderby' ) ) {
-			$query->set( 'meta_key', Requests::META_VOTES );
-			$query->set( 'orderby', 'meta_value_num' );
+		if ( ! is_admin() || ! $query->is_main_query() || PostType::TYPE !== $query->get( 'post_type' ) ) {
+			return;
 		}
+		$orderby = (string) $query->get( 'orderby' );
+		if ( '' !== $orderby && 'rtr_votes' !== $orderby ) {
+			return;
+		}
+		$order = 'rtr_votes' === $orderby && 'asc' === strtolower( (string) $query->get( 'order' ) ) ? 'ASC' : 'DESC';
+		$meta  = (array) $query->get( 'meta_query' );
+		$meta[] = [
+			'relation'  => 'OR',
+			'rtr_votes' => [
+				'key'  => Requests::META_VOTES,
+				'type' => 'NUMERIC',
+			],
+			[
+				'key'     => Requests::META_VOTES,
+				'compare' => 'NOT EXISTS',
+			],
+		];
+		$query->set( 'meta_query', $meta ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		$query->set(
+			'orderby',
+			[
+				'rtr_votes' => $order,
+				'date'      => 'DESC',
+			]
+		);
 	}
 
 	public function merge(): void {
@@ -718,6 +761,41 @@ final class Admin {
 			'rtr-settings',
 			[ $this, 'render_settings' ]
 		);
+	}
+
+	/** Held and reported requests waiting for a look. */
+	public static function review_count(): int {
+		$counts = wp_count_posts( PostType::TYPE );
+		return (int) ( $counts->pending ?? 0 ) + self::count_reported();
+	}
+
+	private static function bubble( int $n ): string {
+		return $n > 0 ? ' <span class="awaiting-mod count-' . $n . '"><span class="pending-count">' . number_format_i18n( $n ) . '</span></span>' : '';
+	}
+
+	/**
+	 * Counts in the sidebar: All requests shows held and reported requests,
+	 * and Owner requests shows everything waiting, release matches and
+	 * duplicates included, so it shows while the menu is closed.
+	 */
+	public function bubbles(): void {
+		global $menu, $submenu;
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			return;
+		}
+		$parent = 'edit.php?post_type=' . PostType::TYPE;
+		$review = self::review_count();
+		$total  = $review + array_sum( array_map( 'count', self::pending_matches() ) ) + Duplicates::count();
+		foreach ( (array) $menu as $i => $item ) {
+			if ( $parent === ( $item[2] ?? '' ) && $total > 0 ) {
+				$menu[ $i ][0] .= self::bubble( $total ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Adding a count.
+			}
+		}
+		foreach ( (array) ( $submenu[ $parent ] ?? [] ) as $i => $item ) {
+			if ( $parent === ( $item[2] ?? '' ) && $review > 0 ) {
+				$submenu[ $parent ][ $i ][0] .= self::bubble( $review ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Adding a count.
+			}
+		}
 	}
 
 	/** The light admin theme the passkeys settings use, on this plugin's two screens. */
