@@ -275,7 +275,7 @@ final class Board {
 				<button type="submit" class="rtr-btn" data-rtr-submit><?php esc_html_e( 'Continue', 'riviantrackr-requests' ); ?></button>
 				<button type="button" class="rtr-btn rtr-btn--ghost" data-rtr-cancel><?php esc_html_e( 'Cancel', 'riviantrackr-requests' ); ?></button>
 			</div>
-			<p class="rtr-small"><?php esc_html_e( 'Your first request is checked by hand before it shows. After that they go live right away.', 'riviantrackr-requests' ); ?></p>
+			<p class="rtr-small"><?php esc_html_e( 'Every request is checked by hand before it shows, usually within a day.', 'riviantrackr-requests' ); ?></p>
 
 			<template data-rtr-t="checking"><?php esc_html_e( 'Checking the board…', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="same"><?php esc_html_e( 'This looks like a request already on the board', 'riviantrackr-requests' ); ?></template>
@@ -285,7 +285,7 @@ final class Board {
 			<template data-rtr-t="instead"><?php esc_html_e( 'Vote instead', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="note"><?php esc_html_e( 'Add your details to it as a comment', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="voted"><?php esc_html_e( 'Voted. Thanks.', 'riviantrackr-requests' ); ?></template>
-			<template data-rtr-t="held"><?php esc_html_e( 'Thanks. Your first request shows once it’s been looked at, usually within a day.', 'riviantrackr-requests' ); ?></template>
+			<template data-rtr-t="held"><?php esc_html_e( 'Thanks. It shows on the board once it’s been looked at, usually within a day.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="short-title"><?php esc_html_e( 'Give it a title of at least 10 characters.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="short-details"><?php esc_html_e( 'Add a sentence or two so others know what you mean.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="error"><?php esc_html_e( 'Something went wrong. Try again in a minute.', 'riviantrackr-requests' ); ?></template>
