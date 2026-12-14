@@ -854,35 +854,138 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	margin-top: 24px;
 }
 
-.rtr-acct-section > .rtpk-account__subtitle + .rtpk-account__list,
+.rtr-acct-section > .rtpk-account__subtitle + .rtr-acct-list,
 .rtr-acct-section > .rtpk-account__subtitle + .rtpk-account__empty {
 	margin-top: 12px;
 }
 
-.rtr-acct-more {
-	margin-top: 12px;
+/* Your requests: one card, compact rows, each row one link. */
+.rtr-acct-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border: 1px solid var(--rtpk-border);
+	border-radius: var(--rtpk-radius-card);
+	background: var(--rtpk-bg-deep);
+	overflow: hidden;
 }
 
-.rtpk-account__item[data-rtr-extra][hidden] {
+.rtr-acct-list > li {
+	margin: 0;
+}
+
+.rtr-acct-list > li + li {
+	border-top: 1px solid var(--rtpk-border);
+}
+
+.rtr-acct-list > li[data-rtr-extra][hidden] {
 	display: none;
 }
 
-.rtpk-account__thumb.rtr-acct-votes {
-	flex-direction: column;
-	gap: 0;
-	line-height: 1.1;
+.rtr-acct-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 56px;
+	padding: 10px 14px;
+	color: inherit;
+	text-decoration: none;
+	transition: background 0.15s ease;
 }
 
-.rtr-acct-votes strong {
+a.rtr-acct-row:hover {
+	background: var(--rtpk-bg-hover);
+}
+
+a.rtr-acct-row:focus-visible {
+	outline: 2px solid var(--rtpk-accent);
+	outline-offset: -2px;
+}
+
+.rtr-acct-row__votes {
+	display: flex;
+	flex: 0 0 44px;
+	flex-direction: column;
+	align-items: center;
+	line-height: 1.1;
+	color: var(--rtpk-text-muted);
+}
+
+.rtr-acct-row__votes strong {
 	font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
-	font-size: 16px;
+	font-size: 15px;
 	font-weight: 700;
 	color: var(--rtpk-heading);
 }
 
-.rtr-acct-votes span {
+.rtr-acct-row__votes span {
 	font-size: 11px;
 	font-weight: 500;
+}
+
+.rtr-acct-row__body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.rtr-acct-row__title {
+	display: -webkit-box;
+	overflow: hidden;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--rtpk-heading);
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+
+.rtr-acct-row__meta {
+	overflow: hidden;
+	font-size: 13px;
+	color: var(--rtpk-text-muted);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rtr-acct-status {
+	font-weight: 600;
+	color: var(--rtpk-text-secondary);
+}
+
+.rtr-acct-status--on {
+	color: var(--rtpk-accent-text);
+}
+
+.rtr-acct-status--done {
+	color: var(--rtpk-success);
+}
+
+.rtr-acct-row__go {
+	flex: 0 0 auto;
+	color: var(--rtpk-text-muted);
+}
+
+.rtr-acct-more {
+	display: block;
+	width: 100%;
+	margin-top: 8px;
+	padding: 10px;
+	border: 0;
+	border-radius: var(--rtpk-radius);
+	background: transparent;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--rtpk-accent-text);
+	cursor: pointer;
+}
+
+.rtr-acct-more:hover {
+	background: var(--rtpk-bg-hover);
 }
 
 .rtr-acct-check {
@@ -1275,4 +1378,28 @@ html:has(.rtr-dialog[open]) {
 /* "Includes N votes from owners who asked on X." under a request's body. */
 .rtr-outside {
 	margin: 12px 0 0;
+}
+
+/* "Leave blank for all models" beside the Vehicle legend. */
+.rtr-pick__hint {
+	margin-left: 6px;
+	font-weight: 400;
+	color: var(--rtr-muted);
+}
+
+/* Moderators: Delete request, set apart at the end of the edit dialog. */
+.rtr-mod__delete {
+	margin-top: 20px;
+	padding-top: 16px;
+	border-top: 1px solid var(--rtr-line);
+}
+
+.rtr-dialog .rtr-btn--danger {
+	background: transparent;
+	border-color: color-mix(in srgb, var(--rtr-red) 45%, transparent);
+	color: var(--rtr-red);
+}
+
+.rtr-dialog .rtr-btn--danger:hover {
+	background: color-mix(in srgb, var(--rtr-red) 10%, transparent);
 }

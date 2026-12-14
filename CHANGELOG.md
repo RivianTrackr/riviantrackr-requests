@@ -5,6 +5,10 @@
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
+- No models picked now means all models: the request page, admin list and edit form say "All models", the forms say "Leave blank for all models". Board rows name models only when a request is limited to some. R3 is no longer offered.
+- Moderators can delete a request from its page: Delete request at the end of the Edit request dialog moves it to the trash.
+- Admin list on phones: title and Add request on one line, one filter row, votes and status under each title, details toggle no longer covers titles. Edit screen gets even side margins.
+- Account Requests tab: one compact card per section, three rows before Show all, each row one tap to the request.
 - Hardware request type next to Bug and Wish: a radio in the post form, a Hardware chip on the board, and a type in the editor. Hardware can be marked Shipped with a source link instead of a software release (the tag and the request page link to the source, and the ship email says where we saw it). In early access still needs a release. The release-notes check skips hardware requests.
 - Authors can edit their own request (type, title, details) while it is Open: an Edit link on the request page, shown once `rtr_state` returns the reader's `userId` and it matches the author, opens a dialog in the What's new shell. REST `POST edit {id, type, title, details}` checks author, status (`Rest::editable()`), the same validation as posting, 10 edits an hour and Akismet, then `wp_update_post` (the Cloudflare plugin purges the page and the board). Votes, comments and the slug stay. `_rtr_edited` records the time.
 - The board prints its own header above the card (Blocksy's page title is turned off for the page holding `[riviantrackr_requests]`): the title, a short lede, counts from `Board::counts()` (requests, planned including early access, shipped) and the Post a request button. The intro row inside the card is gone, so the card starts with search.

@@ -387,7 +387,8 @@ final class Admin {
 	public function column( $col, $post_id ): void {
 		$id = (int) $post_id;
 		if ( 'rtr_votes' === $col ) {
-			echo '<strong class="rtra-votes">' . esc_html( number_format_i18n( Requests::votes( $id ) ) ) . '</strong>';
+			$votes = Requests::votes( $id );
+			echo '<strong class="rtra-votes">' . esc_html( number_format_i18n( $votes ) ) . '</strong><span class="rtra-votes-word" aria-hidden="true">' . esc_html( _n( 'vote', 'votes', $votes, 'riviantrackr-requests' ) ) . '</span>';
 		} elseif ( 'rtr_status' === $col ) {
 			$status = Requests::status( $id );
 			if ( 'pending' === get_post_status( $id ) ) {
@@ -411,8 +412,7 @@ final class Admin {
 		} elseif ( 'rtr_type' === $col ) {
 			echo esc_html( Requests::TYPES[ Requests::type( $id ) ] );
 		} elseif ( 'rtr_vehicle' === $col ) {
-			$vehicle = (string) get_post_meta( $id, Requests::META_VEHICLE, true );
-			echo '' === $vehicle ? '<span aria-hidden="true">—</span>' : esc_html( $vehicle );
+			echo esc_html( Requests::vehicle_label( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ) );
 		} elseif ( 'rtr_check' === $col ) {
 			echo self::check_pill( $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
 		}
