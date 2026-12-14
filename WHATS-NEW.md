@@ -2,7 +2,7 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
-## 1.1.0 - 2026-12-14
+## 1.0.1 - 2026-12-14
 
 - **A Closed tab.** See every request that was closed or merged, and why: which request it was merged into, or the reason it was closed.
 
