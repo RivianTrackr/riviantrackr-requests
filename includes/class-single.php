@@ -8,10 +8,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A request's own page. The theme draws it like a post (title, body,
- * comments through the passkeys comment section); this adds the vote
- * button, type and status, the vehicle, the Planned source or release
- * link, and a Report link. Comments on requests get a Report link too.
+ * A request's own page. The theme's post header (hero, author, date) is
+ * turned off and this draws its own in the same narrow column as the
+ * comments below it: back link, vote button beside the title, type and
+ * status, vehicle, who posted it and when, the Planned source or release
+ * link, the body and a Report link. Comments on requests get a Report link too.
  */
 final class Single {
 
@@ -21,6 +22,12 @@ final class Single {
 		add_filter( 'the_content', [ $this, 'neutralise' ], 7 );
 		add_filter( 'the_content', [ $this, 'wrap' ], 20 );
 		add_filter( 'comment_reply_link', [ $this, 'report_comment' ], 10, 4 );
+		add_filter( 'blocksy:hero:custom-source', [ $this, 'no_hero' ] );
+	}
+
+	/** Blocksy: no page header on request pages, the title is drawn in wrap(). */
+	public function no_hero( $source ) {
+		return is_singular( PostType::TYPE ) ? false : $source;
 	}
 
 	private function is_request_page(): bool {
@@ -54,17 +61,21 @@ final class Single {
 			<a class="rtr-back" href="<?php echo esc_url( $this->settings->board_url() ); ?>"><?php esc_html_e( 'Owner requests', 'riviantrackr-requests' ); ?></a>
 			<div class="rtr-single__head">
 				<?php echo Board::vote_button( $id, $v['title'], $v['votes'], $done, 'rtr-vote--lg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
-				<div class="rtr-meta">
-					<?php echo Board::tags( $v ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
-					<?php if ( '' !== $v['vehicle'] ) : ?>
-						<span><?php echo esc_html( $v['vehicle'] ); ?></span>
-					<?php endif; ?>
-					<span>
-					<?php
-					/* translators: %s: member's display name */
-					echo esc_html( sprintf( __( 'Posted by %s', 'riviantrackr-requests' ), get_the_author_meta( 'display_name', (int) get_post_field( 'post_author', $id ) ) ) );
-					?>
-					</span>
+				<div class="rtr-single__titles">
+					<h1 class="rtr-single__title"><?php echo esc_html( $v['title'] ); ?></h1>
+					<div class="rtr-meta">
+						<?php echo Board::tags( $v ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
+						<?php if ( '' !== $v['vehicle'] ) : ?>
+							<span><?php echo esc_html( $v['vehicle'] ); ?></span>
+						<?php endif; ?>
+						<span>
+						<?php
+						/* translators: %s: member's display name */
+						echo esc_html( sprintf( __( 'Posted by %s', 'riviantrackr-requests' ), get_the_author_meta( 'display_name', (int) get_post_field( 'post_author', $id ) ) ) );
+						?>
+						</span>
+						<time datetime="<?php echo esc_attr( (string) get_the_date( 'Y-m-d', $id ) ); ?>"><?php echo esc_html( (string) get_the_date( 'M j, Y', $id ) ); ?></time>
+					</div>
 				</div>
 			</div>
 
