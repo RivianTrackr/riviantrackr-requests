@@ -1257,3 +1257,54 @@ body.post-type-rt_request.post-new-php .postbox .button:not(#publish) {
 .rtra-check input[type="checkbox"]:checked::before {
 	content: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M14.83%204.89l1.34.94-5.81%208.38H9.02L5.78%209.67l1.34-1.25%202.57%202.4z%27%20fill%3D%27%23ffffff%27%2F%3E%3C%2Fsvg%3E");
 }
+
+/* Inputs in the details card: one per line, select height matched to inputs. */
+.rtra-box .rtra-input {
+	display: block;
+	width: 100%;
+}
+
+.rtra-box select.rtra-input {
+	height: 40px;
+	min-height: 40px;
+	padding: 0 32px 0 12px;
+	line-height: 38px;
+}
+
+.rtra-box .rtra-input--after {
+	margin-top: 8px;
+}
+
+body.post-type-rt_request.post-php #authordiv select,
+body.post-type-rt_request.post-new-php #authordiv select {
+	height: 40px;
+	min-height: 40px;
+	padding: 0 32px 0 12px;
+	border: 1px solid var(--rtra-border-strong);
+	border-radius: var(--rtra-radius-input);
+	line-height: 38px;
+}
+
+body.post-type-rt_request.post-php .postbox .handle-actions .toggle-indicator,
+body.post-type-rt_request.post-new-php .postbox .handle-actions .toggle-indicator {
+	color: var(--rtra-text-muted);
+}
+
+/* Side-by-side fields line up: help text goes under the control. */
+.rtra-grid .rtra-field-row {
+	display: flex;
+	flex-direction: column;
+}
+
+.rtra-box .rtra-grid .rtra-field-description {
+	order: 3;
+	margin: 8px 0 0;
+}
+
+/* Keep the dropdown chevron the input background would otherwise wipe. */
+.rtra-settings-wrap select.rtra-input {
+	background: var(--rtra-white) url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%206l5%205%205-5%202%201-7%207-7-7%202-1z%22%20fill%3D%22%23686b71%22%2F%3E%3C%2Fsvg%3E") no-repeat right 10px top 55%;
+	background-size: 16px 16px;
+	-webkit-appearance: none;
+	appearance: none;
+}
