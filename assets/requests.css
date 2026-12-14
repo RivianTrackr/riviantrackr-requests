@@ -522,11 +522,12 @@ html[data-rt-theme="light"] .rtr-link--comment {
 .rtr-pick label {
 	position: relative;
 	display: flex;
+	margin: 0;
 }
 
 /* The radio or checkbox stays in the tab order but takes no room. Flex on the
-   label also drops the space between it and the span, which Safari otherwise
-   draws as an extra line under the pick. */
+   label also drops the space between it and the span. The theme gives labels a
+   bottom margin on iPhone, so it is cleared here or the picks sit high. */
 .rtr-pick input {
 	position: absolute;
 	top: 0;
