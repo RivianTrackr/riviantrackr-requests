@@ -103,6 +103,11 @@ final class Single {
 			<?php endif; ?>
 
 			<div class="rtr-single__body"><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered post content. ?></div>
+			<?php $outside = Votes::outside( $id ); ?>
+			<?php if ( $outside > 0 ) : ?>
+				<?php /* translators: %d: votes counted from outside the site */ ?>
+				<p class="rtr-small rtr-outside"><?php echo esc_html( sprintf( _n( 'Includes %d vote from an owner who asked for this on X.', 'Includes %d votes from owners who asked for this on X.', $outside, 'riviantrackr-requests' ), $outside ) ); ?></p>
+			<?php endif; ?>
 
 			<div class="rtr-single__foot">
 				<button type="button" class="rtr-link" data-rtr-edit="<?php echo esc_attr( (string) $id ); ?>" data-author="<?php echo esc_attr( (string) get_post_field( 'post_author', $id ) ); ?>" data-open="<?php echo Rest::editable( $v['status'] ) ? '1' : '0'; ?>" hidden><?php esc_html_e( 'Edit', 'riviantrackr-requests' ); ?></button>

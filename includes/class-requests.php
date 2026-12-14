@@ -23,6 +23,7 @@ final class Requests {
 	public const META_DUPE_OF   = '_rtr_duplicate_of';
 	public const META_CHECK     = '_rtr_check';
 	public const META_REPORTS   = '_rtr_reports';
+	public const META_OUTSIDE   = '_rtr_votes_outside';
 
 	public const INDEX_TRANSIENT = 'rtr_index';
 
