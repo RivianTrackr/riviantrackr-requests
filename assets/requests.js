@@ -379,7 +379,8 @@
 		select.innerHTML = '';
 		const none = new Option(decode(text('no-vehicle')), '');
 		select.add(none);
-		state.vehicles.forEach((v) => select.add(new Option(v.label, v.id, v.default, v.default)));
+		state.vehicles.forEach((v) => select.add(new Option(v.label, v.id)));
+		select.value = '';
 		$('[data-rtr-vehicle]', form).hidden = false;
 	}
 
