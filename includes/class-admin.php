@@ -824,7 +824,7 @@ final class Admin {
 				<div class="rtra-section">
 					<div class="rtra-section-header">
 						<h2><?php esc_html_e( 'Alerts', 'riviantrackr-requests' ); ?></h2>
-						<p><?php esc_html_e( 'Held requests, reports and release matches are emailed here.', 'riviantrackr-requests' ); ?></p>
+						<p><?php esc_html_e( 'Every new request, reports and release matches are emailed here. Your own requests and other editors’ are not.', 'riviantrackr-requests' ); ?></p>
 					</div>
 					<div class="rtra-section-body">
 						<div class="rtra-field-row">
