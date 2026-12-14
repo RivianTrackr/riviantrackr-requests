@@ -441,7 +441,6 @@ html[data-rt-theme="light"] .rtr-link--comment {
 }
 
 .rtr-form > label,
-.rtr-vehicle label,
 .rtr-pick legend {
 	display: block;
 	margin: 14px 0 6px;

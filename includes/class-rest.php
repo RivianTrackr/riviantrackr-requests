@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * POST riviantrackr-requests/v1/vote     {id, on, note?}
  * POST riviantrackr-requests/v1/check    {type, title, details}
- * POST riviantrackr-requests/v1/submit   {type, title, details, vehicle}
+ * POST riviantrackr-requests/v1/submit   {type, title, details, vehicle[]}
  * POST riviantrackr-requests/v1/report   {kind, id}
  * POST riviantrackr-requests/v1/edit     {id, type, title, details}
  */
@@ -62,7 +62,6 @@ final class Rest {
 		if ( $user_id > 0 ) {
 			$out['nonce']    = wp_create_nonce( 'wp_rest' );
 			$out['votes']    = Votes::mine( $user_id );
-			$out['vehicles'] = self::vehicles( $user_id );
 			$out['userId']   = $user_id;
 		}
 		wp_send_json_success( $out );
@@ -81,27 +80,6 @@ final class Rest {
 		$out = [];
 		foreach ( (array) $rows as $row ) {
 			$out[ (int) $row->ID ] = (int) $row->meta_value;
-		}
-		return $out;
-	}
-
-	/**
-	 * The member's garage, for the vehicle picker. Empty when the passkeys
-	 * plugin is off.
-	 *
-	 * @return array<int,array{id:string,label:string,default:bool}>
-	 */
-	public static function vehicles( int $user_id ): array {
-		if ( ! class_exists( '\RivianTrackr\Passkeys\Garage' ) ) {
-			return [];
-		}
-		$out = [];
-		foreach ( \RivianTrackr\Passkeys\Garage::for_user( $user_id )['vehicles'] as $vehicle ) {
-			$out[] = [
-				'id'      => (string) $vehicle['id'],
-				'label'   => (string) $vehicle['label'],
-				'default' => (bool) $vehicle['is_default'],
-			];
 		}
 		return $out;
 	}
@@ -254,7 +232,7 @@ final class Rest {
 
 		update_post_meta( $id, Requests::META_TYPE, $draft['type'] );
 		update_post_meta( $id, Requests::META_STATUS, 'open' );
-		$vehicle = self::vehicle_label( $user->ID, (string) $request->get_param( 'vehicle' ) );
+		$vehicle = self::picked_vehicles( $request );
 		if ( '' !== $vehicle ) {
 			update_post_meta( $id, Requests::META_VEHICLE, $vehicle );
 		}
@@ -321,6 +299,12 @@ final class Rest {
 			return new \WP_Error( 'rtr_save', __( 'That didn’t save. Try again in a minute.', 'riviantrackr-requests' ), [ 'status' => 500 ] );
 		}
 		update_post_meta( $id, Requests::META_TYPE, $draft['type'] );
+		$vehicle = self::picked_vehicles( $request );
+		if ( '' === $vehicle ) {
+			delete_post_meta( $id, Requests::META_VEHICLE );
+		} else {
+			update_post_meta( $id, Requests::META_VEHICLE, $vehicle );
+		}
 		update_post_meta( $id, '_rtr_edited', time() );
 		Requests::flush_index();
 		return new \WP_REST_Response( [ 'url' => (string) get_permalink( $id ) ] );
@@ -355,13 +339,9 @@ final class Rest {
 		return [] !== $query->posts;
 	}
 
-	private static function vehicle_label( int $user_id, string $vehicle_id ): string {
-		foreach ( self::vehicles( $user_id ) as $vehicle ) {
-			if ( '' !== $vehicle_id && $vehicle['id'] === $vehicle_id ) {
-				return $vehicle['label'];
-			}
-		}
-		return '';
+	private static function picked_vehicles( \WP_REST_Request $request ): string {
+		$raw = $request->get_param( 'vehicle' );
+		return Requests::vehicles( is_array( $raw ) ? array_map( 'strval', $raw ) : (string) $raw );
 	}
 
 	/* ───────────────────────── Report ───────────────────────── */
