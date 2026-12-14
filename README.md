@@ -23,7 +23,7 @@ A board on riviantrackr.com where owners post Rivian software bugs and feature w
 3. Owner requests → Settings: alert email, Claude on or off, the vote count for indexing.
 4. Seed a few requests, then publish the two pages. Exclude nothing from caching: per-user state comes from `admin-ajax.php?action=rtr_state`, which sends no-cache headers.
 
-Works with riviantrackr-passkeys (garage, account tab, comment section, sign-in pages), rivian-software-updates (release meta), Akismet and the Cloudflare plugin (the board is purged with each request). Each is optional.
+Works with riviantrackr-passkeys (account tab, comment section, sign-in pages), rivian-software-updates (release meta), Akismet and the Cloudflare plugin (the board is purged with each request). Each is optional.
 
 ## Data
 

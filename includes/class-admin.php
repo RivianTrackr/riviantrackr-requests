@@ -81,7 +81,7 @@ final class Admin {
 				<option value="off_topic"<?php selected( $reason, 'off_topic' ); ?>><?php esc_html_e( 'Off topic', 'riviantrackr-requests' ); ?></option>
 			</select></p>
 		<p><label for="rtr-vehicle"><strong><?php esc_html_e( 'Vehicle', 'riviantrackr-requests' ); ?></strong></label><br>
-			<input id="rtr-vehicle" type="text" name="rtr_vehicle" class="widefat" value="<?php echo esc_attr( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ); ?>"></p>
+			<input id="rtr-vehicle" type="text" name="rtr_vehicle" class="widefat" value="<?php echo esc_attr( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ); ?>"><br><span class="description"><?php esc_html_e( 'Any of R1T, R1S, R2, R3, separated by commas.', 'riviantrackr-requests' ); ?></span></p>
 		<p>
 		<?php
 		/* translators: %d: number of votes */
@@ -162,7 +162,7 @@ final class Admin {
 		$id   = (int) $post_id;
 		$type = sanitize_key( wp_unslash( $_POST['rtr_type'] ?? 'wish' ) );
 		update_post_meta( $id, Requests::META_TYPE, isset( Requests::TYPES[ $type ] ) ? $type : 'wish' );
-		update_post_meta( $id, Requests::META_VEHICLE, sanitize_text_field( wp_unslash( $_POST['rtr_vehicle'] ?? '' ) ) );
+		update_post_meta( $id, Requests::META_VEHICLE, Requests::vehicles( sanitize_text_field( wp_unslash( $_POST['rtr_vehicle'] ?? '' ) ) ) );
 
 		$url   = esc_url_raw( wp_unslash( $_POST['rtr_source_url'] ?? '' ) );
 		$label = sanitize_text_field( wp_unslash( $_POST['rtr_source_label'] ?? '' ) );

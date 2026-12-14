@@ -76,6 +76,12 @@ final class RequestsTest extends TestCase {
 		$this->assertNotSame( '', Admin::status_error( 'early', 'https://rivian.com/news/1', 0, 'hardware' ) );
 	}
 
+	public function test_vehicles(): void {
+		$this->assertSame( 'R1T, R2', Requests::vehicles( [ 'r2', 'R1T', 'Model Y' ] ) );
+		$this->assertSame( 'R1S', Requests::vehicles( ' r1s , ' ) );
+		$this->assertSame( '', Requests::vehicles( [] ) );
+	}
+
 	public function test_board_counts(): void {
 		$this->assertSame(
 			[ 'requests' => 5, 'planned' => 2, 'shipped' => 1 ],

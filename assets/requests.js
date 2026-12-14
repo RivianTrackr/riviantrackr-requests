@@ -29,7 +29,7 @@
 		return t.value;
 	};
 
-	let state = { signedIn: false, votes: new Set(), counts: {}, vehicles: [], nonce: '', userId: 0 };
+	let state = { signedIn: false, votes: new Set(), counts: {}, nonce: '', userId: 0 };
 
 	/* ───────────── State ───────────── */
 
@@ -41,13 +41,11 @@
 				signedIn: !!d.signedIn,
 				votes: new Set((d.votes || []).map(Number)),
 				counts: d.counts || {},
-				vehicles: d.vehicles || [],
 				nonce: d.nonce || '',
 				userId: Number(d.userId || 0),
 			};
 			showEdit();
 			paintVotes();
-			fillVehicles();
 			if (root.matches('[data-rtr-board]')) {
 				apply();
 			}
@@ -73,6 +71,10 @@
 		if (row) {
 			row.dataset.votes = String(n);
 		}
+	}
+
+	function picked(f) {
+		return [...f.querySelectorAll('input[name="vehicle"]:checked')].map((i) => i.value);
 	}
 
 	async function post(route, body) {
@@ -295,6 +297,7 @@
 					type: editForm.elements.type.value,
 					title: editForm.elements.title.value,
 					details: editForm.elements.details.value,
+					vehicle: picked(editForm),
 				});
 				const url = new URL(res.url || window.location.href);
 				url.searchParams.set('edited', String(Date.now()));
@@ -371,19 +374,6 @@
 	const form = $('[data-rtr-form]');
 	let checkedFor = '';
 
-	function fillVehicles() {
-		if (!form || !state.vehicles.length) {
-			return;
-		}
-		const select = form.elements.vehicle;
-		select.innerHTML = '';
-		const none = new Option(decode(text('no-vehicle')), '');
-		select.add(none);
-		state.vehicles.forEach((v) => select.add(new Option(v.label, v.id)));
-		select.value = '';
-		$('[data-rtr-vehicle]', form).hidden = false;
-	}
-
 	function message(msg) {
 		const el = $('[data-rtr-msg]', form);
 		el.textContent = msg ? decode(msg) : '';
@@ -395,7 +385,7 @@
 			type: form.elements.type.value,
 			title: form.elements.title.value.trim(),
 			details: form.elements.details.value.trim(),
-			vehicle: form.elements.vehicle.value,
+			vehicle: picked(form),
 		};
 	}
 
