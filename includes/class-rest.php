@@ -47,7 +47,7 @@ final class Rest {
 
 	public function routes(): void {
 		$member = static fn(): bool => is_user_logged_in();
-		foreach ( [ 'vote', 'check', 'submit', 'report', 'edit' ] as $route ) {
+		foreach ( [ 'vote', 'check', 'submit', 'report', 'edit', 'delete' ] as $route ) {
 			register_rest_route(
 				RTR_REST_NAMESPACE,
 				'/' . $route,
@@ -276,6 +276,20 @@ final class Rest {
 	/** Authors can edit a request while it is still Open. Pure. */
 	public static function editable( string $status ): bool {
 		return 'open' === $status;
+	}
+
+	/** A moderator moves a request to the trash from its page. It can be restored in wp-admin. */
+	public function delete( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$id = absint( $request->get_param( 'id' ) );
+		if ( ! current_user_can( 'delete_others_posts' ) || ! self::is_live( $id ) ) {
+			return new \WP_Error( 'rtr_forbidden', __( 'You can’t delete this request.', 'riviantrackr-requests' ), [ 'status' => 403 ] );
+		}
+		do_action( 'riviantrackr_requests_status_changed', $id ); // Purge its page and the board while the URL still resolves.
+		if ( ! wp_trash_post( $id ) ) {
+			return new \WP_Error( 'rtr_delete', __( 'That request couldn’t be deleted. Try again.', 'riviantrackr-requests' ), [ 'status' => 500 ] );
+		}
+		Requests::flush_index();
+		return new \WP_REST_Response( [ 'url' => $this->settings->board_url() ] );
 	}
 
 	/**

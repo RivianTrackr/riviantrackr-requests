@@ -34,7 +34,7 @@ final class Requests {
 	];
 
 	/** Models a request can name, in display order. */
-	public const VEHICLES = [ 'R1T', 'R1S', 'R2', 'R3' ];
+	public const VEHICLES = [ 'R1T', 'R1S', 'R2' ];
 
 	/**
 	 * Picked models as stored: known models only, in display order, joined
@@ -48,10 +48,19 @@ final class Requests {
 		return implode( ', ', array_values( array_intersect( self::VEHICLES, $picked ) ) );
 	}
 
+	/** What a request shows for its models: none picked, or every one, reads All models. Pure. */
+	public static function vehicle_label( string $stored ): string {
+		$picked = self::vehicles( $stored );
+		if ( '' === $picked || count( explode( ', ', $picked ) ) === count( self::VEHICLES ) ) {
+			return __( 'All models', 'riviantrackr-requests' );
+		}
+		return $picked;
+	}
+
 	/** The vehicle checkboxes for the post and edit forms. */
 	public static function vehicle_field( string $stored = '' ): string {
 		$on  = '' === $stored ? [] : explode( ', ', $stored );
-		$out = '<fieldset class="rtr-pick rtr-pick--multi"><legend>' . esc_html__( 'Vehicle (optional)', 'riviantrackr-requests' ) . '</legend><div class="rtr-pick__opts">';
+		$out = '<fieldset class="rtr-pick rtr-pick--multi"><legend>' . esc_html__( 'Vehicle', 'riviantrackr-requests' ) . ' <span class="rtr-pick__hint">' . esc_html__( 'Leave blank for all models', 'riviantrackr-requests' ) . '</span></legend><div class="rtr-pick__opts">';
 		foreach ( self::VEHICLES as $model ) {
 			$out .= '<label><input type="checkbox" name="vehicle" value="' . esc_attr( $model ) . '"' . checked( in_array( $model, $on, true ), true, false ) . '> <span>' . esc_html( $model ) . '</span></label>';
 		}
@@ -199,7 +208,7 @@ final class Requests {
 			'votes'        => self::votes( $id ),
 			'comments'     => (int) get_comments_number( $id ),
 			'date'         => $post instanceof \WP_Post ? (string) $post->post_date_gmt : '',
-			'vehicle'      => (string) get_post_meta( $id, self::META_VEHICLE, true ),
+			'vehicle'      => self::vehicle_label( (string) get_post_meta( $id, self::META_VEHICLE, true ) ),
 			'update_url'   => $update_id > 0 ? (string) get_permalink( $update_id ) : '',
 			'source_url'   => (string) get_post_meta( $id, self::META_SRC_URL, true ),
 			'version'      => $version,

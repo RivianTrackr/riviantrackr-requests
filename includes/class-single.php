@@ -215,7 +215,10 @@ final class Single {
 					'off_topic' => __( 'Off topic', 'riviantrackr-requests' ),
 				],
 				$reason
-			);
+			)
+			. ( current_user_can( 'delete_others_posts' )
+				? '<div class="rtr-mod__delete"><button type="button" class="rtr-btn rtr-btn--danger" data-rtr-delete="' . esc_attr( (string) $id ) . '" data-confirm="' . esc_attr__( 'Delete this request? Its votes and comments go with it. You can restore it from the trash in wp-admin.', 'riviantrackr-requests' ) . '">' . esc_html__( 'Delete request', 'riviantrackr-requests' ) . '</button></div>'
+				: '' );
 	}
 
 	public static function closed_text( string $reason ): string {

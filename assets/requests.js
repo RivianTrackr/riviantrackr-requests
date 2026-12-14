@@ -346,6 +346,27 @@
 		dialog.showModal();
 	});
 
+	// Moderators: delete moves the request to the trash, then back to the board.
+	document.addEventListener('click', async (e) => {
+		const btn = e.target.closest('[data-rtr-delete]');
+		if (!btn || !window.confirm(btn.dataset.confirm)) {
+			return;
+		}
+		e.preventDefault();
+		const msg = $('[data-rtr-msg]', btn.closest('form'));
+		btn.disabled = true;
+		try {
+			const res = await post('delete', { id: Number(btn.dataset.rtrDelete) });
+			window.location.href = res.url || '/';
+		} catch (err) {
+			btn.disabled = false;
+			if (msg) {
+				msg.textContent = decode(err.message !== 'error' ? err.message : text('error'));
+				msg.hidden = false;
+			}
+		}
+	});
+
 	const editForm = $('[data-rtr-edit-form]');
 	counters(editForm);
 	if (editForm) {
