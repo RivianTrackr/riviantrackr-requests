@@ -332,7 +332,7 @@ final class Rest {
 			}
 			'' !== $url ? update_post_meta( $id, Requests::META_SRC_URL, $url ) : delete_post_meta( $id, Requests::META_SRC_URL );
 			'' !== $label ? update_post_meta( $id, Requests::META_SRC_LABEL, $label ) : delete_post_meta( $id, Requests::META_SRC_LABEL );
-			in_array( $reason, [ 'duplicate', 'fixed', 'off_topic' ], true ) ? update_post_meta( $id, '_rtr_closed_reason', $reason ) : delete_post_meta( $id, '_rtr_closed_reason' );
+			in_array( $reason, [ 'duplicate', 'fixed', 'off_topic', 'hardware' ], true ) ? update_post_meta( $id, '_rtr_closed_reason', $reason ) : delete_post_meta( $id, '_rtr_closed_reason' );
 			Requests::set_closed_note( $id, (string) $request->get_param( 'closed_note' ) );
 		}
 		$saved = wp_update_post(

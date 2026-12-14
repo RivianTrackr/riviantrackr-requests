@@ -167,6 +167,7 @@ final class Admin {
 					'duplicate' => __( 'Duplicate (use Merge)', 'riviantrackr-requests' ),
 					'fixed'     => __( 'Fixed another way', 'riviantrackr-requests' ),
 					'off_topic' => __( 'Off topic', 'riviantrackr-requests' ),
+					'hardware'  => __( 'Hardware (software board only)', 'riviantrackr-requests' ),
 				],
 				$reason
 			)
@@ -305,7 +306,7 @@ final class Admin {
 		'' !== $label ? update_post_meta( $id, Requests::META_SRC_LABEL, $label ) : delete_post_meta( $id, Requests::META_SRC_LABEL );
 
 		$reason = sanitize_key( wp_unslash( $_POST['rtr_closed_reason'] ?? '' ) );
-		in_array( $reason, [ 'duplicate', 'fixed', 'off_topic' ], true ) ? update_post_meta( $id, '_rtr_closed_reason', $reason ) : delete_post_meta( $id, '_rtr_closed_reason' );
+		in_array( $reason, [ 'duplicate', 'fixed', 'off_topic', 'hardware' ], true ) ? update_post_meta( $id, '_rtr_closed_reason', $reason ) : delete_post_meta( $id, '_rtr_closed_reason' );
 		Requests::set_closed_note( $id, wp_unslash( (string) ( $_POST['rtr_closed_note'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized inside.
 
 		if ( isset( $_POST['rtr_votes_outside'] ) ) {
