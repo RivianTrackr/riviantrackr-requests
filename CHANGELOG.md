@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.4] - 2026-12-14
+
+### Changed
+- The Requests tab on My account is built on the passkeys account classes (`rtpk-account__list`, `__item`, `rtpk-badge`, `rtpk-account__empty`, `rtpk-account__card`, `rtpk-btn`), so it matches Reviews and Saved tires: vote count in the thumb slot, title with a status badge, type, vehicle and posted date, a View button, dashed empty states, and the email setting as a card with a primary Save. Old `.rtr-acct-list` styles removed.
+
 ## [0.1.3] - 2026-12-14
 
 ### Changed
