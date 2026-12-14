@@ -22,6 +22,42 @@ final class Board {
 	public function register_hooks(): void {
 		add_shortcode( 'riviantrackr_requests', [ $this, 'render' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'register_assets' ] );
+		add_filter( 'blocksy:hero:custom-source', [ $this, 'no_hero' ] );
+	}
+
+	/** The board prints its own header, so the theme's page title goes. */
+	public function no_hero( $source ) {
+		$post = get_post();
+		if ( is_page() && $post instanceof \WP_Post && has_shortcode( (string) $post->post_content, 'riviantrackr_requests' ) ) {
+			return false;
+		}
+		return $source;
+	}
+
+	/**
+	 * Header counts: open requests (everything but closed), planned
+	 * (Planned or in early access) and shipped. Pure.
+	 *
+	 * @param string[] $statuses One status per published request.
+	 * @return array{requests:int,planned:int,shipped:int}
+	 */
+	public static function counts( array $statuses ): array {
+		$out = [
+			'requests' => 0,
+			'planned'  => 0,
+			'shipped'  => 0,
+		];
+		foreach ( $statuses as $status ) {
+			if ( 'closed' !== $status ) {
+				++$out['requests'];
+			}
+			if ( in_array( $status, [ 'planned', 'early' ], true ) ) {
+				++$out['planned'];
+			} elseif ( 'shipped' === $status ) {
+				++$out['shipped'];
+			}
+		}
+		return $out;
 	}
 
 	public function register_assets(): void {
@@ -70,14 +106,31 @@ final class Board {
 
 	public function render(): string {
 		self::enqueue();
-		$posts = self::published();
+		$posts  = self::published();
+		$counts = self::counts( array_map( static fn( \WP_Post $p ): string => Requests::status( (int) $p->ID ), $posts ) );
+		$labels = [
+			/* translators: %s: number of requests */
+			'requests' => _n( 'request', 'requests', $counts['requests'], 'riviantrackr-requests' ),
+			'planned'  => __( 'planned', 'riviantrackr-requests' ),
+			'shipped'  => __( 'shipped', 'riviantrackr-requests' ),
+		];
 		ob_start();
 		?>
-		<div class="rtr rtr-board" data-rtr-board<?php echo $this->config_attrs(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>>
-			<div class="rtr-head">
-				<p class="rtr-intro"><?php esc_html_e( 'Post a Rivian software bug, a software feature or a hardware change you want, and vote for the ones that matter to you. We check every Rivian release against this list.', 'riviantrackr-requests' ); ?></p>
+		<div class="rtr rtr-page" data-rtr-board<?php echo $this->config_attrs(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>>
+			<header class="rtr-hero">
+				<div class="rtr-hero__text">
+					<h1 class="rtr-hero__title"><?php esc_html_e( 'Owner requests', 'riviantrackr-requests' ); ?></h1>
+					<p class="rtr-hero__lede"><?php esc_html_e( 'Vote on the Rivian fixes and features owners want most. We check every release against this list.', 'riviantrackr-requests' ); ?></p>
+					<p class="rtr-hero__stats">
+						<?php foreach ( $counts as $key => $n ) : ?>
+							<span><strong><?php echo esc_html( number_format_i18n( $n ) ); ?></strong> <?php echo esc_html( $labels[ $key ] ); ?></span>
+						<?php endforeach; ?>
+					</p>
+				</div>
 				<button type="button" class="rtr-btn" data-rtr-open><?php esc_html_e( 'Post a request', 'riviantrackr-requests' ); ?></button>
-			</div>
+			</header>
+
+			<div class="rtr-board">
 
 			<?php echo $this->form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 
@@ -112,6 +165,8 @@ final class Board {
 			<div class="rtr-foot">
 				<span><?php esc_html_e( 'Not affiliated with Rivian. Planned always links to its source.', 'riviantrackr-requests' ); ?></span>
 				<a href="<?php echo esc_url( $this->settings->whats_new_url() ); ?>" data-rtr-wn data-version="<?php echo esc_attr( WhatsNew::latest_version() ); ?>"><?php esc_html_e( 'What’s new', 'riviantrackr-requests' ); ?><span class="rtr-wn-dot" hidden><span class="rtr-sr"><?php esc_html_e( 'New updates', 'riviantrackr-requests' ); ?></span></span></a>
+			</div>
+
 			</div>
 
 			<?php echo WhatsNew::dialog_html( $this->settings->whats_new_url() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>

@@ -156,6 +156,64 @@ html[data-rt-theme="light"] .rtr-link--comment {
 
 /* ───────── Board ───────── */
 
+/* Board header: the page's own title, lede, counts and the post button, above the card. */
+.rtr-hero {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 32px;
+	align-items: flex-end;
+	justify-content: space-between;
+	margin: 8px 0 20px;
+}
+
+.rtr-hero__text {
+	flex: 1 1 420px;
+	max-width: 760px;
+}
+
+.rtr .rtr-hero__title {
+	margin: 0;
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.8px;
+	color: var(--rtr-heading);
+}
+
+.rtr-hero__lede {
+	margin: 8px 0 0;
+	font-size: 16px;
+	line-height: 1.55;
+	color: var(--rtr-text-2);
+}
+
+.rtr-hero__stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 20px;
+	margin: 12px 0 0;
+	font-size: 14px;
+	color: var(--rtr-muted);
+}
+
+.rtr-hero__stats strong {
+	margin-right: 2px;
+	font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+	font-weight: 700;
+	color: var(--rtr-heading);
+}
+
+.rtr-hero .rtr-btn {
+	flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+	.rtr .rtr-hero__title {
+		font-size: 28px;
+		letter-spacing: -0.6px;
+	}
+}
+
 .rtr-board {
 	background: var(--rtr-card);
 	border: 1px solid var(--rtr-line);
@@ -163,24 +221,8 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	overflow: hidden;
 }
 
-.rtr-head {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px 20px;
-	align-items: center;
-	justify-content: space-between;
-	padding: 18px 20px;
-	border-bottom: 1px solid var(--rtr-line);
-}
-
-.rtr-intro {
-	flex: 1 1 320px;
-	margin: 0;
-	color: var(--rtr-text-2);
-}
-
 .rtr-search {
-	padding: 12px 20px 0;
+	padding: 16px 20px 0;
 }
 
 .rtr-bar {
@@ -1056,7 +1098,7 @@ html:has(.rtr-dialog[open]) {
 }
 
 @media (max-width: 480px) {
-	.rtr-head .rtr-btn {
+	.rtr-hero .rtr-btn {
 		width: 100%;
 	}
 
@@ -1065,7 +1107,6 @@ html:has(.rtr-dialog[open]) {
 		padding: 12px 14px;
 	}
 
-	.rtr-head,
 	.rtr-bar,
 	.rtr-search,
 	.rtr-form,
@@ -1091,7 +1132,7 @@ html:has(.rtr-dialog[open]) {
 
 @media print {
 	.rtr-vote,
-	.rtr-head .rtr-btn,
+	.rtr-hero .rtr-btn,
 	.rtr-bar,
 	.rtr-search,
 	.rtr-link {

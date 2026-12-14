@@ -76,6 +76,13 @@ final class RequestsTest extends TestCase {
 		$this->assertNotSame( '', Admin::status_error( 'early', 'https://rivian.com/news/1', 0, 'hardware' ) );
 	}
 
+	public function test_board_counts(): void {
+		$this->assertSame(
+			[ 'requests' => 5, 'planned' => 2, 'shipped' => 1 ],
+			\RivianTrackr\Requests\Board::counts( [ 'open', 'open', 'planned', 'early', 'shipped', 'closed' ] )
+		);
+	}
+
 	public function test_editable(): void {
 		$this->assertTrue( Rest::editable( 'open' ) );
 		foreach ( [ 'planned', 'early', 'shipped', 'closed' ] as $status ) {
