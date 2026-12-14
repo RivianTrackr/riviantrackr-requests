@@ -42,7 +42,7 @@
 		return t.value;
 	};
 
-	let state = { signedIn: false, votes: new Set(), counts: {}, nonce: '', userId: 0 };
+	let state = { signedIn: false, votes: new Set(), counts: {}, nonce: '', userId: 0, moderator: false };
 
 	/* ───────────── State ───────────── */
 
@@ -56,6 +56,7 @@
 				counts: d.counts || {},
 				nonce: d.nonce || '',
 				userId: Number(d.userId || 0),
+				moderator: !!d.moderator,
 			};
 			showEdit();
 			paintVotes();
@@ -299,22 +300,49 @@
 		}
 	});
 
-	/* ───────────── Edit (request page, author only) ───────────── */
+	/* ───────────── Edit (request page: the author while Open, moderators always) ───────────── */
 
 	function showEdit() {
 		const btn = $('[data-rtr-edit]');
-		if (btn && state.userId > 0 && Number(btn.dataset.author) === state.userId) {
+		if (!btn) {
+			return;
+		}
+		const mine = state.userId > 0 && Number(btn.dataset.author) === state.userId && btn.dataset.open === '1';
+		if (mine || state.moderator) {
 			btn.hidden = false;
 		}
 	}
 
-	document.addEventListener('click', (e) => {
+	// Moderators get status, release, source and closed reason, fetched so they never sit in the cached page.
+	async function loadMod(dialog, id) {
+		const slot = $('[data-rtr-mod]', dialog);
+		if (!state.moderator || !slot || slot.dataset.loaded) {
+			return;
+		}
+		const res = await fetch(cfg.ajax + '?action=rtr_mod_form&id=' + id, { credentials: 'same-origin', cache: 'no-store' });
+		const json = await res.json().catch(() => ({}));
+		if (!json.success) {
+			return;
+		}
+		slot.innerHTML = json.data.html;
+		slot.dataset.loaded = '1';
+		slot.hidden = false;
+		const title = $('#rtr-edit-title', dialog);
+		title.textContent = title.dataset.rtrModTitle;
+		const note = $('[data-rtr-author-note]', dialog);
+		if (note) {
+			note.hidden = true;
+		}
+	}
+
+	document.addEventListener('click', async (e) => {
 		const btn = e.target.closest('[data-rtr-edit]');
 		const dialog = $('[data-rtr-edit-dialog]');
 		if (!btn || !dialog || typeof dialog.showModal !== 'function') {
 			return;
 		}
 		e.preventDefault();
+		await loadMod(dialog, btn.dataset.rtrEdit).catch(() => {});
 		dialog.showModal();
 	});
 
@@ -328,13 +356,19 @@
 			msg.hidden = true;
 			save.disabled = true;
 			try {
-				const res = await post('edit', {
+				const body = {
 					id: Number(editForm.dataset.id),
 					type: editForm.elements.type.value,
 					title: editForm.elements.title.value,
 					details: editForm.elements.details.value,
 					vehicle: picked(editForm),
-				});
+				};
+				if (editForm.elements.status) {
+					['status', 'update_id', 'source_url', 'source_label', 'closed_reason'].forEach((k) => {
+						body[k] = editForm.elements[k].value;
+					});
+				}
+				const res = await post('edit', body);
 				const url = new URL(res.url || window.location.href);
 				url.searchParams.set('edited', String(Date.now()));
 				window.location.href = url.toString();

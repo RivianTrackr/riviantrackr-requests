@@ -105,15 +105,11 @@ final class Single {
 			<div class="rtr-single__body"><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered post content. ?></div>
 
 			<div class="rtr-single__foot">
-				<?php if ( Rest::editable( $v['status'] ) ) : ?>
-					<button type="button" class="rtr-link" data-rtr-edit="<?php echo esc_attr( (string) $id ); ?>" data-author="<?php echo esc_attr( (string) get_post_field( 'post_author', $id ) ); ?>" hidden><?php esc_html_e( 'Edit', 'riviantrackr-requests' ); ?></button>
-				<?php endif; ?>
+				<button type="button" class="rtr-link" data-rtr-edit="<?php echo esc_attr( (string) $id ); ?>" data-author="<?php echo esc_attr( (string) get_post_field( 'post_author', $id ) ); ?>" data-open="<?php echo Rest::editable( $v['status'] ) ? '1' : '0'; ?>" hidden><?php esc_html_e( 'Edit', 'riviantrackr-requests' ); ?></button>
 				<button type="button" class="rtr-link" data-rtr-report="request" data-id="<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Report', 'riviantrackr-requests' ); ?></button>
 			</div>
 			<?php
-			if ( Rest::editable( $v['status'] ) ) {
-				echo self::edit_dialog( $id, $v['type'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
-			}
+			echo self::edit_dialog( $id, $v['type'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
 			?>
 			<?php echo Board::sign_in_dialog(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
 			<p class="rtr-toast" role="status" aria-live="polite" data-rtr-toast hidden></p>
@@ -130,15 +126,17 @@ final class Single {
 	}
 
 	/**
-	 * The author's edit form, in the same dialog shell as What's new. Shown
-	 * only once rtr_state says the reader wrote this request.
+	 * The edit form, in the same dialog shell as What's new. Shown once
+	 * rtr_state says the reader wrote this Open request, or can moderate.
+	 * Moderators get status, release, source and closed reason too, loaded
+	 * by mod_fields() so none of it sits in the cached page.
 	 */
 	private static function edit_dialog( int $id, string $type ): string {
 		ob_start();
 		?>
 		<dialog class="rtr-dialog rtr-sheet" data-rtr-edit-dialog aria-labelledby="rtr-edit-title">
 			<div class="rtr-sheet__head">
-				<h2 id="rtr-edit-title" class="rtr-sheet__title"><?php esc_html_e( 'Edit your request', 'riviantrackr-requests' ); ?></h2>
+				<h2 id="rtr-edit-title" class="rtr-sheet__title" data-rtr-mod-title="<?php esc_attr_e( 'Edit request', 'riviantrackr-requests' ); ?>"><?php esc_html_e( 'Edit your request', 'riviantrackr-requests' ); ?></h2>
 				<button type="button" class="rtr-sheet__close" data-rtr-close aria-label="<?php esc_attr_e( 'Close', 'riviantrackr-requests' ); ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 			</div>
 			<div class="rtr-sheet__body">
@@ -156,17 +154,63 @@ final class Single {
 					<label for="rtr-edit-details"><?php esc_html_e( 'Details', 'riviantrackr-requests' ); ?></label>
 					<textarea id="rtr-edit-details" name="details" class="rtr-field" rows="6" maxlength="<?php echo esc_attr( (string) Rest::DETAILS_MAX ); ?>" data-min="<?php echo esc_attr( (string) Rest::DETAILS_MIN ); ?>" required><?php echo esc_textarea( (string) get_post_field( 'post_content', $id, 'raw' ) ); ?></textarea>
 					<?php echo Requests::vehicle_field( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?>
+					<div class="rtr-mod" data-rtr-mod hidden></div>
 					<p class="rtr-msg" data-rtr-msg role="alert" hidden></p>
 					<div class="rtr-actions">
 						<button type="submit" class="rtr-btn"><?php esc_html_e( 'Save changes', 'riviantrackr-requests' ); ?></button>
 						<button type="button" class="rtr-btn rtr-btn--ghost" data-rtr-close><?php esc_html_e( 'Cancel', 'riviantrackr-requests' ); ?></button>
 					</div>
-					<p class="rtr-small"><?php esc_html_e( 'You can edit a request until it’s marked Planned. Votes and comments stay.', 'riviantrackr-requests' ); ?></p>
+					<p class="rtr-small" data-rtr-author-note><?php esc_html_e( 'You can edit a request until it’s marked Planned. Votes and comments stay.', 'riviantrackr-requests' ); ?></p>
 				</form>
 			</div>
 		</dialog>
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/** Status, release, source and closed reason for moderators. Escaped. */
+	public static function mod_fields( int $id ): string {
+		$select = static function ( string $field, string $name, array $options, string $current ): string {
+			$html = '<select id="' . esc_attr( $field ) . '" name="' . esc_attr( $name ) . '" class="rtr-field rtr-select">';
+			foreach ( $options as $value => $label ) {
+				$html .= '<option value="' . esc_attr( (string) $value ) . '"' . selected( $current, (string) $value, false ) . '>' . esc_html( (string) $label ) . '</option>';
+			}
+			return $html . '</select>';
+		};
+		$statuses = [];
+		foreach ( Requests::STATUSES as $key => $label ) {
+			$statuses[ $key ] = __( $label, 'riviantrackr-requests' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Fixed set.
+		}
+		$update  = Requests::update_id( $id );
+		$updates = [ '0' => __( 'None', 'riviantrackr-requests' ) ];
+		foreach ( Admin::recent_updates( $update ) as $uid ) {
+			$updates[ (string) $uid ] = get_the_title( $uid );
+		}
+		$source = Requests::source( $id );
+		$reason = (string) get_post_meta( $id, '_rtr_closed_reason', true );
+
+		return '<label for="rtr-mod-status">' . esc_html__( 'Status', 'riviantrackr-requests' ) . '</label>'
+			. $select( 'rtr-mod-status', 'status', $statuses, Requests::status( $id ) )
+			. '<label for="rtr-mod-update">' . esc_html__( 'Release', 'riviantrackr-requests' ) . '</label>'
+			. $select( 'rtr-mod-update', 'update_id', $updates, (string) $update )
+			. '<p class="rtr-small">' . esc_html__( 'Needed for In early access and Shipped.', 'riviantrackr-requests' ) . '</p>'
+			. '<label for="rtr-mod-src">' . esc_html__( 'Source link', 'riviantrackr-requests' ) . '</label>'
+			. '<input id="rtr-mod-src" type="url" name="source_url" class="rtr-field" value="' . esc_attr( $source['url'] ) . '" placeholder="https://">'
+			. '<label for="rtr-mod-label">' . esc_html__( 'Source name', 'riviantrackr-requests' ) . '</label>'
+			. '<input id="rtr-mod-label" type="text" name="source_label" class="rtr-field" value="' . esc_attr( $source['label'] ) . '" placeholder="' . esc_attr__( 'Who said it, like James Philbin, Rivian’s SVP of Autonomy', 'riviantrackr-requests' ) . '">'
+			. '<p class="rtr-small">' . esc_html__( 'Optional. The request says “Planned, according to …” with the name, linked when there’s a link.', 'riviantrackr-requests' ) . '</p>'
+			. '<label for="rtr-mod-reason">' . esc_html__( 'Closed because', 'riviantrackr-requests' ) . '</label>'
+			. $select(
+				'rtr-mod-reason',
+				'closed_reason',
+				[
+					''          => __( 'No reason shown', 'riviantrackr-requests' ),
+					'duplicate' => __( 'Duplicate', 'riviantrackr-requests' ),
+					'fixed'     => __( 'Fixed another way', 'riviantrackr-requests' ),
+					'off_topic' => __( 'Off topic', 'riviantrackr-requests' ),
+				],
+				$reason
+			);
 	}
 
 	public static function closed_text( string $reason ): string {
