@@ -106,7 +106,7 @@ final class Single {
 			<?php $outside = Votes::outside( $id ); ?>
 			<?php if ( $outside > 0 ) : ?>
 				<?php /* translators: %d: votes counted from outside the site */ ?>
-				<p class="rtr-small rtr-outside"><?php echo esc_html( sprintf( _n( 'Includes %d vote from an owner who asked for this on X.', 'Includes %d votes from owners who asked for this on X.', $outside, 'riviantrackr-requests' ), $outside ) ); ?></p>
+				<p class="rtr-small rtr-outside"><?php echo esc_html( sprintf( _n( 'Includes %d vote from an owner who asked for this on X and Threads.', 'Includes %d votes from owners who asked for this on X and Threads.', $outside, 'riviantrackr-requests' ), $outside ) ); ?></p>
 			<?php endif; ?>
 
 			<div class="rtr-single__foot">
