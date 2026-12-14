@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.3] - 2026-12-14
+
+### Changed
+- **Less space before the comments on desktop.** About 40px now sits between Follow and Report and "Add a comment", down from about 150px. The theme's container and comments padding are trimmed on request pages at every width, 32px on phones as before.
+- **Tap targets.** The "← Owner requests" back link and the board's "What's new" link have 40px tap areas without moving anything.
+- **iPhone mono font.** The admin mono stack starts with `ui-monospace`.
+
 ## [1.2.2] - 2026-12-14
 
 ### Added
