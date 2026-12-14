@@ -202,6 +202,35 @@ final class Admin {
 		return $ids;
 	}
 
+	/**
+	 * The list's short version of the duplicate check: one pill linking to
+	 * the edit screen, where the matches and Merge buttons live.
+	 */
+	private static function check_pill( int $id ): string {
+		$check = get_post_meta( $id, Requests::META_CHECK, true );
+		if ( ! is_array( $check ) || empty( $check['matches'] ) || 'closed' === Requests::status( $id ) ) {
+			return '';
+		}
+		$same    = 0;
+		$related = 0;
+		foreach ( $check['matches'] as $match ) {
+			if ( 'publish' !== get_post_status( (int) $match['id'] ) ) {
+				continue;
+			}
+			'same' === $match['relation'] ? ++$same : ++$related;
+		}
+		if ( 0 === $same + $related ) {
+			return '';
+		}
+		$label = $same > 0
+			/* translators: %d: number of possible duplicates */
+			? sprintf( _n( '%d possible duplicate', '%d possible duplicates', $same, 'riviantrackr-requests' ), $same )
+			/* translators: %d: number of related requests */
+			: sprintf( _n( '%d related', '%d related', $related, 'riviantrackr-requests' ), $related );
+		$link = admin_url( 'post.php?post=' . $id . '&action=edit' ) . '#rtr-request';
+		return '<a class="rtra-pill rtra-pill--' . ( $same > 0 ? 'dupe' : 'related' ) . '" href="' . esc_url( $link ) . '">' . esc_html( $label ) . '</a>';
+	}
+
 	/** "Looks like #123" with a Merge link for each saved duplicate hint. */
 	private function check_html( int $id ): string {
 		$check = get_post_meta( $id, Requests::META_CHECK, true );
@@ -339,7 +368,7 @@ final class Admin {
 				$out['rtr_status']  = __( 'Status', 'riviantrackr-requests' );
 				$out['rtr_type']    = __( 'Type', 'riviantrackr-requests' );
 				$out['rtr_vehicle'] = __( 'Vehicle', 'riviantrackr-requests' );
-				$out['rtr_check']   = __( 'Duplicate check', 'riviantrackr-requests' );
+				$out['rtr_check']   = __( 'Similar', 'riviantrackr-requests' );
 			}
 		}
 		return $out;
@@ -375,7 +404,7 @@ final class Admin {
 			$vehicle = (string) get_post_meta( $id, Requests::META_VEHICLE, true );
 			echo '' === $vehicle ? '<span aria-hidden="true">—</span>' : esc_html( $vehicle );
 		} elseif ( 'rtr_check' === $col ) {
-			echo $this->check_html( $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
+			echo self::check_pill( $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
 		}
 	}
 
