@@ -118,7 +118,7 @@ final class Single {
 			<?php $official = (string) get_post_meta( $id, Requests::META_OFFICIAL, true ); ?>
 			<?php if ( '' !== $official ) : ?>
 				<div class="rtr-official">
-					<p class="rtr-official__label"><?php esc_html_e( 'From RivianTrackr', 'riviantrackr-requests' ); ?></p>
+					<span class="rtr-official__label"><?php esc_html_e( 'From RivianTrackr', 'riviantrackr-requests' ); ?></span>
 					<?php echo wpautop( esc_html( $official ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped, then paragraphs. ?>
 				</div>
 			<?php endif; ?>
@@ -141,11 +141,11 @@ final class Single {
 			<?php endif; ?>
 
 			<div class="rtr-single__foot">
-				<button type="button" class="rtr-link" data-rtr-edit="<?php echo esc_attr( (string) $id ); ?>" hidden><?php esc_html_e( 'Edit', 'riviantrackr-requests' ); ?></button>
 				<?php if ( ! $done ) : ?>
-					<button type="button" class="rtr-link rtr-follow" data-rtr-follow="<?php echo esc_attr( (string) $id ); ?>" aria-pressed="false"><span class="rtr-follow__off"><?php esc_html_e( 'Follow', 'riviantrackr-requests' ); ?></span><span class="rtr-follow__on"><?php esc_html_e( 'Following', 'riviantrackr-requests' ); ?></span></button>
+					<button type="button" class="rtr-link rtr-follow" data-rtr-follow="<?php echo esc_attr( (string) $id ); ?>" aria-pressed="false"><span class="rtr-follow__off"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><?php esc_html_e( 'Follow', 'riviantrackr-requests' ); ?></span><span class="rtr-follow__on"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><?php esc_html_e( 'Following', 'riviantrackr-requests' ); ?></span></button>
 				<?php endif; ?>
-				<button type="button" class="rtr-link" data-rtr-report="request" data-id="<?php echo esc_attr( (string) $id ); ?>"><?php esc_html_e( 'Report', 'riviantrackr-requests' ); ?></button>
+				<button type="button" class="rtr-link" data-rtr-edit="<?php echo esc_attr( (string) $id ); ?>" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><?php esc_html_e( 'Edit', 'riviantrackr-requests' ); ?></button>
+				<button type="button" class="rtr-link rtr-report" data-rtr-report="request" data-id="<?php echo esc_attr( (string) $id ); ?>"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg><?php esc_html_e( 'Report', 'riviantrackr-requests' ); ?></button>
 			</div>
 			<?php
 			echo self::edit_dialog( $id, $v['type'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside.
