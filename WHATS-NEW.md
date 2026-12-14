@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 0.1.2 - 2026-12-14
+
+- **What's new opens right on the board.** Tap What's new at the bottom of the board to see recent changes without leaving the page. A dot shows when there's something you haven't seen.
+
 ## 0.1.1 - 2026-12-14
 
 - **No ads.** The board and every request page now load without ads.
