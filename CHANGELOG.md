@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.3] - 2026-12-14
+
+### Changed
+- A Planned (or sourced Shipped) request now reads "Planned – your message" instead of "Planned, according to …". The source text is shown as written, followed by a Source link when there's a link. A link with no text shows its site name.
+
 ## [1.1.2] - 2026-12-14
 
 ### Added

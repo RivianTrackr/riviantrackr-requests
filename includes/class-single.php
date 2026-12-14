@@ -83,12 +83,18 @@ final class Single {
 
 			<?php if ( ( '' !== $source['url'] || '' !== $source['label'] ) && ( 'planned' === $v['status'] || ( 'shipped' === $v['status'] && '' === $v['update_url'] ) ) ) : ?>
 				<p class="rtr-note">
-					<?php 'planned' === $v['status'] ? esc_html_e( 'Planned, according to', 'riviantrackr-requests' ) : esc_html_e( 'Shipped, according to', 'riviantrackr-requests' ); ?>
-					<?php if ( '' !== $source['url'] ) : ?>
-						<a href="<?php echo esc_url( $source['url'] ); ?>" rel="nofollow noopener"><?php echo esc_html( '' !== $source['label'] ? $source['label'] : wp_parse_url( $source['url'], PHP_URL_HOST ) ); ?></a>.
-					<?php else : ?>
-						<?php echo esc_html( $source['label'] ); ?>.
-					<?php endif; ?>
+					<?php
+					// "Planned – your message", then a Source link when there's a link.
+					echo esc_html( 'planned' === $v['status'] ? __( 'Planned', 'riviantrackr-requests' ) : __( 'Shipped', 'riviantrackr-requests' ) ) . ' – ';
+					if ( '' !== $source['label'] ) {
+						echo esc_html( $source['label'] );
+						if ( '' !== $source['url'] ) {
+							echo ' <a href="' . esc_url( $source['url'] ) . '" rel="nofollow noopener">' . esc_html__( 'Source', 'riviantrackr-requests' ) . '</a>';
+						}
+					} else {
+						echo '<a href="' . esc_url( $source['url'] ) . '" rel="nofollow noopener">' . esc_html( (string) wp_parse_url( $source['url'], PHP_URL_HOST ) ) . '</a>';
+					}
+					?>
 				</p>
 			<?php elseif ( 'closed' === $v['status'] ) : ?>
 				<p class="rtr-note">
@@ -219,9 +225,9 @@ final class Single {
 			. '<p class="rtr-small">' . esc_html__( 'Needed for In early access and Shipped.', 'riviantrackr-requests' ) . '</p>'
 			. '<label for="rtr-mod-src">' . esc_html__( 'Source link', 'riviantrackr-requests' ) . '</label>'
 			. '<input id="rtr-mod-src" type="url" name="source_url" class="rtr-field" value="' . esc_attr( $source['url'] ) . '" placeholder="https://">'
-			. '<label for="rtr-mod-label">' . esc_html__( 'Source name', 'riviantrackr-requests' ) . '</label>'
-			. '<input id="rtr-mod-label" type="text" name="source_label" class="rtr-field" value="' . esc_attr( $source['label'] ) . '" placeholder="' . esc_attr__( 'Who said it, like James Philbin, Rivian’s SVP of Autonomy', 'riviantrackr-requests' ) . '">'
-			. '<p class="rtr-small">' . esc_html__( 'Optional. The request says “Planned, according to …” with the name, linked when there’s a link.', 'riviantrackr-requests' ) . '</p>'
+			. '<label for="rtr-mod-label">' . esc_html__( 'Planned message', 'riviantrackr-requests' ) . '</label>'
+			. '<input id="rtr-mod-label" type="text" name="source_label" class="rtr-field" value="' . esc_attr( $source['label'] ) . '" placeholder="' . esc_attr__( 'Like Coming with Point to Point, per RJ on X', 'riviantrackr-requests' ) . '">'
+			. '<p class="rtr-small">' . esc_html__( 'Optional. The request says “Planned – your message”, with a Source link when there’s a link.', 'riviantrackr-requests' ) . '</p>'
 			. '<label for="rtr-mod-reason">' . esc_html__( 'Closed because', 'riviantrackr-requests' ) . '</label>'
 			. $select(
 				'rtr-mod-reason',
