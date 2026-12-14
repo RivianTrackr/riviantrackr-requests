@@ -32,6 +32,17 @@ final class Rest {
 		add_action( 'rest_api_init', [ $this, 'routes' ] );
 		add_action( 'wp_ajax_rtr_state', [ $this, 'state' ] );
 		add_action( 'wp_ajax_nopriv_rtr_state', [ $this, 'state' ] );
+		add_action( 'wp_ajax_rtr_mod_form', [ $this, 'mod_form' ] );
+	}
+
+	/** The moderator fields for the edit dialog, never part of the cached page. */
+	public function mod_form(): void {
+		nocache_headers();
+		$id = absint( $_GET['id'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read only, capability checked.
+		if ( ! current_user_can( 'edit_others_posts' ) || ! self::is_live( $id ) ) {
+			wp_send_json_error( null, 403 );
+		}
+		wp_send_json_success( [ 'html' => Single::mod_fields( $id ) ] );
 	}
 
 	public function routes(): void {
@@ -63,6 +74,7 @@ final class Rest {
 			$out['nonce']    = wp_create_nonce( 'wp_rest' );
 			$out['votes']    = Votes::mine( $user_id );
 			$out['userId']   = $user_id;
+			$out['moderator'] = current_user_can( 'edit_others_posts' );
 		}
 		wp_send_json_success( $out );
 	}
@@ -268,15 +280,18 @@ final class Rest {
 
 	/**
 	 * The author changes the type, title or details of their own request.
-	 * Votes, comments and the slug stay.
+	 * Moderators can edit any request at any status, and also send status,
+	 * update_id, source_url, source_label and closed_reason. Votes,
+	 * comments and the slug stay.
 	 */
 	public function edit( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$id   = absint( $request->get_param( 'id' ) );
 		$user = wp_get_current_user();
-		if ( ! self::is_live( $id ) || (int) get_post_field( 'post_author', $id ) !== (int) $user->ID ) {
+		$mod  = user_can( $user, 'edit_others_posts' );
+		if ( ! self::is_live( $id ) || ( ! $mod && (int) get_post_field( 'post_author', $id ) !== (int) $user->ID ) ) {
 			return new \WP_Error( 'rtr_not_yours', __( 'You can only edit your own requests.', 'riviantrackr-requests' ), [ 'status' => 403 ] );
 		}
-		if ( ! self::editable( Requests::status( $id ) ) ) {
+		if ( ! $mod && ! self::editable( Requests::status( $id ) ) ) {
 			return new \WP_Error( 'rtr_locked', __( 'This request can’t be edited anymore because it’s already Planned or further along.', 'riviantrackr-requests' ), [ 'status' => 409 ] );
 		}
 		$draft = self::draft( $request );
@@ -286,8 +301,23 @@ final class Rest {
 		if ( ! RateLimit::hit( $user->ID, 'edit', HOUR_IN_SECONDS, 10 ) ) {
 			return self::slow_down();
 		}
-		if ( ! user_can( $user, 'edit_others_posts' ) && Spam::is_spam( $user, $draft['title'], $draft['details'] ) ) {
+		if ( ! $mod && Spam::is_spam( $user, $draft['title'], $draft['details'] ) ) {
 			return new \WP_Error( 'rtr_spam', __( 'That edit couldn’t be saved. Try different wording.', 'riviantrackr-requests' ), [ 'status' => 400 ] );
+		}
+		$moderate = $mod && null !== $request->get_param( 'status' );
+		if ( $moderate ) {
+			$status = sanitize_key( (string) $request->get_param( 'status' ) );
+			$update = absint( $request->get_param( 'update_id' ) );
+			$url    = esc_url_raw( (string) $request->get_param( 'source_url' ) );
+			$label  = sanitize_text_field( (string) $request->get_param( 'source_label' ) );
+			$reason = sanitize_key( (string) $request->get_param( 'closed_reason' ) );
+			$error  = isset( Requests::STATUSES[ $status ] ) ? Admin::status_error( $status, $url, $update, $draft['type'] ) : __( 'Pick a status.', 'riviantrackr-requests' );
+			if ( '' !== $error ) {
+				return new \WP_Error( 'rtr_status', $error, [ 'status' => 400 ] );
+			}
+			'' !== $url ? update_post_meta( $id, Requests::META_SRC_URL, $url ) : delete_post_meta( $id, Requests::META_SRC_URL );
+			'' !== $label ? update_post_meta( $id, Requests::META_SRC_LABEL, $label ) : delete_post_meta( $id, Requests::META_SRC_LABEL );
+			in_array( $reason, [ 'duplicate', 'fixed', 'off_topic' ], true ) ? update_post_meta( $id, '_rtr_closed_reason', $reason ) : delete_post_meta( $id, '_rtr_closed_reason' );
 		}
 		$saved = wp_update_post(
 			[
@@ -307,7 +337,11 @@ final class Rest {
 		} else {
 			update_post_meta( $id, Requests::META_VEHICLE, $vehicle );
 		}
-		update_post_meta( $id, '_rtr_edited', time() );
+		if ( $moderate ) {
+			Requests::set_status( $id, $status, in_array( $status, [ 'early', 'shipped' ], true ) ? $update : 0 );
+		} else {
+			update_post_meta( $id, '_rtr_edited', time() );
+		}
 		Requests::flush_index();
 		return new \WP_REST_Response( [ 'url' => (string) get_permalink( $id ) ] );
 	}
