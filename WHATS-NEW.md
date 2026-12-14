@@ -2,17 +2,11 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
-## 1.2.0 - 2026-12-14
-
-- **Hear back on your request.** You get an email when your request is approved and on the board, and if it's closed, with the reason why. Turn these off in My account.
-
-## 1.1.4 - 2026-12-14
-
-- **Say why you’re reporting.** Report now asks what’s wrong, like a duplicate, something already in the software, a hardware ask, or spam, with room for a short note. It helps requests get sorted faster.
-
-## 1.1.1 - 2026-12-14
+## 1.1.0 - 2026-12-14
 
 - **Filter by vehicle.** Pick R1T, R1S or R2 to see the requests for your model, along with the ones for every model.
+- **Say why you’re reporting.** Report now asks what’s wrong, like a duplicate, something already in the software, a hardware ask, or spam, with room for a short note. It helps requests get sorted faster.
+- **Hear back on your request.** You get an email when your request is approved and on the board, and if it's closed, with the reason why. Turn these off in My account.
 
 ## 1.0.1 - 2026-12-14
 
