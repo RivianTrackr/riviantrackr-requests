@@ -5,6 +5,7 @@
 First stable release. Rolls up 0.1.0 through 0.1.4 and adds a Hardware type.
 
 ### Added
+- Gold picked states like the tire guide's Help me choose: Top / New / Shipped and the post form's Type are segmented controls with a gold pick, type filters and vehicles are pills that turn gold.
 - The request page's meta line uses the same dot separators as board rows, in two lines: "Wish · All models", then "Posted by … · date".
 - No models picked now means all models: the request page, admin list and edit form say "All models", the forms say "Leave blank for all models". Board rows name models only when a request is limited to some. R3 is no longer offered.
 - Moderators can delete a request from its page: Delete request at the end of the Edit request dialog moves it to the trash.
