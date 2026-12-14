@@ -42,7 +42,7 @@
 		return t.value;
 	};
 
-	let state = { signedIn: false, votes: new Set(), counts: {}, nonce: '', userId: 0, moderator: false };
+	let state = { signedIn: false, votes: new Set(), follows: new Set(), counts: {}, nonce: '', userId: 0, moderator: false };
 
 	/* ───────────── State ───────────── */
 
@@ -53,6 +53,7 @@
 			state = {
 				signedIn: !!d.signedIn,
 				votes: new Set((d.votes || []).map(Number)),
+				follows: new Set((d.follows || []).map(Number)),
 				counts: d.counts || {},
 				nonce: d.nonce || '',
 				userId: Number(d.userId || 0),
@@ -75,7 +76,42 @@
 				setCount(id, state.counts[id]);
 			}
 		});
+		paintFollow();
 	}
+
+	// Follow sits on the request page. Voters already hear when it ships, so it hides for them.
+	function paintFollow() {
+		$$('[data-rtr-follow]', document).forEach((btn) => {
+			const id = Number(btn.dataset.rtrFollow);
+			btn.hidden = state.votes.has(id);
+			btn.setAttribute('aria-pressed', state.follows.has(id) ? 'true' : 'false');
+		});
+	}
+
+	document.addEventListener('click', async (e) => {
+		const btn = e.target.closest('[data-rtr-follow]');
+		if (!btn) {
+			return;
+		}
+		e.preventDefault();
+		await ready;
+		const id = Number(btn.dataset.rtrFollow);
+		if (!state.signedIn) {
+			askToSignIn('', '', 'follow-title');
+			return;
+		}
+		const on = !state.follows.has(id);
+		on ? state.follows.add(id) : state.follows.delete(id);
+		paintFollow();
+		try {
+			await post('follow', { id, on: on ? 1 : 0 });
+			toast(text(on ? 'followed' : 'unfollowed'));
+		} catch (err) {
+			on ? state.follows.delete(id) : state.follows.add(id);
+			paintFollow();
+			toast(err.message !== 'error' ? err.message : text('error'));
+		}
+	});
 
 	function setCount(id, n) {
 		$$('[data-rtr-vote="' + id + '"] [data-rtr-count]', document).forEach((el) => {
@@ -426,7 +462,7 @@
 					vehicle: picked(editForm),
 				};
 				if (editForm.elements.status) {
-					['status', 'update_id', 'source_url', 'source_label', 'closed_reason', 'closed_note'].forEach((k) => {
+					['status', 'update_id', 'source_url', 'source_label', 'closed_reason', 'closed_note', 'official'].forEach((k) => {
 						body[k] = editForm.elements[k].value;
 					});
 				}
@@ -463,7 +499,7 @@
 					? status === 'planned' || status === 'early'
 					: view.tab === 'shipped'
 						? status === 'shipped'
-						: status !== 'shipped' && status !== 'closed') &&
+						: status !== 'shipped' && status !== 'closed' && (view.tab !== 'trending' || Number(row.dataset.trend) > 0)) &&
 				(!view.type || row.dataset.type === view.type) &&
 				// A request with no models picked is for every model, so it shows under each one.
 				(!view.vehicle || !row.dataset.vehicle || row.dataset.vehicle.split(' ').includes(view.vehicle)) &&
@@ -473,7 +509,9 @@
 		});
 		const byVotes = (a, b) => Number(b.dataset.votes) - Number(a.dataset.votes) || b.dataset.date.localeCompare(a.dataset.date);
 		const byDate = (a, b) => b.dataset.date.localeCompare(a.dataset.date);
-		const order = view.tab === 'top' ? byVotes : byDate;
+		// Trending: most member votes in the last few weeks, then all-time votes.
+		const byTrend = (a, b) => Number(b.dataset.trend) - Number(a.dataset.trend) || byVotes(a, b);
+		const order = view.tab === 'top' ? byVotes : view.tab === 'trending' ? byTrend : byDate;
 		rows.sort(order).forEach((row) => list.appendChild(row));
 		// Show the first view.limit matches; Show more adds PAGE at a time.
 		shown.sort(order).forEach((row, i) => {
@@ -485,7 +523,7 @@
 		btn.textContent = btn.dataset.label.replace('%d', String(Math.min(PAGE, shown.length - view.limit)));
 		$('[data-rtr-empty]').hidden = shown.length > 0;
 		$$('[data-rtr-empty-for]').forEach((el) => {
-			el.hidden = el.dataset.rtrEmptyFor !== (['planned', 'shipped'].includes(view.tab) ? view.tab : 'open');
+			el.hidden = el.dataset.rtrEmptyFor !== (['planned', 'shipped', 'trending'].includes(view.tab) ? view.tab : 'open');
 		});
 	}
 
@@ -497,7 +535,7 @@
 
 	if (board) {
 		const initial = new URL(window.location.href).searchParams.get('tab');
-		if (['new', 'planned', 'shipped'].includes(initial)) {
+		if (['trending', 'new', 'planned', 'shipped'].includes(initial)) {
 			view.tab = initial;
 			$$('[data-rtr-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rtrTab === initial)));
 		}
