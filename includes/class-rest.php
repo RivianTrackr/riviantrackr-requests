@@ -284,7 +284,7 @@ final class Rest {
 		if ( ! current_user_can( 'delete_others_posts' ) || ! self::is_live( $id ) ) {
 			return new \WP_Error( 'rtr_forbidden', __( 'You can’t delete this request.', 'riviantrackr-requests' ), [ 'status' => 403 ] );
 		}
-		do_action( 'riviantrackr_requests_status_changed', $id ); // Purge its page and the board while the URL still resolves.
+		Cache::purge_post( $id ); // Its page and the board, while the URL still resolves.
 		if ( ! wp_trash_post( $id ) ) {
 			return new \WP_Error( 'rtr_delete', __( 'That request couldn’t be deleted. Try again.', 'riviantrackr-requests' ), [ 'status' => 500 ] );
 		}

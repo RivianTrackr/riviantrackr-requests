@@ -37,6 +37,11 @@ final class Cache {
 	}
 
 	public function purge( int $id ): void {
+		self::purge_post( $id );
+	}
+
+	/** Ask the Cloudflare plugin to purge a request's page and the board. */
+	public static function purge_post( int $id ): void {
 		global $cloudflareHooks;
 		if ( is_object( $cloudflareHooks ) && method_exists( $cloudflareHooks, 'purgeCacheByRelevantURLs' ) ) {
 			$cloudflareHooks->purgeCacheByRelevantURLs( $id );
