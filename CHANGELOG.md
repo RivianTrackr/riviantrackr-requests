@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.1] - 2026-12-14
+
+### Added
+- Vehicle filter on the board, after Bugs and Wishes: All vehicles (default), R1T, R1S or R2. Requests for every model show under each one. `?vehicle=R2` links straight to it.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added

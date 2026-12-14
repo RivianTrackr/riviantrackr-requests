@@ -405,7 +405,7 @@
 
 	const board = root.matches('[data-rtr-board]') ? root : null;
 	const PAGE = 25;
-	const view = { tab: 'top', type: '', q: '', limit: PAGE };
+	const view = { tab: 'top', type: '', vehicle: '', q: '', limit: PAGE };
 
 	function apply() {
 		const list = $('[data-rtr-rows]');
@@ -424,6 +424,8 @@
 						? status === view.tab
 						: status !== 'shipped' && status !== 'closed') &&
 				(!view.type || row.dataset.type === view.type) &&
+				// A request with no models picked is for every model, so it shows under each one.
+				(!view.vehicle || !row.dataset.vehicle || row.dataset.vehicle.split(' ').includes(view.vehicle)) &&
 				words.every((w) => row.dataset.text.includes(w));
 			row.hidden = !ok;
 			return ok;
@@ -477,6 +479,22 @@
 				refilter();
 			})
 		);
+		const vehicle = $('[data-rtr-vehicle]');
+		const startVehicle = new URL(window.location.href).searchParams.get('vehicle') || '';
+		if ([...vehicle.options].some((o) => o.value === startVehicle)) {
+			vehicle.value = startVehicle;
+			view.vehicle = startVehicle;
+			vehicle.parentElement.classList.toggle('is-on', startVehicle !== '');
+			apply();
+		}
+		vehicle.addEventListener('change', () => {
+			view.vehicle = vehicle.value;
+			vehicle.parentElement.classList.toggle('is-on', view.vehicle !== '');
+			const url = new URL(window.location.href);
+			view.vehicle ? url.searchParams.set('vehicle', view.vehicle) : url.searchParams.delete('vehicle');
+			history.replaceState(null, '', url.toString());
+			refilter();
+		});
 		const q = $('[data-rtr-q]');
 		q.addEventListener('input', () => {
 			view.q = q.value.trim();
