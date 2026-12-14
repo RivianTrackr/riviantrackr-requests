@@ -40,9 +40,7 @@ final class Votes {
 	}
 
 	public static function recount( int $request_id ): int {
-		global $wpdb;
-		$count  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::table() . ' WHERE request_id = %d', $request_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
-		$count += self::outside( $request_id );
+		$count = self::members( $request_id ) + self::outside( $request_id );
 		update_post_meta( $request_id, Requests::META_VOTES, $count );
 		return $count;
 	}
@@ -74,6 +72,85 @@ final class Votes {
 			$sql .= ' AND request_id IN (' . implode( ',', $ids ) . ')';
 		}
 		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( $sql, $user_id ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- IDs are integers.
+	}
+
+	/** User meta: set when a member doesn't want their name shown on requests they vote for. */
+	public const HIDE_NAME_META = 'riviantrackr_requests_name_off';
+
+	/** Members (not outside votes) who voted for a request. */
+	public static function members( int $request_id ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::table() . ' WHERE request_id = %d', $request_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+	}
+
+	/**
+	 * Up to $limit members who voted most recently and show their name,
+	 * newest first. The author is left out: the page already names them.
+	 *
+	 * @return array<int,string> User ID => first name.
+	 */
+	public static function named( int $request_id, int $limit = 3 ): array {
+		global $wpdb;
+		$ids    = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM ' . self::table() . ' WHERE request_id = %d ORDER BY created DESC LIMIT 40', $request_id ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		$author = (int) get_post_field( 'post_author', $request_id );
+		$named  = [];
+		foreach ( $ids as $id ) {
+			if ( $id === $author || get_user_meta( $id, self::HIDE_NAME_META, true ) ) {
+				continue;
+			}
+			$name = self::first_name( $id );
+			if ( '' !== $name ) {
+				$named[ $id ] = $name;
+			}
+			if ( count( $named ) >= $limit ) {
+				break;
+			}
+		}
+		return $named;
+	}
+
+	/** A member's first name, or '' when there's nothing fit to show. */
+	public static function first_name( int $user_id ): string {
+		$user = get_userdata( $user_id );
+		if ( ! $user ) {
+			return '';
+		}
+		$name = trim( (string) get_user_meta( $user_id, 'first_name', true ) );
+		if ( '' === $name ) {
+			$name = (string) strtok( trim( (string) $user->display_name ), ' ' );
+		}
+		return ( '' === $name || str_contains( $name, '@' ) ) ? '' : mb_substr( $name, 0, 20 );
+	}
+
+	/**
+	 * "Carmine, Dana and Marcus voted for this, with 8 other members and 11
+	 * owners on X and Threads." Names in <strong>, everything escaped.
+	 *
+	 * @param string[] $names First names, newest voter first.
+	 */
+	public static function sentence( array $names, int $others, int $outside ): string {
+		$names = array_values( array_map( 'esc_html', $names ) );
+		if ( [] === $names ) {
+			return '';
+		}
+		$last = array_pop( $names );
+		/* translators: 1: names, comma separated, 2: last name */
+		$who  = '<strong>' . ( [] === $names ? $last : sprintf( esc_html__( '%1$s and %2$s', 'riviantrackr-requests' ), implode( ', ', $names ), $last ) ) . '</strong>';
+		$tail = [];
+		if ( $others > 0 ) {
+			/* translators: %d: members */
+			$tail[] = esc_html( sprintf( _n( '%d other member', '%d other members', $others, 'riviantrackr-requests' ), $others ) );
+		}
+		if ( $outside > 0 ) {
+			/* translators: %d: votes from outside the site */
+			$tail[] = esc_html( sprintf( _n( '%d owner on X and Threads', '%d owners on X and Threads', $outside, 'riviantrackr-requests' ), $outside ) );
+		}
+		if ( [] === $tail ) {
+			/* translators: %s: names */
+			return sprintf( esc_html__( '%s voted for this.', 'riviantrackr-requests' ), $who );
+		}
+		/* translators: 1: names, 2: who else voted */
+		return sprintf( esc_html__( '%1$s voted for this, with %2$s.', 'riviantrackr-requests' ), $who, implode( ' ' . esc_html__( 'and', 'riviantrackr-requests' ) . ' ', $tail ) );
 	}
 
 	/** @return int[] Members who voted for a request. */

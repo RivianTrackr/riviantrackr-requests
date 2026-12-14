@@ -1533,3 +1533,44 @@ html:has(.rtr-dialog[open]) {
 		flex: 1;
 	}
 }
+
+/* Request page: a few members who voted, by first name, then everyone else as counts. */
+.rtr-voters {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 20px 0 0;
+}
+
+.rtr-voters__faces {
+	display: flex;
+	flex-shrink: 0;
+	padding-left: 6px;
+}
+
+.rtr-voters__faces span {
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	margin-left: -6px;
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px var(--rtc-page, var(--rtr-deep));
+	background: color-mix(in srgb, var(--rtr-gold) 18%, var(--rtr-card));
+	color: var(--rtr-accent-text);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.rtr-voters__text {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--rtr-text-2);
+}
+
+.rtr-voters__text strong {
+	font-weight: 600;
+	color: var(--rtr-heading);
+}

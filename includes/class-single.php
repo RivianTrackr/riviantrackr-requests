@@ -105,8 +105,20 @@ final class Single {
 			<?php endif; ?>
 
 			<div class="rtr-single__body"><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered post content. ?></div>
-			<?php $outside = Votes::outside( $id ); ?>
-			<?php if ( $outside > 0 ) : ?>
+			<?php
+			$outside = Votes::outside( $id );
+			$named   = Votes::named( $id );
+			?>
+			<?php if ( [] !== $named ) : ?>
+				<div class="rtr-voters">
+					<div class="rtr-voters__faces" aria-hidden="true">
+						<?php foreach ( $named as $name ) : ?>
+							<span><?php echo esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ); ?></span>
+						<?php endforeach; ?>
+					</div>
+					<p class="rtr-voters__text"><?php echo Votes::sentence( $named, max( 0, Votes::members( $id ) - count( $named ) ), $outside ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside. ?></p>
+				</div>
+			<?php elseif ( $outside > 0 ) : ?>
 				<?php /* translators: %d: votes counted from outside the site */ ?>
 				<p class="rtr-small rtr-outside"><?php echo esc_html( sprintf( _n( 'Includes %d vote from an owner who asked for this on X and Threads.', 'Includes %d votes from owners who asked for this on X and Threads.', $outside, 'riviantrackr-requests' ), $outside ) ); ?></p>
 			<?php endif; ?>

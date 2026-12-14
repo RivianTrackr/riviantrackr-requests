@@ -66,6 +66,7 @@ final class AccountTab {
 		$voted      = array_values( array_diff( Votes::mine( $user->ID ), $posted_ids ) );
 		$voted      = array_values( array_filter( $voted, static fn( int $id ): bool => 'publish' === get_post_status( $id ) ) );
 		$email_on   = ! get_user_meta( $user->ID, Notifier::OPT_OUT_META, true );
+		$name_on    = ! get_user_meta( $user->ID, Votes::HIDE_NAME_META, true );
 
 		ob_start();
 		?>
@@ -93,6 +94,21 @@ final class AccountTab {
 			<label class="rtpk-garage__check rtr-acct-check">
 				<input type="checkbox" name="email_on" value="1"<?php checked( $email_on ); ?>>
 				<span><?php esc_html_e( 'Email me when something I posted or voted for ships', 'riviantrackr-requests' ); ?></span>
+			</label>
+			<div class="rtpk-account__actions">
+				<button type="submit" class="rtpk-btn rtpk-btn--primary"><?php esc_html_e( 'Save', 'riviantrackr-requests' ); ?></button>
+			</div>
+		</form>
+
+		<form class="rtpk-account__block rtr-acct-section rtr-acct-email" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="rtr_email_pref">
+			<input type="hidden" name="pref" value="name">
+			<?php wp_nonce_field( 'rtr_email_pref' ); ?>
+			<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Your name on requests', 'riviantrackr-requests' ); ?></h4>
+			<p class="rtpk-account__desc"><?php esc_html_e( 'A request page names a few of the members who voted for it most recently, by first name. Turn this off and your vote still counts, without your name.', 'riviantrackr-requests' ); ?></p>
+			<label class="rtpk-garage__check rtr-acct-check">
+				<input type="checkbox" name="name_on" value="1"<?php checked( $name_on ); ?>>
+				<span><?php esc_html_e( 'Show my first name on requests I vote for', 'riviantrackr-requests' ); ?></span>
 			</label>
 			<div class="rtpk-account__actions">
 				<button type="submit" class="rtpk-btn rtpk-btn--primary"><?php esc_html_e( 'Save', 'riviantrackr-requests' ); ?></button>
@@ -151,7 +167,20 @@ final class AccountTab {
 			wp_die( esc_html__( 'Sign in first.', 'riviantrackr-requests' ), 403 );
 		}
 		$user_id = get_current_user_id();
-		if ( empty( $_POST['email_on'] ) ) {
+		if ( 'name' === sanitize_key( wp_unslash( $_POST['pref'] ?? '' ) ) ) {
+			// Purge the pages that name them now or will once this is saved.
+			$voted  = Votes::mine( $user_id );
+			$shown  = static fn(): array => array_filter( $voted, static fn( int $id ): bool => isset( Votes::named( $id )[ $user_id ] ) );
+			$before = $shown();
+			if ( empty( $_POST['name_on'] ) ) {
+				update_user_meta( $user_id, Votes::HIDE_NAME_META, 1 );
+			} else {
+				delete_user_meta( $user_id, Votes::HIDE_NAME_META );
+			}
+			foreach ( array_unique( array_merge( $before, $shown() ) ) as $id ) {
+				Cache::purge_post( (int) $id );
+			}
+		} elseif ( empty( $_POST['email_on'] ) ) {
 			update_user_meta( $user_id, Notifier::OPT_OUT_META, 1 );
 		} else {
 			delete_user_meta( $user_id, Notifier::OPT_OUT_META );

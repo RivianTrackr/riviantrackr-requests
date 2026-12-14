@@ -6,6 +6,7 @@ use RivianTrackr\Requests\Admin;
 use RivianTrackr\Requests\Notifier;
 use RivianTrackr\Requests\RateLimit;
 use RivianTrackr\Requests\ReleaseCheck;
+use RivianTrackr\Requests\Votes;
 use RivianTrackr\Requests\Requests;
 use RivianTrackr\Requests\Rest;
 use RivianTrackr\Requests\WhatsNew;
@@ -134,5 +135,14 @@ final class RequestsTest extends TestCase {
 		$this->assertNotEmpty( $releases[0]['items'] );
 		$parsed = WhatsNew::parse( "# Notes\n\n## 1.2.0 - 2027-01-02\n\n- **Lead.** Detail\n  continues.\n- Plain\n" );
 		$this->assertSame( [ [ 'lead' => 'Lead.', 'detail' => 'Detail continues.' ], [ 'lead' => 'Plain', 'detail' => '' ] ], $parsed[0]['items'] );
+	}
+
+	public function test_voter_sentence(): void {
+		$this->assertSame( '', Votes::sentence( [], 4, 2 ) );
+		$this->assertSame( '<strong>Dana</strong> voted for this.', Votes::sentence( [ 'Dana' ], 0, 0 ) );
+		$this->assertSame( '<strong>Dana and Marcus</strong> voted for this, with 1 other member.', Votes::sentence( [ 'Dana', 'Marcus' ], 1, 0 ) );
+		$this->assertSame( '<strong>Carmine, Dana and Marcus</strong> voted for this, with 8 other members and 11 owners on X and Threads.', Votes::sentence( [ 'Carmine', 'Dana', 'Marcus' ], 8, 11 ) );
+		$this->assertSame( '<strong>Dana</strong> voted for this, with 1 owner on X and Threads.', Votes::sentence( [ 'Dana' ], 0, 1 ) );
+		$this->assertSame( '<strong>&lt;b&gt;</strong> voted for this.', Votes::sentence( [ '<b>' ], 0, 0 ) );
 	}
 }
