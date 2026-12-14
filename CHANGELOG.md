@@ -3,6 +3,7 @@
 ## [1.1.0] - 2026-12-14
 
 ### Added
+- Planned tab on the board, between New and Shipped. It lists the requests marked Planned or In early access, newest first, matching the planned count in the header. They stay in Top and New too. On phones the tabs fit the board width.
 - Requests → Tidy up: Claude reads the open and held requests and suggests a clearer title and description for the ones that need it, keeping the owner's meaning and voice. Each suggestion shows the current text, with the new title and description to edit, then Apply or Skip. A skipped or tidied request isn't suggested again until its wording changes. The owner's original wording is kept on the request (`_rtr_original`), and Restore original on its edit screen puts it back. The scan runs from cron.
 - Vehicle filter on the board, after Bugs and Wishes: All vehicles (default), R1T, R1S or R2. Requests for every model show under each one. `?vehicle=R2` links straight to it.
 - Closed because: Hardware. The request page says "Closed. This board is for software, and this asks for a hardware change."
@@ -12,15 +13,6 @@
 ### Changed
 - A Planned (or sourced Shipped) request reads "Planned – your message" instead of "Planned, according to …". The source text is shown as written, followed by a Source link when there's a link. A link with no text shows its site name.
 - My account: the email setting is now Email updates, covering approved, closed and shipped.
-
-### Removed
-- The Closed tab added in 1.0.1. Closed and merged requests stay off the board; each keeps its own page, which says why it was closed. `?tab=closed` falls back to Top.
-
-## [1.0.1] - 2026-12-14
-
-### Added
-- Planned tab on the board, between New and Shipped. It lists the requests marked Planned or In early access, newest first, matching the planned count in the header. They stay in Top and New too. On phones the five tabs fit the board width.
-- Closed tab on the board, after Shipped. Each closed request says why in place of its details: what it was merged into, or the reason and the closed note.
 
 ## [1.0.0] - 2026-12-13
 
