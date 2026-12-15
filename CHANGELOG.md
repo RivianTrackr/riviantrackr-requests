@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.3.4] - 2026-12-15
+
+### Changed
+- **Admin in sentence case.** Insights table headers and the requests list footer drop the uppercase and tracking. Nothing visible to owners.
+
 ## [1.3.3] - 2026-12-15
 
 ### Changed
