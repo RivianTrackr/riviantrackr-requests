@@ -10,6 +10,8 @@
 	--rtr-deep: var(--rtc-deep, #121418);
 	--rtr-line: var(--rtc-line, #3a3e45);
 	--rtr-line-strong: var(--rtc-line-strong, #4e525a);
+	--rtr-control: var(--rtc-control-line, #6b6f77);
+	--rtr-focus: var(--rtc-focus, #fba919);
 	--rtr-heading: var(--rtc-heading, #f6f4f0);
 	--rtr-text: var(--rtc-text, #ece9e4);
 	--rtr-text-2: var(--rtc-text-2, #a6a39c);
@@ -28,6 +30,8 @@ html[data-rt-theme="light"] .rtr,
 html[data-rt-theme="light"] .rtr-dialog,
 html[data-rt-theme="light"] .rtr-link--comment {
 	--rtr-deep: var(--rtc-deep, #f6f5f2);
+	--rtr-control: var(--rtc-control-line, #8a857b);
+	--rtr-focus: var(--rtc-focus, #8a5800);
 	--rtr-green: var(--rtc-success, #157f3c);
 	--rtr-blue: var(--rtc-info, #1e5fb8);
 	--rtr-red: var(--rtc-error, #c4281c);
@@ -113,7 +117,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 .rtr .rtr-btn--ghost,
 .rtr-dialog .rtr-btn--ghost {
 	background: transparent;
-	border-color: var(--rtr-line-strong);
+	border-color: var(--rtr-control);
 	color: var(--rtr-heading);
 }
 
@@ -131,7 +135,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	width: 100%;
 	min-height: 44px;
 	padding: 10px 12px;
-	border: 1px solid var(--rtr-line-strong);
+	border: 1px solid var(--rtr-control);
 	border-radius: 8px;
 	background: var(--rtr-raised);
 	color: var(--rtr-text);
@@ -150,9 +154,9 @@ html[data-rt-theme="light"] .rtr-link--comment {
 }
 
 .rtr .rtr-field:focus {
-	outline: none;
-	border-color: var(--rtr-gold);
-	box-shadow: 0 0 0 3px color-mix(in srgb, var(--rtr-gold) 25%, transparent);
+	outline: 2px solid var(--rtr-focus);
+	outline-offset: 2px;
+	border-color: var(--rtr-focus);
 }
 
 .rtr button:focus-visible,
@@ -160,7 +164,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 .rtr-dialog button:focus-visible,
 .rtr-dialog a:focus-visible,
 .rtr-link--comment:focus-visible {
-	outline: 2px solid var(--rtr-gold);
+	outline: 2px solid var(--rtr-focus);
 	outline-offset: 2px;
 }
 
@@ -332,7 +336,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 }
 
 .rtr-vsel select:focus-visible {
-	outline: 2px solid var(--rtr-gold);
+	outline: 2px solid var(--rtr-focus);
 	outline-offset: 2px;
 }
 
@@ -610,7 +614,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	display: block;
 	min-width: 84px;
 	padding: 9px 18px;
-	border: 1px solid var(--rtr-line-strong);
+	border: 1px solid var(--rtr-control);
 	border-radius: 8px;
 	background: var(--rtr-raised);
 	text-align: center;
@@ -680,7 +684,7 @@ html[data-rt-theme="light"] .rtr-link--comment {
 }
 
 .rtr-pick__opts input:focus-visible + span {
-	outline: 2px solid var(--rtr-gold);
+	outline: 2px solid var(--rtr-focus);
 	outline-offset: 2px;
 }
 
@@ -1048,7 +1052,7 @@ a.rtr-acct-row:hover {
 }
 
 a.rtr-acct-row:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtr-focus, var(--rtc-focus, #fba919));
 	outline-offset: -2px;
 }
 
@@ -1156,7 +1160,7 @@ a.rtr-acct-row:focus-visible {
 }
 
 .rtr-acct-unfollow:focus-visible {
-	outline: 2px solid var(--rtpk-accent);
+	outline: 2px solid var(--rtr-focus, var(--rtc-focus, #fba919));
 	outline-offset: 2px;
 }
 
@@ -1369,7 +1373,7 @@ a.rtr-acct-row:focus-visible {
 
 .rtr-sheet__close:focus-visible,
 .rtr-sheet__more a:focus-visible {
-	outline: 2px solid var(--rtr-gold);
+	outline: 2px solid var(--rtr-focus);
 	outline-offset: 2px;
 }
 
@@ -1723,7 +1727,7 @@ html:has(.rtr-dialog[open]) {
 
 .rtr-pick.rtr-pick--list .rtr-pick__opts span {
 	padding: 10px 14px;
-	border: 1px solid var(--rtr-line-strong);
+	border: 1px solid var(--rtr-control);
 	border-radius: 8px;
 	background: transparent;
 	text-align: left;
@@ -1787,7 +1791,7 @@ html:has(.rtr-dialog[open]) {
 	gap: 8px;
 	min-height: 40px;
 	padding: 8px 16px;
-	border: 1px solid var(--rtr-line-strong);
+	border: 1px solid var(--rtr-control);
 	border-radius: 20px;
 	background: transparent;
 	color: var(--rtr-text);

@@ -3,6 +3,7 @@
 ## [1.3.3] - 2026-12-15
 
 ### Changed
+- **Clearer fields and focus.** Text fields, the outline buttons and the option chips in the post form use the site's control border (`--rtc-control-line`, 3:1 in both modes), and focus rings use `--rtc-focus`: brass in light, gold in dark. A focused field gets a 2px ring instead of the gold glow.
 - **Colors come from the site.** Every color reads the site's `--rtc-*` token, with the dark value as fallback, so a palette change on riviantrackr.com reaches the board without a plugin release. The light block only keeps the tokens the site may not have yet (deep, green, blue, red).
 - **40px tap areas on phones.** The status tabs, the Bugs/Wishes chips, the vehicle picker, the similar-request buttons and Unfollow are 40px tall at 600px and below (were 36px).
 - **No text under 12px.** The "votes" label in the account tab was 11px.

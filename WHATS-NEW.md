@@ -5,6 +5,7 @@ The changes readers can see on the board, newest first, in plain language.
 ## 1.3.3 - 2026-12-15
 
 - **Easier to tap on phones.** The tabs and filters at the top of the board are a little taller.
+- **Easier to see where to type.** Form fields have a clearer edge, and the field you are typing in is outlined.
 
 ## 1.3.1 - 2026-12-15
 
