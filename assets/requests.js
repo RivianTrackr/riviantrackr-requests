@@ -264,28 +264,9 @@
 	const wnLink = $('[data-rtr-wn]');
 	const wnDialog = document.querySelector('[data-rtr-wn-dialog]');
 	if (wnLink && wnDialog && typeof wnDialog.showModal === 'function') {
-		const SEEN_KEY = 'rtr_seen_version';
-		const latest = wnLink.dataset.version || '';
-		const seen = () => {
-			try {
-				return window.localStorage.getItem(SEEN_KEY) || '';
-			} catch (err) {
-				return '';
-			}
-		};
-		const paintDot = () => {
-			$('.rtr-wn-dot', wnLink).hidden = !latest || latest === seen();
-		};
-		paintDot();
 		wnLink.addEventListener('click', (e) => {
 			e.preventDefault();
 			wnDialog.showModal();
-			try {
-				window.localStorage.setItem(SEEN_KEY, latest);
-			} catch (err) {
-				// Private mode: the dot shows every visit.
-			}
-			paintDot();
 		});
 	}
 
