@@ -866,7 +866,7 @@ final class Admin {
 		$ours = PostType::TYPE === ( get_current_screen()->post_type ?? '' );
 		$list = 'edit.php' === $hook && $ours;
 		$edit = in_array( $hook, [ 'post.php', 'post-new.php' ], true ) && $ours;
-		if ( ! $list && ! $edit && ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) && ! str_ends_with( $hook, '_page_rtr-duplicates' ) && ! str_ends_with( $hook, '_page_rtr-tidy' ) ) {
+		if ( ! $list && ! $edit && ! str_ends_with( $hook, '_page_rtr-settings' ) && ! str_ends_with( $hook, '_page_rtr-matches' ) && ! str_ends_with( $hook, '_page_rtr-duplicates' ) && ! str_ends_with( $hook, '_page_rtr-tidy' ) && ! str_ends_with( $hook, '_page_rtr-insights' ) ) {
 			return;
 		}
 		if ( $edit ) {
