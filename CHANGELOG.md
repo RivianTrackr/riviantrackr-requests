@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.3.1] - 2026-12-15
+
+### Changed
+- **New share card.** The 1200×630 image for links on X and Threads now looks like a row on the board: the vote box (gold chevron, count, "votes") on the left, the title on the right at 64px (or 50px over three lines), the RivianTrackr logo and "Owner requests" above, the status in brass and riviantrackr.com/requests below. Full-bleed paper, no inner card or pill. Drawn at 2× and scaled down for smooth corners. Logo in `assets/card-logo.png`. Every card is redrawn on its next share.
+
 ## [1.3.0] - 2026-12-15
 
 ### Added
