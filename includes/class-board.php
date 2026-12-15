@@ -176,7 +176,7 @@ final class Board {
 				<button type="button" data-label="<?php esc_attr_e( 'Show %d more', 'riviantrackr-requests' ); ?>"><?php esc_html_e( 'Show more', 'riviantrackr-requests' ); ?></button>
 			</div>
 			<p class="rtr-empty" data-rtr-empty<?php echo [] === $posts ? '' : ' hidden'; ?>>
-				<span data-rtr-empty-for="open"><?php esc_html_e( 'Nothing here yet. Be the first to post one.', 'riviantrackr-requests' ); ?></span>
+				<span data-rtr-empty-for="open"><?php esc_html_e( 'No requests match.', 'riviantrackr-requests' ); ?></span>
 				<span data-rtr-empty-for="shipped" hidden><?php esc_html_e( 'Nothing has shipped yet. Requests show here once a release brings them.', 'riviantrackr-requests' ); ?></span>
 				<span data-rtr-empty-for="trending" hidden><?php esc_html_e( 'Nothing has picked up votes lately.', 'riviantrackr-requests' ); ?></span>
 				<span data-rtr-empty-for="planned" hidden><?php esc_html_e( 'Nothing is planned yet. Requests show here once Rivian says they’re coming.', 'riviantrackr-requests' ); ?></span>
@@ -184,7 +184,7 @@ final class Board {
 
 			<div class="rtr-foot">
 				<span><?php esc_html_e( 'Not affiliated with Rivian. Planned shows its source when we have one.', 'riviantrackr-requests' ); ?></span>
-				<a href="<?php echo esc_url( $this->settings->whats_new_url() ); ?>" data-rtr-wn data-version="<?php echo esc_attr( WhatsNew::latest_version() ); ?>"><?php esc_html_e( 'What’s new', 'riviantrackr-requests' ); ?><span class="rtr-wn-dot" hidden><span class="rtr-sr"><?php esc_html_e( 'New updates', 'riviantrackr-requests' ); ?></span></span></a>
+				<a href="<?php echo esc_url( $this->settings->whats_new_url() ); ?>" data-rtr-wn><?php esc_html_e( 'What’s new', 'riviantrackr-requests' ); ?></a>
 			</div>
 
 			</div>
