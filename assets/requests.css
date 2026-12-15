@@ -1,24 +1,25 @@
-/* Owner requests. Dark ("ink & brass") tokens first, light ("paper and ink")
-   under html[data-rt-theme="light"], which riviantrackr.com sets before paint. */
+/* Owner requests. Colors come from the site's --rtc-* tokens (riviantrackr.com
+   sets them for light and dark before paint), with the dark value as fallback.
+   The light block only covers tokens the site may not have yet. */
 
 .rtr,
 .rtr-dialog,
 .rtr-link--comment {
-	--rtr-card: #16191e;
-	--rtr-raised: #1f2228;
-	--rtr-deep: #121418;
-	--rtr-line: #3a3e45;
-	--rtr-line-strong: #4e525a;
-	--rtr-heading: #f6f4f0;
-	--rtr-text: #ece9e4;
-	--rtr-text-2: #a6a39c;
-	--rtr-muted: #8f8c85;
-	--rtr-gold: #fba919;
-	--rtr-on-gold: #15130e;
-	--rtr-accent-text: #fba919;
-	--rtr-green: #4ade80;
-	--rtr-blue: #60a5fa;
-	--rtr-red: #ef4444;
+	--rtr-card: var(--rtc-card, #16191e);
+	--rtr-raised: var(--rtc-raised, #1f2228);
+	--rtr-deep: var(--rtc-deep, #121418);
+	--rtr-line: var(--rtc-line, #3a3e45);
+	--rtr-line-strong: var(--rtc-line-strong, #4e525a);
+	--rtr-heading: var(--rtc-heading, #f6f4f0);
+	--rtr-text: var(--rtc-text, #ece9e4);
+	--rtr-text-2: var(--rtc-text-2, #a6a39c);
+	--rtr-muted: var(--rtc-muted, #8f8c85);
+	--rtr-gold: var(--rtc-gold, #fba919);
+	--rtr-on-gold: var(--rtc-on-gold, #15130e);
+	--rtr-accent-text: var(--rtc-accent-text, #fba919);
+	--rtr-green: var(--rtc-success, #4ade80);
+	--rtr-blue: var(--rtc-info, #60a5fa);
+	--rtr-red: var(--rtc-error, #ef4444);
 	--rtr-tint: color-mix(in srgb, #fba919 12%, var(--rtr-card));
 	--rtr-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
 }
@@ -26,19 +27,10 @@
 html[data-rt-theme="light"] .rtr,
 html[data-rt-theme="light"] .rtr-dialog,
 html[data-rt-theme="light"] .rtr-link--comment {
-	--rtr-card: #ffffff;
-	--rtr-raised: #eeece7;
-	--rtr-deep: #f6f5f2;
-	--rtr-line: #e3e0d9;
-	--rtr-line-strong: #cdc9c1;
-	--rtr-heading: #121316;
-	--rtr-text: #1a1c20;
-	--rtr-text-2: #53565c;
-	--rtr-muted: #686b71;
-	--rtr-accent-text: #8a5800;
-	--rtr-green: #157f3c;
-	--rtr-blue: #1e5fb8;
-	--rtr-red: #c4281c;
+	--rtr-deep: var(--rtc-deep, #f6f5f2);
+	--rtr-green: var(--rtc-success, #157f3c);
+	--rtr-blue: var(--rtc-info, #1e5fb8);
+	--rtr-red: var(--rtc-error, #c4281c);
 }
 
 .rtr {
@@ -1077,7 +1069,7 @@ a.rtr-acct-row:focus-visible {
 }
 
 .rtr-acct-row__votes span {
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 500;
 }
 
@@ -1648,6 +1640,16 @@ html:has(.rtr-dialog[open]) {
 	.rtr-seg {
 		display: flex;
 		width: 100%;
+	}
+
+	/* Every chip, segment and small button is a 40px tap area on phones. */
+	.rtr-seg button,
+	.rtr-chips button,
+	.rtr-vsel select,
+	.rtr-sim__row .rtr-btn,
+	.rtr-sim__foot .rtr-btn,
+	.rtr-acct-unfollow {
+		min-height: 40px;
 	}
 
 	.rtr-seg button {
