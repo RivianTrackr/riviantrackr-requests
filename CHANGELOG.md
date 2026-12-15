@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.2] - 2026-12-15
+
+### Changed
+- **No gold dot on "What's new".** The footer link is plain text now and no longer tracks the last version seen.
+- **Plainer empty board.** With no requests in view, the board says "No requests match." instead of "Nothing here yet. Be the first to post one."
+
 ## [1.3.1] - 2026-12-15
 
 ### Changed
