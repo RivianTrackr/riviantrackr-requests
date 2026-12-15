@@ -1511,3 +1511,136 @@ body.post-type-rt_request.post-new-php .postbox .handle-actions .toggle-indicato
 .rtra-report-who {
 	color: var(--rtra-text-muted);
 }
+
+/* ── Insights ── */
+.rtra-insights {
+	max-width: 1100px;
+}
+
+.rtra-stat__note {
+	font-size: 13px;
+	color: var(--rtra-text-secondary);
+}
+
+.rtra-grid-2,
+.rtra-grid-3 {
+	display: grid;
+	gap: 0 20px;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.rtra-grid-3 {
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.rtra-table--compact {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.rtra-table--compact td,
+.rtra-table--compact th {
+	padding: 10px 20px;
+}
+
+.rtra-table .rtra-num {
+	text-align: right;
+	white-space: nowrap;
+	font-family: var(--rtra-font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+.rtra-muted {
+	margin-left: 6px;
+	color: var(--rtra-text-muted);
+	font-family: var(--rtra-font);
+	font-size: 12px;
+}
+
+.rtra-chart-wrap {
+	padding: 16px 24px 12px;
+}
+
+.rtra-chart {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.rtra-chart__base {
+	stroke: var(--rtra-border-strong);
+	stroke-width: 1;
+}
+
+.rtra-chart__hit {
+	fill: transparent;
+}
+
+.rtra-chart__day:hover .rtra-chart__hit {
+	fill: var(--rtra-bg-light);
+}
+
+.rtra-chart__bar {
+	fill: var(--rtra-action);
+}
+
+.rtra-chart__day:hover .rtra-chart__bar {
+	fill: var(--rtra-action-text);
+}
+
+.rtra-chart__value {
+	fill: var(--rtra-text);
+	font: 600 12px var(--rtra-font-mono);
+}
+
+.rtra-chart__axis {
+	fill: var(--rtra-text-muted);
+	font: 500 11px var(--rtra-font);
+}
+
+.rtra-hbars {
+	display: grid;
+	gap: 10px;
+	padding: 18px 24px 20px;
+}
+
+.rtra-hbar {
+	display: grid;
+	grid-template-columns: 80px 1fr 96px;
+	align-items: center;
+	gap: 12px;
+	font-size: 13px;
+}
+
+.rtra-hbar__label {
+	color: var(--rtra-text-secondary);
+}
+
+.rtra-hbar__track {
+	height: 10px;
+	border-radius: 9999px;
+	background: var(--rtra-bg-light);
+	overflow: hidden;
+}
+
+.rtra-hbar__fill {
+	display: block;
+	height: 100%;
+	border-radius: 9999px;
+	background: var(--rtra-action);
+}
+
+.rtra-hbar__value {
+	font-family: var(--rtra-font-mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--rtra-text);
+}
+
+.rtra-insights .rtra-stats {
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.rtra-insights .rtra-stat {
+	padding: 14px 16px;
+}

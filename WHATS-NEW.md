@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.3.0 - 2026-12-15
+
+- **Bug fixes and improvements.**
+
 ## 1.2.2 - 2026-12-14
 
 - **Your votes on My account.** The Overview shows how many requests you voted for, and your latest votes and posts show under Recent activity.

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.3.0] - 2026-12-15
+
+### Added
+- **Insights** (Owner requests → Insights, editors and admins): total votes (with X and Threads votes), members who voted and how many are new this week, votes per voter (average and median), votes this week against the week before, requests and votes per request, members who posted, follows. A votes-per-day chart (from the first vote, 7 to 30 days), Top 5, Bottom 5 (open requests with the fewest votes), Biggest growth (member votes in the last 7 days against the 7 before), Most active voters, a votes-per-voter breakdown, and requests and votes by status, type and model. Published requests only, cached for 10 minutes and cleared when a request is saved or changes status.
+
 ## [1.2.3] - 2026-12-14
 
 ### Changed
