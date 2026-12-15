@@ -34,7 +34,7 @@ final class PostType {
 				'labels'          => [
 					'name'               => __( 'Owner requests', 'riviantrackr-requests' ),
 					'singular_name'      => __( 'Request', 'riviantrackr-requests' ),
-					'menu_name'          => __( 'Owner requests', 'riviantrackr-requests' ),
+					'menu_name'          => __( 'Requests', 'riviantrackr-requests' ),
 					'all_items'          => __( 'All requests', 'riviantrackr-requests' ),
 					'add_new_item'       => __( 'Add request', 'riviantrackr-requests' ),
 					'edit_item'          => __( 'Edit request', 'riviantrackr-requests' ),
