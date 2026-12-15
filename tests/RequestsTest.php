@@ -164,6 +164,17 @@ final class RequestsTest extends TestCase {
 		$this->assertSame( Requests::OFFICIAL_MAX, mb_strlen( Requests::clean_official( str_repeat( 'a', 900 ) ) ) );
 	}
 
+	public function test_insights_helpers(): void {
+		$this->assertSame( 0.0, \RivianTrackr\Requests\Insights::median( [] ) );
+		$this->assertSame( 3.0, \RivianTrackr\Requests\Insights::median( [ 5, 1, 3 ] ) );
+		$this->assertSame( 2.5, \RivianTrackr\Requests\Insights::median( [ 4, 1, 2, 3 ] ) );
+		$this->assertSame( [ '1' => 2, '2–5' => 1, '6–10' => 0, '11–25' => 1, '26+' => 1 ], \RivianTrackr\Requests\Insights::buckets( [ 1, 1, 4, 12, 40 ] ) );
+		$this->assertNull( \RivianTrackr\Requests\Insights::change( 5, 0 ) );
+		$this->assertSame( 50, \RivianTrackr\Requests\Insights::change( 15, 10 ) );
+		$this->assertSame( -40, \RivianTrackr\Requests\Insights::change( 6, 10 ) );
+		$this->assertSame( [ '2026-12-13' => 0, '2026-12-14' => 7, '2026-12-15' => 0 ], \RivianTrackr\Requests\Insights::fill_days( [ '2026-12-14' => 7, '2026-11-01' => 3 ], '2026-12-15', 3 ) );
+	}
+
 	public function test_report_reasons(): void {
 		$this->assertSame( 'duplicate', Requests::report_reason( 'duplicate', 'request' ) );
 		$this->assertSame( '', Requests::report_reason( 'duplicate', 'comment' ) );

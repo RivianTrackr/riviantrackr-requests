@@ -43,6 +43,7 @@ final class Plugin {
 
 		if ( is_admin() ) {
 			( new Admin( $settings ) )->register_hooks();
+			( new Insights() )->register_hooks();
 		}
 	}
 }
