@@ -1309,17 +1309,6 @@ a.rtr-acct-row:focus-visible {
 	color: var(--rtr-muted);
 }
 
-/* The footer link gets a dot while the newest release is unopened in this browser. */
-.rtr-wn-dot {
-	display: inline-block;
-	width: 8px;
-	height: 8px;
-	margin-left: 6px;
-	border-radius: 50%;
-	background: var(--rtr-gold);
-	vertical-align: 1px;
-}
-
 .rtr-sr {
 	position: absolute;
 	width: 1px;
