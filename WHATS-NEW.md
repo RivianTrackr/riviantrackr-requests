@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.3.1 - 2026-12-15
+
+- **A new look for shared links.** When you share a request on X, Threads or in a message, the preview looks like the request on the board, with its votes, title and status.
+
 ## 1.3.0 - 2026-12-15
 
 - **Bug fixes and improvements.**
