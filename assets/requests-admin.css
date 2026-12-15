@@ -425,8 +425,6 @@ body.post-type-rt_request.post-new-php {
 	text-align: left;
 	font-size: 12px;
 	font-weight: 600;
-	letter-spacing: 0.5px;
-	text-transform: uppercase;
 	color: var(--rtra-text-secondary);
 }
 
@@ -694,8 +692,6 @@ body.post-type-rt_request.edit-php .wp-list-table tfoot td {
 	color: var(--rtra-text-muted);
 	font-size: 12px;
 	font-weight: 600;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
 	white-space: nowrap;
 }
 
