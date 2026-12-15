@@ -355,10 +355,8 @@ body.post-type-rt_request.post-new-php {
 }
 
 .rtra-stat__label {
-	font-size: 12px;
+	font-size: 13px;
 	font-weight: 600;
-	letter-spacing: 0.3px;
-	text-transform: uppercase;
 	color: var(--rtra-text-muted);
 }
 
@@ -425,7 +423,7 @@ body.post-type-rt_request.post-new-php {
 	padding: 10px 24px;
 	background: var(--rtra-bg-light);
 	text-align: left;
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
