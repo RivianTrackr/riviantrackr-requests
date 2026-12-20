@@ -186,6 +186,41 @@ final class Requests {
 		return trim( mb_substr( trim( $text ), 0, self::OFFICIAL_MAX ) );
 	}
 
+	/**
+	 * The reply as escaped HTML with its http and https addresses as links, before paragraphs. Pure.
+	 * Links to $site_host (with or without www.) open in the same tab, others in a new one.
+	 */
+	public static function official_html( string $text, string $site_host ): string {
+		$site  = self::bare_host( $site_host );
+		$parts = preg_split( '~(https?://[^\s<>"\']+)~i', $text, -1, PREG_SPLIT_DELIM_CAPTURE );
+		$html  = '';
+		foreach ( (array) $parts as $i => $part ) {
+			if ( 0 === $i % 2 ) {
+				$html .= esc_html( $part );
+				continue;
+			}
+			$url  = rtrim( $part, '.,;:!?\'"' );
+			$tail = substr( $part, strlen( $url ) );
+			while ( str_ends_with( $url, ')' ) && substr_count( $url, '(' ) < substr_count( $url, ')' ) ) {
+				$url  = substr( $url, 0, -1 );
+				$tail = ')' . $tail;
+			}
+			$host = self::bare_host( (string) parse_url( $url, PHP_URL_HOST ) );
+			if ( '' === $host ) {
+				$html .= esc_html( $part );
+				continue;
+			}
+			$attrs = ( '' !== $site && $host === $site ) ? '' : ' target="_blank" rel="noopener"';
+			$html .= '<a href="' . esc_attr( $url ) . '"' . $attrs . '>' . esc_html( $url ) . '</a>' . esc_html( $tail );
+		}
+		return $html;
+	}
+
+	private static function bare_host( string $host ): string {
+		$host = strtolower( $host );
+		return str_starts_with( $host, 'www.' ) ? substr( $host, 4 ) : $host;
+	}
+
 	public static function set_official( int $id, string $text ): void {
 		$text = self::clean_official( $text );
 		'' !== $text ? update_post_meta( $id, self::META_OFFICIAL, $text ) : delete_post_meta( $id, self::META_OFFICIAL );

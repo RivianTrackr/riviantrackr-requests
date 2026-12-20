@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.3.5 - 2026-12-19
+
+- **Links in our replies.** When a note from RivianTrackr mentions an article or page, you can tap straight through to it.
+
 ## 1.3.3 - 2026-12-15
 
 - **Easier to tap on phones.** The tabs and filters at the top of the board are a little taller.

@@ -119,7 +119,7 @@ final class Single {
 			<?php if ( '' !== $official ) : ?>
 				<div class="rtr-official">
 					<span class="rtr-official__label"><?php esc_html_e( 'From RivianTrackr', 'riviantrackr-requests' ); ?></span>
-					<?php echo wpautop( esc_html( $official ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped, then paragraphs. ?>
+					<?php echo wpautop( Requests::official_html( $official, (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped with http(s) links, then paragraphs. ?>
 				</div>
 			<?php endif; ?>
 			<?php
