@@ -189,4 +189,37 @@ final class RequestsTest extends TestCase {
 		$this->assertSame( 'Duplicate (2)', Requests::report_summary( $list ) );
 		$this->assertSame( '', Requests::report_summary( '' ) );
 	}
+
+	public function test_official_html_links_addresses(): void {
+		$site = 'riviantrackr.com';
+		$this->assertSame(
+			'As seen <a href="https://riviantrackr.com/news/a/">https://riviantrackr.com/news/a/</a> but unclear.',
+			Requests::official_html( 'As seen https://riviantrackr.com/news/a/ but unclear.', $site )
+		);
+		$this->assertSame(
+			'See <a href="https://www.riviantrackr.com/x">https://www.riviantrackr.com/x</a>.',
+			Requests::official_html( 'See https://www.riviantrackr.com/x.', $site )
+		);
+		$this->assertSame(
+			'(<a href="https://rivian.com/r1s" target="_blank" rel="noopener">https://rivian.com/r1s</a>)',
+			Requests::official_html( '(https://rivian.com/r1s)', $site )
+		);
+		$this->assertSame(
+			'<a href="https://en.wikipedia.org/wiki/R1_(car)" target="_blank" rel="noopener">https://en.wikipedia.org/wiki/R1_(car)</a>',
+			Requests::official_html( 'https://en.wikipedia.org/wiki/R1_(car)', $site )
+		);
+		$this->assertSame(
+			'<a href="https://a.com/?x=1&amp;y=2" target="_blank" rel="noopener">https://a.com/?x=1&amp;y=2</a>',
+			Requests::official_html( 'https://a.com/?x=1&y=2', $site )
+		);
+	}
+
+	public function test_official_html_leaves_other_text_escaped(): void {
+		$this->assertSame( 'javascript:alert(1) &lt;b&gt;hi&lt;/b&gt;', Requests::official_html( 'javascript:alert(1) <b>hi</b>', 'riviantrackr.com' ) );
+		$this->assertSame( 'ftp://a.com and https:// alone', Requests::official_html( 'ftp://a.com and https:// alone', 'riviantrackr.com' ) );
+		$this->assertSame(
+			'<a href="https://a.com/" target="_blank" rel="noopener">https://a.com/</a>&quot;onmouseover=x',
+			Requests::official_html( 'https://a.com/"onmouseover=x', 'riviantrackr.com' )
+		);
+	}
 }

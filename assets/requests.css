@@ -1778,6 +1778,21 @@ html:has(.rtr-dialog[open]) {
 	margin-bottom: 0;
 }
 
+/* Links typed into the reply: the article link style, long addresses wrap. */
+.rtr-official a {
+	color: var(--rtr-heading);
+	font-weight: 500;
+	text-decoration: underline;
+	text-decoration-color: var(--rtr-gold);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+	overflow-wrap: anywhere;
+}
+
+.rtr-official a:hover {
+	color: var(--rtr-accent-text);
+}
+
 /* Follow, Edit and Report: outlined pills, Report on the right. */
 .rtr .rtr-single__foot {
 	flex-wrap: wrap;

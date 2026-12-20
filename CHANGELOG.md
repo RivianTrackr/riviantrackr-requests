@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.3.5] - 2026-12-19
+
+### Changed
+- **Links in the reply from RivianTrackr.** Web addresses (http and https only) typed into the "From RivianTrackr" note show as links in the article link style. riviantrackr.com links open in the same tab, others in a new tab with `rel="noopener"`. Trailing punctuation stays outside the link, and long addresses wrap. Everything else in the note is still escaped as plain text.
+
 ## [1.3.4] - 2026-12-15
 
 ### Changed
