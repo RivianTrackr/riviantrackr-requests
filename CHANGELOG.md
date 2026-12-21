@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.2] - 2026-12-21
+
+### Removed
+- **Owner requests in RivianTrackr Weekly.** The plugin no longer answers `riviantrackr_newsletter_requests` (`Digest` is gone), so the newsletter leaves out its "From the requests board" section, in new issues and on past issue pages. The summary email covers this now.
+
 ## [1.4.1] - 2026-12-21
 
 ### Changed

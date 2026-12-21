@@ -40,7 +40,7 @@ final class Requests {
 	public const META_OUTSIDE   = '_rtr_votes_outside';
 
 	public const META_CLOSED_NOTE = '_rtr_closed_note';
-	/** When a request first became Planned or In early access (Unix time), for the newsletter. */
+	/** When a request first became Planned or In early access (Unix time), for the history line. */
 	public const META_PLANNED_AT = '_rtr_planned_at';
 	/** When a request last reached each step: status => Unix time, for the history line. */
 	public const META_HISTORY = '_rtr_history';
