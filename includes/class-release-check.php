@@ -141,7 +141,11 @@ final class ReleaseCheck {
 		return is_array( $saved ) ? array_values( $saved ) : [];
 	}
 
-	/** Approve or skip one suggestion. Approving moves the request to this release's phase. */
+	/**
+	 * Approve or skip one suggestion. Approving moves the request to this
+	 * release's phase, or for an article, to Planned with the article as
+	 * its source (only while the request is still open).
+	 */
 	public static function decide( int $post_id, int $request_id, bool $approve ): void {
 		$all = self::suggestions( $post_id );
 		foreach ( $all as $i => $s ) {
@@ -149,9 +153,16 @@ final class ReleaseCheck {
 				continue;
 			}
 			$all[ $i ]['state'] = $approve ? 'approved' : 'skipped';
-			if ( $approve ) {
+			if ( ! $approve ) {
+				continue;
+			}
+			if ( get_post_meta( $post_id, '_rsu_is_update', true ) ) {
 				$phase = self::phase( $post_id );
 				Requests::set_status( $request_id, '' !== $phase ? $phase : 'early', $post_id );
+			} elseif ( 'open' === Requests::status( $request_id ) ) {
+				update_post_meta( $request_id, Requests::META_SRC_URL, (string) get_permalink( $post_id ) );
+				update_post_meta( $request_id, Requests::META_SRC_LABEL, (string) ( $s['label'] ?? '' ) );
+				Requests::set_status( $request_id, 'planned' );
 			}
 		}
 		update_post_meta( $post_id, self::META_SUGG, $all );

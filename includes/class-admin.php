@@ -898,7 +898,7 @@ final class Admin {
 	private static function pending_matches(): array {
 		$ids = get_posts(
 			[
-				'post_type'      => 'post',
+				'post_type'      => array_values( array_unique( array_merge( [ 'post' ], NewsCheck::post_types() ) ) ),
 				'post_status'    => 'publish',
 				'posts_per_page' => 50,
 				'fields'         => 'ids',
@@ -922,7 +922,7 @@ final class Admin {
 		<div class="wrap rtra-settings-wrap">
 			<div class="rtra-header">
 				<h1><?php esc_html_e( 'Release matches', 'riviantrackr-requests' ); ?></h1>
-				<p><?php esc_html_e( 'When an update post gets an Early access or Released date, Claude reads its notes against open requests and quotes the line it matched. Approve to move the request to In early access or Shipped for that release. Voters get an email when it ships.', 'riviantrackr-requests' ); ?></p>
+				<p><?php esc_html_e( 'When an update post gets an Early access or Released date, Claude reads its notes against open requests and quotes the line it matched. Approve to move the request to In early access or Shipped for that release. New articles are read once too: approve to mark the request Planned with the article as its source. Voters get an email the first time a request is planned or in early access, and when it ships.', 'riviantrackr-requests' ); ?></p>
 			</div>
 			<?php if ( [] === $pending ) : ?>
 				<div class="rtra-section"><p class="rtra-empty"><?php esc_html_e( 'Nothing waiting.', 'riviantrackr-requests' ); ?></p></div>
@@ -932,17 +932,17 @@ final class Admin {
 				<div class="rtra-section">
 					<div class="rtra-section-header">
 						<h2><a href="<?php echo esc_url( (string) get_edit_post_link( $uid ) ); ?>"><?php echo esc_html( get_the_title( $uid ) ); ?></a></h2>
-						<p><?php echo esc_html( 'shipped' === $phase ? __( 'Released', 'riviantrackr-requests' ) : __( 'Early access', 'riviantrackr-requests' ) ); ?></p>
+						<p><?php echo esc_html( 'shipped' === $phase ? __( 'Released', 'riviantrackr-requests' ) : ( 'early' === $phase ? __( 'Early access', 'riviantrackr-requests' ) : __( 'Article: approve to mark Planned', 'riviantrackr-requests' ) ) ); ?></p>
 					</div>
 					<table class="rtra-table">
-						<thead><tr><th><?php esc_html_e( 'Request', 'riviantrackr-requests' ); ?></th><th><?php esc_html_e( 'From the notes', 'riviantrackr-requests' ); ?></th><th><span class="screen-reader-text"><?php esc_html_e( 'Decision', 'riviantrackr-requests' ); ?></span></th></tr></thead>
+						<thead><tr><th><?php esc_html_e( 'Request', 'riviantrackr-requests' ); ?></th><th><?php echo esc_html( '' === $phase ? __( 'From the article', 'riviantrackr-requests' ) : __( 'From the notes', 'riviantrackr-requests' ) ); ?></th><th><span class="screen-reader-text"><?php esc_html_e( 'Decision', 'riviantrackr-requests' ); ?></span></th></tr></thead>
 						<tbody>
 						<?php foreach ( $items as $sug ) : ?>
 							<tr>
 								<td><a href="<?php echo esc_url( (string) get_permalink( (int) $sug['id'] ) ); ?>"><?php echo esc_html( get_the_title( (int) $sug['id'] ) ); ?></a>
 									<p class="rtra-field-description"><?php echo esc_html( Requests::status_label( Requests::status( (int) $sug['id'] ) ) . ' · ' . Requests::votes( (int) $sug['id'] ) . ' ' . __( 'votes', 'riviantrackr-requests' ) ); ?></p></td>
 								<td>“<?php echo esc_html( $sug['quote'] ); ?>”
-									<p class="rtra-field-description"><?php echo esc_html( $sug['reason'] ); ?></p></td>
+									<p class="rtra-field-description"><?php echo esc_html( $sug['reason'] . ( '' !== (string) ( $sug['label'] ?? '' ) ? ' ' . $sug['label'] . '.' : '' ) ); ?></p></td>
 								<td>
 									<?php foreach ( [ 'skip' => __( 'Skip', 'riviantrackr-requests' ), 'approve' => __( 'Approve', 'riviantrackr-requests' ) ] as $do => $label ) : ?>
 										<a class="button <?php echo 'approve' === $do ? 'rtra-btn--primary' : 'rtra-btn--secondary'; ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=rtr_decide&update=' . $uid . '&request=' . (int) $sug['id'] . '&do=' . $do ), 'rtr_decide_' . $uid . '_' . (int) $sug['id'] ) ); ?>"><?php echo esc_html( $label ); ?></a>

@@ -2,6 +2,11 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.4.0 - 2026-12-21
+
+- **Hear when it's planned.** When Rivian says a request you posted, voted for or follow is coming, you get an email with where they said it. You still get one more when it ships.
+- **See how far a request got.** Request pages show when it was planned, reached early access and shipped.
+
 ## 1.3.5 - 2026-12-19
 
 - **Links in our replies.** When a note from RivianTrackr mentions an article or page, you can tap straight through to it.

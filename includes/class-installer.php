@@ -26,6 +26,8 @@ final class Installer {
 
 	public static function deactivate(): void {
 		wp_clear_scheduled_hook( ReleaseCheck::EVENT );
+		wp_clear_scheduled_hook( NewsCheck::EVENT );
+		wp_clear_scheduled_hook( Notifier::PLANNED_EVENT );
 		wp_clear_scheduled_hook( Notifier::SHIPPED_EVENT );
 		wp_clear_scheduled_hook( Duplicates::DAILY_EVENT );
 		flush_rewrite_rules();

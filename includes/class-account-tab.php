@@ -124,7 +124,7 @@ final class AccountTab {
 		$items[] = [
 			'id'    => 'requests',
 			'label' => __( 'Owner requests', 'riviantrackr-requests' ),
-			'desc'  => __( 'When a request you posted, voted for or follow is approved, closed or ships.', 'riviantrackr-requests' ),
+			'desc'  => __( 'When a request you posted, voted for or follow is approved, closed, planned or ships.', 'riviantrackr-requests' ),
 			'on'    => ! get_user_meta( $user->ID, Notifier::OPT_OUT_META, true ),
 			'set'   => [ self::class, 'set_email' ],
 			'order' => 20,
@@ -231,7 +231,7 @@ final class AccountTab {
 			<input type="hidden" name="action" value="rtr_email_pref">
 			<?php wp_nonce_field( 'rtr_email_pref' ); ?>
 			<h4 class="rtpk-account__subtitle"><?php esc_html_e( 'Email updates', 'riviantrackr-requests' ); ?></h4>
-			<p class="rtpk-account__desc"><?php esc_html_e( 'When a request you posted is approved or closed, and when one you posted, voted for or follow ships. Nothing else.', 'riviantrackr-requests' ); ?></p>
+			<p class="rtpk-account__desc"><?php esc_html_e( 'When a request you posted is approved or closed, and when one you posted, voted for or follow is planned or ships. Nothing else.', 'riviantrackr-requests' ); ?></p>
 			<label class="rtpk-garage__check rtr-acct-check">
 				<input type="checkbox" name="email_on" value="1"<?php checked( $email_on ); ?>>
 				<span><?php esc_html_e( 'Email me about requests I posted, voted for or follow', 'riviantrackr-requests' ); ?></span>
