@@ -60,39 +60,54 @@ final class SummaryTest extends TestCase {
 		];
 		$weekly = Summary::sections( $found, 'weekly', 'https://riviantrackr.test/requests/' );
 		$this->assertSame( [ 'shipped', 'planned', 'new' ], array_keys( $weekly ) );
-		$this->assertSame( 'Shipped in 2026.46', $weekly['shipped']['title'] );
-		$this->assertSame( [ 'Dog & cat mode', '1 vote' ], [ $weekly['shipped']['rows'][0]['title'], $weekly['shipped']['rows'][0]['meta'] ] );
-		$this->assertSame( 'Coming in Q1, per Wassym Bensaid · 87 votes', $weekly['planned']['rows'][0]['meta'] );
+		$this->assertSame( [ 'Shipped', 'Out now in software 2026.46.' ], [ $weekly['shipped']['title'], $weekly['shipped']['note'] ] );
+		$this->assertSame( 'Dog & cat mode', $weekly['shipped']['rows'][0]['title'] );
+		$this->assertSame( [ '', '' ], [ $weekly['shipped']['rows'][0]['line'], $weekly['shipped']['rows'][0]['votes'] ] );
+		$this->assertSame( 'Rivian says this is coming.', $weekly['planned']['note'] );
+		$this->assertSame( 'Coming in Q1, per Wassym Bensaid.', $weekly['planned']['rows'][0]['line'] );
+		$this->assertSame( '', $weekly['planned']['rows'][0]['votes'], 'votes only where they help people decide' );
 		$this->assertCount( 3, $weekly['new']['rows'] );
-		$this->assertSame( 'Top new requests', $weekly['new']['title'] );
-		$this->assertSame( 'Wish · R2 · 5 votes', $weekly['new']['rows'][1]['meta'] );
-		$this->assertSame( 'See all 4 new requests', $weekly['new']['more'] );
-		$this->assertSame( 'https://riviantrackr.test/requests/?tab=new', $weekly['new']['more_url'] );
+		$this->assertSame( 'The 3 with the most votes.', $weekly['new']['note'] );
+		$this->assertSame( '5 votes', $weekly['new']['rows'][1]['votes'] );
+		$this->assertSame( '', $weekly['new']['more'], 'the button covers new requests' );
 
 		$daily = Summary::sections( $found, 'daily', 'https://riviantrackr.test/requests/' );
 		$this->assertCount( 4, $daily['new']['rows'] );
-		$this->assertSame( '', $daily['new']['more'] );
+		$this->assertSame( 'Vote for what you want Rivian to build.', $daily['new']['note'] );
 
 		$two = Summary::sections( [ 'shipped' => [ self::view( 'A', 2, [ 'version' => '2026.46' ] ), self::view( 'B', 1, [ 'version' => '2026.42' ] ) ] ], 'weekly', 'x' );
-		$this->assertSame( 'Shipped', $two['shipped']['title'], 'several releases go on the rows' );
-		$this->assertSame( '2026.42 · 1 vote', $two['shipped']['rows'][1]['meta'] );
+		$this->assertSame( 'Out now.', $two['shipped']['note'], 'several releases go on the rows' );
+		$this->assertSame( 'In software 2026.42', $two['shipped']['rows'][1]['line'] );
+
+		$many = Summary::sections( [ 'planned' => array_fill( 0, 6, self::view( 'A', 2 ) ) ], 'weekly', 'x' );
+		$this->assertSame( [ 'See 3 more planned requests', 'x?tab=planned' ], [ $many['planned']['more'], $many['planned']['more_url'] ] );
 	}
 
-	public function test_subject(): void {
-		$this->assertSame( '1 new request on the board', Summary::subject( [ 'new' => [ 'count' => 1 ] ], 'daily' ) );
-		$this->assertSame( '9 new requests on the board', Summary::subject( [ 'new' => [ 'count' => 9 ] ], 'daily' ) );
-		$moved = [ 'shipped' => [ 'count' => 3 ], 'planned' => [ 'count' => 6 ], 'new' => [ 'count' => 111 ] ];
-		$this->assertSame( 'Last week on the board: 3 shipped, 6 planned', Summary::subject( $moved, 'weekly' ) );
-		$this->assertSame( 'Yesterday on the board: 3 shipped, 6 planned', Summary::subject( $moved, 'daily' ) );
+	public function test_headline_and_intro(): void {
+		$say = static function ( array $counts, string $period ): array {
+			$s = array_map( static fn( int $n ): array => [ 'count' => $n ], $counts );
+			return [ Summary::subject( $s, $period ), Summary::intro( $s ) ];
+		};
+		$this->assertSame( [ '3 owner requests shipped last week', '6 more are now planned, and owners posted 111 new ones.' ], $say( [ 'shipped' => 3, 'planned' => 6, 'new' => 111 ], 'weekly' ) );
+		$this->assertSame( [ '1 owner request shipped yesterday', '2 more reached early access, 1 more is now planned, and owners posted 1 new one.' ], $say( [ 'shipped' => 1, 'early' => 2, 'planned' => 1, 'new' => 1 ], 'daily' ) );
+		$this->assertSame( [ '1 owner request is now planned', 'Owners posted 4 new ones.' ], $say( [ 'planned' => 1, 'new' => 4 ], 'daily' ) );
+		$this->assertSame( [ '2 owner requests reached early access yesterday', '' ], $say( [ 'early' => 2 ], 'daily' ) );
+		$this->assertSame( [ '9 new owner requests yesterday', 'Vote for what you want Rivian to build.' ], $say( [ 'new' => 9 ], 'daily' ) );
+		$this->assertSame( '1 new owner request yesterday', $say( [ 'new' => 1 ], 'daily' )[0] );
 	}
 
 	public function test_mail_escapes_titles_and_carries_both_footer_links(): void {
 		$sections = Summary::sections( [ 'new' => [ self::view( '<b>Bold</b> & "quoted"', 3 ) ] ], 'daily', 'https://riviantrackr.test/requests/' );
 		$mail     = Summary::mail( $sections, 'daily', 'Monday, Dec 21, 2026', 'https://riviantrackr.test/switch', 'https://riviantrackr.test/stop' );
-		$html     = ( $mail['body_html'] )( [ 'heading' => '#111', 'border' => '#222', 'secondary' => '#333', 'link' => '#444' ] );
+		$html     = ( $mail['body_html'] )( [ 'heading' => '#111', 'border' => '#222', 'secondary' => '#333', 'link' => '#444', 'text' => '#555' ] );
 		$this->assertStringContainsString( '&lt;b&gt;Bold&lt;/b&gt; &amp; &quot;quoted&quot;', $html );
 		$this->assertStringNotContainsString( '<b>', $html );
-		$this->assertStringContainsString( 'Wish · 3 votes', $mail['body'] );
+		$this->assertStringNotContainsString( '<h2', $html, 'new requests alone need no section heading' );
+		$this->assertStringContainsString( '(3 votes)', $mail['body'] );
+		$this->assertStringStartsWith( 'RivianTrackr Owner requests board', $mail['body'] );
+		$this->assertSame( 'RivianTrackr Owner requests board', $mail['kicker'] );
+		$this->assertStringContainsString( 'RivianTrackr Owner requests board', $mail['footer'] );
+		$this->assertSame( 'See all requests', $mail['button'] );
 		$this->assertSame( 'Switch to weekly', $mail['manage'] );
 		$this->assertContains( 'List-Unsubscribe: <https://riviantrackr.test/stop>', $mail['headers'] );
 	}

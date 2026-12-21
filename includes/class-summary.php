@@ -235,7 +235,7 @@ final class Summary {
 	 * Empty ones are left out. Pure apart from translation.
 	 *
 	 * @param array<string,array<int,array<string,mixed>>> $found collect().
-	 * @return array<string,array{title:string,count:int,rows:array<int,array{title:string,url:string,meta:string}>,more:string,more_url:string}>
+	 * @return array<string,array{title:string,note:string,count:int,rows:array<int,array{title:string,url:string,line:string,votes:string}>,more:string,more_url:string}>
 	 */
 	public static function sections( array $found, string $period, string $board_url ): array {
 		$shown = self::SHOWN[ $period ] ?? self::SHOWN['weekly'];
@@ -246,97 +246,130 @@ final class Summary {
 			if ( 0 === $count ) {
 				continue;
 			}
-			// One release for all of them goes in the heading, several go on the rows.
+			// One release for all of them goes under the heading, several go on the rows.
 			$versions = array_unique( array_column( $views, 'version' ) );
 			$one      = in_array( $key, [ 'shipped', 'early' ], true ) && 1 === count( $versions ) ? (string) reset( $versions ) : '';
 			$rows     = [];
 			foreach ( array_slice( $views, 0, $shown ) as $v ) {
+				$votes  = (int) $v['votes'];
 				$rows[] = [
 					'title' => html_entity_decode( (string) $v['title'], ENT_QUOTES, 'UTF-8' ),
 					'url'   => (string) $v['url'],
-					'meta'  => self::row_meta( $key, $v, '' === $one ),
+					'line'  => match ( true ) {
+						'planned' === $key => Requests::excerpt( (string) ( $v['source_label'] ?? '' ), 100 ),
+						/* translators: %s: software version, like 2026.42 */
+						'new' !== $key && '' === $one && '' !== $v['version'] => sprintf( __( 'In software %s', 'riviantrackr-requests' ), $v['version'] ),
+						default => '',
+					},
+					/* translators: %s: number of votes */
+					'votes' => 'new' === $key ? sprintf( _n( '%s vote', '%s votes', $votes, 'riviantrackr-requests' ), number_format_i18n( $votes ) ) : '',
 				];
 			}
-			/* translators: %s: number of requests */
-			$more = [
-				'shipped' => __( 'See all %s shipped requests', 'riviantrackr-requests' ),
-				'early'   => __( 'See all %s requests in early access', 'riviantrackr-requests' ),
-				'planned' => __( 'See all %s newly planned requests', 'riviantrackr-requests' ),
-				'new'     => __( 'See all %s new requests', 'riviantrackr-requests' ),
-			];
+			$rest = $count - count( $rows );
+			$more = match ( $key ) {
+				/* translators: %s: number of requests */
+				'shipped' => _n( 'See %s more shipped request', 'See %s more shipped requests', $rest, 'riviantrackr-requests' ),
+				/* translators: %s: number of requests */
+				'early'   => _n( 'See %s more in early access', 'See %s more in early access', $rest, 'riviantrackr-requests' ),
+				/* translators: %s: number of requests */
+				'planned' => _n( 'See %s more planned request', 'See %s more planned requests', $rest, 'riviantrackr-requests' ),
+				default   => '', // The button under the last section covers these.
+			};
 			// Early access sits under the board's Planned tab.
 			$tab         = 'early' === $key ? 'planned' : $key;
 			$out[ $key ] = [
 				'title'    => match ( $key ) {
-					'planned' => __( 'Now planned', 'riviantrackr-requests' ),
-					'new'     => $count > $shown && 'weekly' === $period ? __( 'Top new requests', 'riviantrackr-requests' ) : __( 'New', 'riviantrackr-requests' ),
-					default   => Requests::status_label( $key, $one ),
+					'shipped' => __( 'Shipped', 'riviantrackr-requests' ),
+					'early'   => __( 'Early access', 'riviantrackr-requests' ),
+					'planned' => __( 'Planned', 'riviantrackr-requests' ),
+					'new'     => __( 'New', 'riviantrackr-requests' ),
 				},
+				'note'     => self::note( $key, $one, $count, $rest > 0 ? count( $rows ) : 0 ),
 				'count'    => $count,
 				'rows'     => $rows,
-				'more'     => $count > $shown ? sprintf( $more[ $key ], number_format_i18n( $count ) ) : '',
+				'more'     => $rest > 0 && '' !== $more ? sprintf( $more, number_format_i18n( $rest ) ) : '',
 				'more_url' => $board_url . ( str_contains( $board_url, '?' ) ? '&' : '?' ) . 'tab=' . $tab,
 			];
 		}
 		return $out;
 	}
 
-	/**
-	 * "Coming in Q1, per Wassym Bensaid · 87 votes". Pure apart from translation.
-	 *
-	 * @param array<string,mixed> $v Requests::view().
-	 */
-	private static function row_meta( string $key, array $v, bool $with_version ): string {
-		$parts = [];
-		if ( 'new' === $key ) {
-			$parts[] = (string) $v['type_label'];
-			if ( __( 'All models', 'riviantrackr-requests' ) !== $v['vehicle'] ) {
-				$parts[] = (string) $v['vehicle'];
-			}
-		} elseif ( 'planned' === $key ) {
-			$parts[] = rtrim( Requests::excerpt( (string) ( $v['source_label'] ?? '' ), 100 ), '. ' );
-		} elseif ( $with_version ) {
-			$parts[] = (string) $v['version'];
+	/** The line under a section's heading that says what it means. Pure apart from translation. */
+	private static function note( string $key, string $version, int $count, int $top ): string {
+		if ( 'shipped' === $key ) {
+			/* translators: %s: software version, like 2026.42 */
+			return '' !== $version ? sprintf( __( 'Out now in software %s.', 'riviantrackr-requests' ), $version ) : __( 'Out now.', 'riviantrackr-requests' );
 		}
-		/* translators: %s: number of votes */
-		$parts[] = sprintf( _n( '%s vote', '%s votes', (int) $v['votes'], 'riviantrackr-requests' ), number_format_i18n( (int) $v['votes'] ) );
-		return implode( ' · ', array_filter( $parts ) );
+		if ( 'early' === $key ) {
+			/* translators: %s: software version, like 2026.42 */
+			return '' !== $version ? sprintf( __( 'Some owners already have software %s.', 'riviantrackr-requests' ), $version ) : __( 'Some owners already have this software.', 'riviantrackr-requests' );
+		}
+		if ( 'planned' === $key ) {
+			return _n( 'Rivian says this is coming.', 'Rivian says these are coming.', $count, 'riviantrackr-requests' );
+		}
+		return $top > 0
+			/* translators: %s: how many requests are listed */
+			? sprintf( __( 'The %s with the most votes.', 'riviantrackr-requests' ), number_format_i18n( $top ) )
+			: __( 'Vote for what you want Rivian to build.', 'riviantrackr-requests' );
 	}
 
 	/* ───────────────────────── The email ───────────────────────── */
 
 	/**
-	 * "9 new requests on the board", or "Last week on the board: 3 shipped,
-	 * 6 planned" when something moved. Pure apart from translation.
+	 * The headline and subject: the biggest news in one plain sentence, like
+	 * "3 owner requests shipped last week". Pure apart from translation.
 	 *
 	 * @param array<string,array{count:int}> $sections sections().
 	 */
 	public static function subject( array $sections, string $period ): string {
-		$counts = array_map( static fn( array $s ): int => (int) $s['count'], $sections );
-		$moves  = [];
-		foreach ( [
-			/* translators: %s: number of requests */
-			'shipped' => __( '%s shipped', 'riviantrackr-requests' ),
-			/* translators: %s: number of requests */
-			'early'   => __( '%s in early access', 'riviantrackr-requests' ),
-			/* translators: %s: number of requests */
-			'planned' => __( '%s planned', 'riviantrackr-requests' ),
-		] as $key => $text ) {
-			if ( ( $counts[ $key ] ?? 0 ) > 0 ) {
-				$moves[] = sprintf( $text, number_format_i18n( $counts[ $key ] ) );
-			}
+		$key   = (string) array_key_first( $sections );
+		$count = (int) ( $sections[ $key ]['count'] ?? 0 );
+		$when  = 'weekly' === $period ? __( 'last week', 'riviantrackr-requests' ) : __( 'yesterday', 'riviantrackr-requests' );
+		$text  = match ( $key ) {
+			/* translators: 1: number of requests, 2: "last week" or "yesterday" */
+			'shipped' => _n( '%1$s owner request shipped %2$s', '%1$s owner requests shipped %2$s', $count, 'riviantrackr-requests' ),
+			/* translators: 1: number of requests, 2: "last week" or "yesterday" */
+			'early'   => _n( '%1$s owner request reached early access %2$s', '%1$s owner requests reached early access %2$s', $count, 'riviantrackr-requests' ),
+			/* translators: 1: number of requests */
+			'planned' => _n( '%1$s owner request is now planned', '%1$s owner requests are now planned', $count, 'riviantrackr-requests' ),
+			/* translators: 1: number of requests, 2: "last week" or "yesterday" */
+			default   => _n( '%1$s new owner request %2$s', '%1$s new owner requests %2$s', $count, 'riviantrackr-requests' ),
+		};
+		return sprintf( $text, number_format_i18n( $count ), $when );
+	}
+
+	/**
+	 * The sentence under the headline with everything else that happened:
+	 * "Another 6 are now planned, and owners posted 111 new ones." Pure apart
+	 * from translation.
+	 *
+	 * @param array<string,array{count:int}> $sections sections().
+	 */
+	public static function intro( array $sections ): string {
+		$lead = (string) array_key_first( $sections );
+		if ( 'new' === $lead ) {
+			return __( 'Vote for what you want Rivian to build.', 'riviantrackr-requests' );
 		}
-		if ( [] === $moves ) {
-			$new = $counts['new'] ?? 0;
-			/* translators: %s: number of requests */
-			return sprintf( _n( '%s new request on the board', '%s new requests on the board', $new, 'riviantrackr-requests' ), number_format_i18n( $new ) );
+		$parts = [];
+		foreach ( array_slice( $sections, 1, null, true ) as $key => $s ) {
+			$count = (int) $s['count'];
+			$text  = match ( $key ) {
+				/* translators: %s: number of requests */
+				'early'   => _n( '%s more reached early access', '%s more reached early access', $count, 'riviantrackr-requests' ),
+				/* translators: %s: number of requests */
+				'planned' => _n( '%s more is now planned', '%s more are now planned', $count, 'riviantrackr-requests' ),
+				/* translators: %s: number of requests */
+				default   => _n( 'owners posted %s new one', 'owners posted %s new ones', $count, 'riviantrackr-requests' ),
+			};
+			$parts[] = sprintf( $text, number_format_i18n( $count ) );
 		}
-		$lead = 'weekly' === $period
-			/* translators: %s: a list like "3 shipped, 6 planned" */
-			? __( 'Last week on the board: %s', 'riviantrackr-requests' )
-			/* translators: %s: a list like "3 shipped, 6 planned" */
-			: __( 'Yesterday on the board: %s', 'riviantrackr-requests' );
-		return sprintf( $lead, implode( ', ', $moves ) );
+		if ( [] === $parts ) {
+			return '';
+		}
+		$last = array_pop( $parts );
+		/* translators: 1: what happened, 2: the last thing that happened */
+		$line = [] === $parts ? $last : sprintf( __( '%1$s, and %2$s', 'riviantrackr-requests' ), implode( ', ', $parts ), $last );
+		return ucfirst( $line ) . '.';
 	}
 
 	/** "Monday, Dec 21, 2026" or "Dec 14 to 20, 2026" (site time). */
@@ -359,17 +392,24 @@ final class Summary {
 	 */
 	public static function mail( array $sections, string $period, string $dates, string $switch_url, string $stop_url ): array {
 		$weekly = 'weekly' === $period;
+		$board  = ( new Settings() )->board_url();
+		$intro  = self::intro( $sections );
+		$name   = __( 'RivianTrackr Owner requests board', 'riviantrackr-requests' );
+		$new    = [ 'new' ] === array_keys( $sections ) ? $sections['new'] : null;
+		$all    = null !== $new && $new['count'] > count( $new['rows'] );
 		return [
 			'subject'     => self::subject( $sections, $period ),
+			'kicker'      => $name,
 			'dateline'    => $dates,
-			'body'        => self::text( $sections ),
-			'body_html'   => static fn( array $c ): string => self::html( $sections, $c ),
-			'link'        => ( new Settings() )->board_url(),
-			'button'      => __( 'Open the board', 'riviantrackr-requests' ),
+			'body'        => $name . "\n" . $dates . "\n\n" . ( '' !== $intro ? $intro . "\n\n" : '' ) . self::text( $sections ),
+			'body_html'   => static fn( array $c ): string => self::html( $sections, $intro, $c ),
+			'link'        => $all ? $new['more_url'] : $board,
+			/* translators: %s: number of requests */
+			'button'      => $all ? sprintf( __( 'See all %s new requests', 'riviantrackr-requests' ), number_format_i18n( $new['count'] ) ) : __( 'See all requests', 'riviantrackr-requests' ),
 			'fallback'    => false, // Every title is a link already.
-			'footnote'    => $weekly
-				? __( 'You get this on Mondays when something was added, planned or shipped. Quiet weeks are skipped.', 'riviantrackr-requests' )
-				: __( 'You get this on days when something was added, planned or shipped. Quiet days are skipped.', 'riviantrackr-requests' ),
+			'footer'      => $weekly
+				? __( 'Sent on Mondays from the RivianTrackr Owner requests board. Quiet weeks are skipped.', 'riviantrackr-requests' )
+				: __( 'Sent daily from the RivianTrackr Owner requests board. Quiet days are skipped.', 'riviantrackr-requests' ),
 			'manage'      => $weekly ? __( 'Switch to daily', 'riviantrackr-requests' ) : __( 'Switch to weekly', 'riviantrackr-requests' ),
 			'manage_url'  => $switch_url,
 			'unsubscribe' => $stop_url,
@@ -384,9 +424,10 @@ final class Summary {
 	public static function text( array $sections ): string {
 		$blocks = [];
 		foreach ( $sections as $s ) {
-			$lines = [ $s['title'] ];
+			$lines = [ $s['title'] . ': ' . $s['note'] ];
 			foreach ( $s['rows'] as $row ) {
-				$lines[] = $row['title'] . ' (' . $row['meta'] . ')' . "\n" . $row['url'];
+				$extra   = '' !== $row['line'] ? $row['line'] : $row['votes'];
+				$lines[] = $row['title'] . ( '' !== $extra ? ' (' . $extra . ')' : '' ) . "\n" . $row['url'];
 			}
 			if ( '' !== $s['more'] ) {
 				$lines[] = $s['more'] . ': ' . $s['more_url'];
@@ -397,28 +438,38 @@ final class Summary {
 	}
 
 	/**
-	 * The sections as email HTML, in the passkeys palette. Its rtpk- classes
-	 * let the template switch the colors in dark mode.
+	 * The intro and sections as email HTML, in the passkeys palette. Its
+	 * rtpk- classes let the template switch the colors in dark mode. New
+	 * requests on their own need no section heading: the headline says it.
 	 *
 	 * @param array<string,array<string,mixed>> $sections sections().
 	 * @param array<string,string>              $c        InviteService::palette().
 	 */
-	public static function html( array $sections, array $c ): string {
-		$html = '';
+	public static function html( array $sections, string $intro, array $c ): string {
+		$html  = '' !== $intro ? '<p class="rtpk-t" style="margin:0;font-size:15px;line-height:1.6;color:' . $c['text'] . ';">' . esc_html( $intro ) . '</p>' : '';
+		$table = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+		$alone = [ 'new' ] === array_keys( $sections );
 		foreach ( $sections as $s ) {
-			$html .= '<h2 class="rtpk-h" style="margin:24px 0 0;font-size:16px;font-weight:600;line-height:1.35;color:' . $c['heading'] . ';">' . esc_html( $s['title'] ) . '</h2>'
-				. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">';
-			foreach ( $s['rows'] as $i => $row ) {
-				$html .= '<tr><td class="rtpk-line" style="padding:12px 0;' . ( $i > 0 ? 'border-top:1px solid ' . $c['border'] . ';' : '' ) . '">'
-					. '<a href="' . esc_url( $row['url'] ) . '" class="rtpk-h" style="font-size:15px;font-weight:600;line-height:1.4;color:' . $c['heading'] . ';text-decoration:underline;text-decoration-color:#8a857b;text-decoration-thickness:1px;text-underline-offset:3px;">' . esc_html( $row['title'] ) . '</a>'
-					. '<div class="rtpk-s" style="margin-top:2px;font-size:13px;line-height:1.45;color:' . $c['secondary'] . ';">' . esc_html( $row['meta'] ) . '</div></td></tr>';
+			if ( ! $alone ) {
+				$html .= $table . ' style="margin-top:24px;"><tr><td class="rtpk-line" style="padding-top:24px;border-top:1px solid ' . $c['border'] . ';">'
+					. '<h2 class="rtpk-h" style="margin:0;font-size:18px;font-weight:700;line-height:1.3;color:' . $c['heading'] . ';">' . esc_html( $s['title'] ) . '</h2>'
+					. '<p class="rtpk-s" style="margin:2px 0 0;font-size:14px;line-height:1.45;color:' . $c['secondary'] . ';">' . esc_html( $s['note'] ) . '</p></td></tr></table>';
+			}
+			$html .= $table . ' style="margin-top:8px;">';
+			foreach ( $s['rows'] as $row ) {
+				$html .= '<tr><td valign="top" style="padding:6px 0;">'
+					. '<a href="' . esc_url( $row['url'] ) . '" class="rtpk-h" style="font-size:15px;font-weight:600;line-height:1.4;color:' . $c['heading'] . ';text-decoration:none;">' . esc_html( $row['title'] ) . '</a>'
+					. ( '' !== $row['line'] ? '<div class="rtpk-s" style="margin-top:2px;font-size:14px;line-height:1.45;color:' . $c['secondary'] . ';">' . esc_html( $row['line'] ) . '</div>' : '' )
+					. '</td>'
+					. ( '' !== $row['votes'] ? '<td valign="top" align="right" class="rtpk-s" style="padding:6px 0 6px 16px;font-size:14px;line-height:1.5;white-space:nowrap;color:' . $c['secondary'] . ';">' . esc_html( $row['votes'] ) . '</td>' : '' )
+					. '</tr>';
 			}
 			$html .= '</table>';
 			if ( '' !== $s['more'] ) {
-				$html .= '<p style="margin:4px 0 0;font-size:14px;font-weight:500;line-height:1.45;"><a href="' . esc_url( $s['more_url'] ) . '" class="rtpk-l" style="color:' . $c['link'] . ';">' . esc_html( $s['more'] ) . '</a></p>';
+				$html .= '<p style="margin:6px 0 0;font-size:14px;font-weight:500;line-height:1.45;"><a href="' . esc_url( $s['more_url'] ) . '" class="rtpk-l" style="color:' . $c['link'] . ';">' . esc_html( $s['more'] ) . '</a></p>';
 			}
 		}
-		return $html . '<div style="height:16px;line-height:16px;font-size:0;">&nbsp;</div>';
+		return $html . '<div style="height:12px;line-height:12px;font-size:0;">&nbsp;</div>';
 	}
 
 	/* ───────────────────────── Footer links ───────────────────────── */

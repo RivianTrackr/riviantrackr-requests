@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.4.1 - 2026-12-21
+
+- **An easier summary email.** The daily and weekly email now says what happened in a sentence, with less on each request.
+
 ## 1.4.0 - 2026-12-21
 
 - **Hear when it's planned.** When Rivian says a request you posted, voted for or follow is coming, you get an email with where they said it. You still get one more when it ships.
