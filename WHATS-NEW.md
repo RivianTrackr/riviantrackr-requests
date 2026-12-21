@@ -2,14 +2,11 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
-## 1.5.0 - 2026-12-21
-
-- **The board in your inbox.** Get one email a day or a week with what was added, planned and shipped. It's off until you choose it in My account, under Notifications, and quiet days are skipped.
-
 ## 1.4.0 - 2026-12-21
 
 - **Hear when it's planned.** When Rivian says a request you posted, voted for or follow is coming, you get an email with where they said it. You still get one more when it ships.
 - **See how far a request got.** Request pages show when it was planned, reached early access and shipped.
+- **The board in your inbox.** Get one email a day or a week with what was added, planned and shipped. It's off until you choose it in My account, under Notifications, and quiet days are skipped.
 
 ## 1.3.5 - 2026-12-19
 
