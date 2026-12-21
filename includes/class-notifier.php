@@ -244,8 +244,9 @@ final class Notifier {
 		if ( '' !== (string) ( $mail['link'] ?? '' ) ) {
 			$text .= "\n\n" . ( '' !== (string) ( $mail['button'] ?? '' ) ? $mail['button'] . ': ' : '' ) . $mail['link'];
 		}
-		if ( '' !== (string) ( $mail['footnote'] ?? '' ) ) {
-			$text .= "\n\n--\n" . $mail['footnote'];
+		$foot = (string) ( $mail['footnote'] ?? $mail['footer'] ?? '' );
+		if ( '' !== $foot ) {
+			$text .= "\n\n--\n" . $foot;
 		}
 		if ( '' !== (string) ( $mail['unsubscribe'] ?? '' ) ) {
 			$text .= ' ' . __( 'Turn these off here:', 'riviantrackr-requests' ) . ' ' . $mail['unsubscribe'];

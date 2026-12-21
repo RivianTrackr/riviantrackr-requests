@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.1] - 2026-12-21
+
+### Changed
+- **Cleaner summary email.** "RivianTrackr Owner requests board" sits above the heading and in the footer line. The heading says what happened in one sentence ("3 owner requests shipped last week") and the next one covers the rest. Sections are Shipped, Early access, Planned and New, each with a line on what it means. Type labels are gone, votes show only on new requests, titles have no underline, and new requests link out through the button. Needs passkeys 1.20.1 for the board name and footer line.
+
 ## [1.4.0] - 2026-12-21
 
 ### Added
