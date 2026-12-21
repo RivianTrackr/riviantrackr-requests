@@ -380,7 +380,7 @@ final class Rest {
 
 	/* ───────────────────────── Follow ───────────────────────── */
 
-	/** Follow a request to hear when it ships, without voting. */
+	/** Follow a request to hear when it's planned or ships, without voting. */
 	public function follow( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$id = (int) $request->get_param( 'id' );
 		if ( ! self::is_live( $id ) ) {

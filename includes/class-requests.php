@@ -42,6 +42,14 @@ final class Requests {
 	public const META_CLOSED_NOTE = '_rtr_closed_note';
 	/** When a request first became Planned or In early access (Unix time), for the newsletter. */
 	public const META_PLANNED_AT = '_rtr_planned_at';
+	/** When a request last reached each step: status => Unix time, for the history line. */
+	public const META_HISTORY = '_rtr_history';
+	/** The steps the history line shows, in order. */
+	public const STEPS = [
+		'planned' => 'Planned',
+		'early'   => 'Early access',
+		'shipped' => 'Shipped',
+	];
 	/** A reply from RivianTrackr, shown on the request page. */
 	public const META_OFFICIAL = '_rtr_official';
 	public const OFFICIAL_MAX  = 600;
@@ -343,6 +351,12 @@ final class Requests {
 		if ( in_array( $status, [ 'planned', 'early' ], true ) && ! get_post_meta( $id, self::META_PLANNED_AT, true ) ) {
 			update_post_meta( $id, self::META_PLANNED_AT, time() );
 		}
+		if ( $old !== $status && isset( self::STEPS[ $status ] ) ) {
+			$history            = get_post_meta( $id, self::META_HISTORY, true );
+			$history            = is_array( $history ) ? $history : [];
+			$history[ $status ] = time();
+			update_post_meta( $id, self::META_HISTORY, $history );
+		}
 		if ( $update_id > 0 ) {
 			update_post_meta( $id, self::META_UPDATE, $update_id );
 		} elseif ( in_array( $status, [ 'open', 'planned' ], true ) ) {
@@ -359,6 +373,53 @@ final class Requests {
 			 */
 			do_action( 'riviantrackr_requests_status_changed', $id, $status, $old );
 		}
+	}
+
+	/**
+	 * The steps a request went through up to where it is now, oldest first:
+	 * "Planned Dec 17 · Early access Dec 19 · Shipped Jan 4". Earlier steps
+	 * come from the recorded history only; the current step falls back to
+	 * $current_time (from before history was kept). Open and closed
+	 * requests have none. Pure.
+	 *
+	 * @param mixed $history Stored status => time map.
+	 * @return array<int,array{status:string,time:int}>
+	 */
+	public static function timeline( $history, string $status, int $current_time = 0 ): array {
+		$keys = array_keys( self::STEPS );
+		$at   = array_search( $status, $keys, true );
+		if ( false === $at ) {
+			return [];
+		}
+		$history = is_array( $history ) ? $history : [];
+		$out     = [];
+		foreach ( array_slice( $keys, 0, $at + 1 ) as $step ) {
+			$time = (int) ( $history[ $step ] ?? 0 );
+			if ( $step === $status && $time <= 0 ) {
+				$time = $current_time;
+			}
+			if ( $time > 0 ) {
+				$out[] = [
+					'status' => $step,
+					'time'   => $time,
+				];
+			}
+		}
+		return $out;
+	}
+
+	/** One request's timeline, with the release's dates or the Planned time for requests from before history was kept. */
+	public static function history( int $id ): array {
+		$status = self::status( $id );
+		$update = self::update_id( $id );
+		$time   = 0;
+		if ( 'planned' === $status ) {
+			$time = (int) get_post_meta( $id, self::META_PLANNED_AT, true );
+		} elseif ( $update > 0 ) {
+			$date = (string) get_post_meta( $update, 'shipped' === $status ? '_rsu_date_released' : '_rsu_date_noticed', true );
+			$time = '' !== $date ? (int) strtotime( $date . ' 12:00 UTC' ) : 0;
+		}
+		return self::timeline( get_post_meta( $id, self::META_HISTORY, true ), $status, $time );
 	}
 
 	/** Everything the board and the account tab show for one request. */
@@ -381,6 +442,7 @@ final class Requests {
 			'vehicle'      => self::vehicle_label( (string) get_post_meta( $id, self::META_VEHICLE, true ) ),
 			'update_url'   => $update_id > 0 ? (string) get_permalink( $update_id ) : '',
 			'source_url'   => (string) get_post_meta( $id, self::META_SRC_URL, true ),
+			'source_label' => (string) get_post_meta( $id, self::META_SRC_LABEL, true ),
 			'version'      => $version,
 		];
 	}

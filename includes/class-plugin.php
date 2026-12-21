@@ -34,6 +34,7 @@ final class Plugin {
 		( new Single( $settings ) )->register_hooks();
 		( new Rest( $settings, $notifier ) )->register_hooks();
 		( new ReleaseCheck( $notifier ) )->register_hooks();
+		( new NewsCheck( $notifier ) )->register_hooks();
 		( new Seo() )->register_hooks();
 		( new AccountTab( $settings ) )->register_hooks();
 		( new WhatsNew() )->register_hooks();

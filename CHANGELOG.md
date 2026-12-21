@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.0] - 2026-12-21
+
+### Added
+- **Email when a request is planned.** The first time a request moves to Planned or In early access, its poster, voters and followers get one email (`Notifier::PLANNED_EVENT`, a minute after the change so the source or release saved with it is in, sent once per request via `_rtr_planned_mailed`). It carries the source label and link, or the release notes. Opt-outs are respected, and the Shipped email still follows when it ships. Requests already Planned before this release get no email until their next step.
+- **Planned check on new articles** (`NewsCheck`). When a `news` article or blog post published in the last 14 days is saved, a cron job a minute later asks Claude (low effort, once per article via `_rtr_news_checked`) which open requests it confirms Rivian is working on. Each match must quote the article word for word and comes with an "According to …" source label. Matches join Requests → Release matches and the owner gets an email; Approve marks the request Planned with the article as its source and the label as its message. Software update posts are left to the release check. Post types via the `riviantrackr_requests_news_post_types` filter.
+- **History line on request pages.** Under "Posted by", a muted line shows when a request was Planned, reached early access and shipped, like "Planned Dec 17 · Early access Dec 30 · Shipped Jan 8, 2027". Steps are recorded from now on in `_rtr_history`; for older requests the current step falls back to the Planned time or the release's Early access since / Released date. Open and closed requests show no line. A step that wraps on a phone doesn't start with a dot.
+
+### Changed
+- Member email footnotes, the Notifications setting and the Follow toast now say "planned or ships".
+
 ## [1.3.5] - 2026-12-19
 
 ### Changed

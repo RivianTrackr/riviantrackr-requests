@@ -845,6 +845,26 @@ html[data-rt-theme="light"] .rtr-link--comment {
 	flex-shrink: 0;
 }
 
+/* History line, "Planned Dec 17 · Shipped Jan 8". Every step carries its
+   dot and the line is pulled left under a clip, so a step that wraps to a
+   new line on a phone doesn't start with a dot. */
+.rtr-history {
+	overflow: hidden;
+	margin-top: 2px;
+}
+
+.rtr-single__head .rtr-history .rtr-meta {
+	margin: 0 0 0 -16px;
+}
+
+.rtr-single__head .rtr-history .rtr-meta > *::before {
+	content: "·";
+	display: inline-block;
+	width: 16px;
+	margin: 0;
+	text-align: center;
+}
+
 .rtr-meta time {
 	font-family: var(--rtr-mono);
 	font-size: 12px;

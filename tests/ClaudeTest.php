@@ -93,6 +93,28 @@ final class ClaudeTest extends TestCase {
 		$this->assertSame( [ 5 ], array_column( $parsed, 'id' ) );
 	}
 
+	public function test_news_matches_quote_the_article_and_carry_a_label(): void {
+		$text = "Wassym Bensaid said Climate Hold is coming to the R2 in the first quarter.\nOwners also want a bigger frunk.";
+		$body = Claude::news_body( 'Wassym confirms Climate Hold', $text, [ [ 'id' => 5, 'title' => 'Climate Hold on the R2', 'excerpt' => '', 'status' => 'open' ] ] );
+		$this->assertSame( 'low', $body['output_config']['effort'] );
+		$this->assertContains( 'label', $body['output_config']['format']['schema']['properties']['matches']['items']['required'] );
+		$parsed = Claude::parse_news(
+			$this->response(
+				[
+					'matches' => [
+						[ 'id' => 5, 'quote' => 'Climate Hold is coming to the R2 in the first quarter', 'reason' => 'Confirmed.', 'label' => 'According to Wassym Bensaid — Q1 2027.' ],
+						[ 'id' => 6, 'quote' => 'Owners also want a bigger frunk', 'reason' => 'A wish.', 'label' => 'According to owners' ],
+					],
+				]
+			),
+			[ 5 ],
+			$text
+		);
+		$this->assertSame( [ 5 ], array_column( $parsed, 'id' ) );
+		$this->assertSame( 'According to Wassym Bensaid, Q1 2027', $parsed[0]['label'] );
+		$this->assertSame( 80, mb_strlen( Claude::label( str_repeat( 'a', 120 ) ) ) );
+	}
+
 	public function test_fold_ignores_case_and_punctuation(): void {
 		$this->assertSame( 'it s here 4k', Claude::fold( 'It’s here — 4K!' ) );
 		$this->assertStringContainsString( Claude::fold( '“Drive modes” now remember' ), Claude::fold( 'Drive Modes now remember your last setting.' ) );

@@ -11,8 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Emails in the passkeys plugin's branded template (logo, palette, gold
  * button, its from address), or plain text through wp_mail when that plugin
  * is inactive. Brevo sends them via WP Mail SMTP on the site.
- * Members get one email when something they posted or voted for ships,
- * and the poster hears when their request is approved or closed, unless
+ * Members get one email when something they posted, voted for or follow
+ * is first Planned or In early access, one more when it ships, and the
+ * poster hears when their request is approved or closed, unless
  * they turned email off in My account. The owner hears about held
  * requests, reports and release-note matches.
  */
@@ -21,6 +22,7 @@ final class Notifier {
 	public const SHIPPED_EVENT  = 'riviantrackr_requests_shipped_mail';
 	public const APPROVED_EVENT = 'riviantrackr_requests_approved_mail';
 	public const CLOSED_EVENT   = 'riviantrackr_requests_closed_mail';
+	public const PLANNED_EVENT  = 'riviantrackr_requests_planned_mail';
 	public const OPT_OUT_META  = 'riviantrackr_requests_email_off';
 
 	public function __construct( private Settings $settings ) {}
@@ -31,6 +33,7 @@ final class Notifier {
 		add_action( 'transition_post_status', [ $this, 'on_publish' ], 10, 3 );
 		add_action( self::APPROVED_EVENT, [ $this, 'send_approved' ] );
 		add_action( self::CLOSED_EVENT, [ $this, 'send_closed' ] );
+		add_action( self::PLANNED_EVENT, [ $this, 'send_planned' ] );
 	}
 
 	/** A held request was approved: tell the poster, from cron. */
@@ -95,7 +98,7 @@ final class Notifier {
 			'body'        => sprintf( __( 'Your request "%s" was approved and is on the board now. Share it with other owners so they can vote for it.', 'riviantrackr-requests' ), $view['title'] ),
 			'link'        => (string) $view['url'],
 			'button'      => __( 'View request', 'riviantrackr-requests' ),
-			'footnote'    => __( 'You get an email when a request you posted is approved, closed or ships.', 'riviantrackr-requests' ),
+			'footnote'    => __( 'You get an email when a request you posted is approved, closed, planned or ships.', 'riviantrackr-requests' ),
 			'unsubscribe' => $prefs_url,
 		];
 	}
@@ -115,7 +118,7 @@ final class Notifier {
 			'body'        => sprintf( __( 'Your request "%s" was closed.', 'riviantrackr-requests' ), $view['title'] ) . ( '' !== $why ? "\n\n" . $why : '' ),
 			'link'        => (string) $view['url'],
 			'button'      => __( 'View request', 'riviantrackr-requests' ),
-			'footnote'    => __( 'You get an email when a request you posted is approved, closed or ships.', 'riviantrackr-requests' ),
+			'footnote'    => __( 'You get an email when a request you posted is approved, closed, planned or ships.', 'riviantrackr-requests' ),
 			'unsubscribe' => $prefs_url,
 		];
 	}
@@ -124,6 +127,11 @@ final class Notifier {
 	public function on_status( int $id, string $status ): void {
 		if ( 'shipped' === $status && ! get_post_meta( $id, '_rtr_shipped_mailed', true ) ) {
 			wp_schedule_single_event( time() + 60, self::SHIPPED_EVENT, [ $id ] );
+		}
+		// One email the first time it's Planned or In early access, with the
+		// source or release saved alongside it a minute later.
+		if ( in_array( $status, [ 'planned', 'early' ], true ) && ! get_post_meta( $id, '_rtr_planned_mailed', true ) ) {
+			wp_schedule_single_event( time() + 60, self::PLANNED_EVENT, [ $id ] );
 		}
 		// A minute later, so the closed reason and note saved with it are in.
 		if ( 'closed' === $status && ! get_post_meta( $id, '_rtr_closed_mailed', true ) ) {
@@ -136,6 +144,20 @@ final class Notifier {
 			return;
 		}
 		update_post_meta( $id, '_rtr_shipped_mailed', time() );
+		self::send_progress( $id );
+	}
+
+	/** Planned or In early access, once per request. Skipped when it moved on to Shipped first. */
+	public function send_planned( int $id ): void {
+		if ( ! in_array( Requests::status( $id ), [ 'planned', 'early' ], true ) || get_post_meta( $id, '_rtr_planned_mailed', true ) ) {
+			return;
+		}
+		update_post_meta( $id, '_rtr_planned_mailed', time() );
+		self::send_progress( $id );
+	}
+
+	/** The poster, voters and followers each get the status email once, minus opt-outs. */
+	private static function send_progress( int $id ): void {
 		$view       = Requests::view( $id );
 		$voters     = Votes::voters( $id );
 		$recipients = self::recipients( (int) get_post_field( 'post_author', $id ), array_merge( $voters, Requests::followers( $id ) ) );
@@ -161,14 +183,15 @@ final class Notifier {
 	}
 
 	/**
-	 * The member email: subject, body, button and the stop link. Pure apart
-	 * from translation.
+	 * The member email for Planned, In early access or Shipped: subject,
+	 * body, button and the stop link. Pure apart from translation.
 	 *
 	 * @param array<string,mixed> $view Requests::view().
 	 * @return array<string,string>
 	 */
 	public static function shipped_mail( array $view, bool $is_author, string $prefs_url, bool $following = false ): array {
-		$body = $is_author
+		$status = (string) ( $view['status'] ?? 'shipped' );
+		$body   = $is_author
 			/* translators: 1: request title, 2: status like "Shipped in 2026.42" */
 			? sprintf( __( 'Good news. Your request "%1$s" is now marked %2$s.', 'riviantrackr-requests' ), $view['title'], $view['status_label'] )
 			: ( $following
@@ -176,18 +199,28 @@ final class Notifier {
 				? sprintf( __( 'Good news. "%1$s", which you follow, is now marked %2$s.', 'riviantrackr-requests' ), $view['title'], $view['status_label'] )
 				/* translators: 1: request title, 2: status like "Shipped in 2026.42" */
 				: sprintf( __( 'Good news. "%1$s", which you voted for, is now marked %2$s.', 'riviantrackr-requests' ), $view['title'], $view['status_label'] ) );
+		$label = trim( (string) ( $view['source_label'] ?? '' ) );
 		if ( '' !== (string) ( $view['update_url'] ?? '' ) ) {
 			$body .= "\n\n" . __( 'Release notes:', 'riviantrackr-requests' ) . ' ' . $view['update_url'];
 		} elseif ( '' !== (string) ( $view['source_url'] ?? '' ) ) {
-			$body .= "\n\n" . __( 'Where we saw it:', 'riviantrackr-requests' ) . ' ' . $view['source_url'];
+			$body .= "\n\n" . ( '' !== $label ? rtrim( $label, '.:' ) . ':' : __( 'Where we saw it:', 'riviantrackr-requests' ) ) . ' ' . $view['source_url'];
+		} elseif ( '' !== $label ) {
+			$body .= "\n\n" . rtrim( $label, '.' ) . '.';
 		}
-		return [
+		$subjects = [
 			/* translators: %s: request title */
-			'subject'     => sprintf( __( 'Shipped: %s', 'riviantrackr-requests' ), $view['title'] ),
+			'planned' => __( 'Planned: %s', 'riviantrackr-requests' ),
+			/* translators: %s: request title */
+			'early'   => __( 'In early access: %s', 'riviantrackr-requests' ),
+			/* translators: %s: request title */
+			'shipped' => __( 'Shipped: %s', 'riviantrackr-requests' ),
+		];
+		return [
+			'subject'     => sprintf( $subjects[ $status ] ?? $subjects['shipped'], $view['title'] ),
 			'body'        => $body,
 			'link'        => (string) $view['url'],
 			'button'      => __( 'View request', 'riviantrackr-requests' ),
-			'footnote'    => __( 'You get an email when something you posted, voted for or follow ships.', 'riviantrackr-requests' ),
+			'footnote'    => __( 'You get an email when something you posted, voted for or follow is planned or ships.', 'riviantrackr-requests' ),
 			'unsubscribe' => $prefs_url,
 		];
 	}
@@ -324,6 +357,23 @@ final class Notifier {
 		$this->owner(
 			/* translators: 1: number of matches, 2: release title */
 			sprintf( _n( '%1$d request may be covered by %2$s', '%1$d requests may be covered by %2$s', count( $matches ), 'riviantrackr-requests' ), count( $matches ), get_the_title( $update_id ) ),
+			$lines,
+			Admin::matches_url(),
+			__( 'Approve or skip', 'riviantrackr-requests' )
+		);
+	}
+
+	/** @param array<int,array{id:int,quote:string,reason:string,label:string}> $matches Article matches. */
+	public function news_matches( int $post_id, array $matches ): void {
+		$lines = [];
+		foreach ( $matches as $match ) {
+			$lines[] = '• ' . get_the_title( $match['id'] ) . "\n" . '"' . $match['quote'] . '"' . ( '' !== $match['label'] ? "\n" . $match['label'] : '' );
+			$lines[] = '';
+		}
+		array_pop( $lines );
+		$this->owner(
+			/* translators: 1: number of matches, 2: article title */
+			sprintf( _n( '%1$d request may be planned, per %2$s', '%1$d requests may be planned, per %2$s', count( $matches ), 'riviantrackr-requests' ), count( $matches ), get_the_title( $post_id ) ),
 			$lines,
 			Admin::matches_url(),
 			__( 'Approve or skip', 'riviantrackr-requests' )

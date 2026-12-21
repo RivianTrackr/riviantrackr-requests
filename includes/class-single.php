@@ -78,6 +78,16 @@ final class Single {
 						</span>
 						<time datetime="<?php echo esc_attr( (string) get_the_date( 'Y-m-d', $id ) ); ?>"><?php echo esc_html( (string) get_the_date( 'M j, Y', $id ) ); ?></time>
 					</div>
+					<?php $history = Requests::history( $id ); ?>
+					<?php if ( [] !== $history ) : ?>
+						<div class="rtr-history">
+							<div class="rtr-meta">
+								<?php foreach ( $history as $step ) : ?>
+									<span><?php echo esc_html( __( Requests::STEPS[ $step['status'] ], 'riviantrackr-requests' ) ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- Fixed set. ?> <time datetime="<?php echo esc_attr( wp_date( 'Y-m-d', $step['time'] ) ); ?>"><?php echo esc_html( wp_date( wp_date( 'Y', $step['time'] ) === wp_date( 'Y' ) ? 'M j' : 'M j, Y', $step['time'] ) ); ?></time></span>
+								<?php endforeach; ?>
+							</div>
+						</div>
+					<?php endif; ?>
 				</div>
 			</div>
 
@@ -156,7 +166,7 @@ final class Single {
 			<template data-rtr-t="reported"><?php esc_html_e( 'Thanks. It’s been sent for a look.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="report-title"><?php esc_html_e( 'Sign in to report', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="follow-title"><?php esc_html_e( 'Sign in to follow', 'riviantrackr-requests' ); ?></template>
-			<template data-rtr-t="followed"><?php esc_html_e( 'Following. You’ll get an email when it ships.', 'riviantrackr-requests' ); ?></template>
+			<template data-rtr-t="followed"><?php esc_html_e( 'Following. You’ll get an email when it’s planned or ships.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="unfollowed"><?php esc_html_e( 'You won’t get an email about this one.', 'riviantrackr-requests' ); ?></template>
 			<template data-rtr-t="error"><?php esc_html_e( 'Something went wrong. Try again in a minute.', 'riviantrackr-requests' ); ?></template>
 		</div>

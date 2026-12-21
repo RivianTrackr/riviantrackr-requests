@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 use RivianTrackr\Requests\Admin;
+use RivianTrackr\Requests\NewsCheck;
 use RivianTrackr\Requests\Notifier;
 use RivianTrackr\Requests\RateLimit;
 use RivianTrackr\Requests\ReleaseCheck;
@@ -123,6 +124,47 @@ final class RequestsTest extends TestCase {
 		$this->assertSame( 'https://riviantrackr.com/account/#requests', $mail['unsubscribe'] );
 		$this->assertStringContainsString( 'https://rivian.com/news/1', $mail['body'] );
 		$this->assertStringContainsString( 'View request: https://riviantrackr.com/requests/frunk/', Notifier::plain( $mail ) );
+	}
+
+	public function test_planned_and_early_access_emails(): void {
+		$view = [ 'title' => 'Climate Hold on the R2', 'status' => 'planned', 'status_label' => 'Planned', 'update_url' => '', 'source_url' => 'https://riviantrackr.com/news/wassym/', 'source_label' => 'According to Wassym Bensaid', 'url' => 'https://riviantrackr.com/requests/climate-hold/' ];
+		$mail = Notifier::shipped_mail( $view, false, 'https://riviantrackr.com/account/#notifications' );
+		$this->assertSame( 'Planned: Climate Hold on the R2', $mail['subject'] );
+		$this->assertSame( "Good news. \"Climate Hold on the R2\", which you voted for, is now marked Planned.\n\nAccording to Wassym Bensaid: https://riviantrackr.com/news/wassym/", $mail['body'] );
+		$this->assertStringContainsString( 'is planned or ships', $mail['footnote'] );
+
+		$mail = Notifier::shipped_mail( [ 'source_url' => '', 'source_label' => 'Rivian said so on a call' ] + $view, true, '' );
+		$this->assertStringEndsWith( "\n\nRivian said so on a call.", $mail['body'] );
+
+		$mail = Notifier::shipped_mail( [ 'status' => 'early', 'status_label' => 'In early access in 2026.50', 'update_url' => 'https://riviantrackr.com/u/50/' ] + $view, false, '', true );
+		$this->assertSame( 'In early access: Climate Hold on the R2', $mail['subject'] );
+		$this->assertStringContainsString( 'which you follow, is now marked In early access in 2026.50.', $mail['body'] );
+		$this->assertStringContainsString( 'Release notes: https://riviantrackr.com/u/50/', $mail['body'] );
+	}
+
+	public function test_history_timeline(): void {
+		$this->assertSame( [], Requests::timeline( [ 'planned' => 10 ], 'open', 5 ) );
+		$this->assertSame( [], Requests::timeline( [ 'planned' => 10 ], 'closed', 5 ) );
+		$this->assertSame( [ [ 'status' => 'planned', 'time' => 7 ] ], Requests::timeline( '', 'planned', 7 ) );
+		$this->assertSame(
+			[ [ 'status' => 'planned', 'time' => 10 ], [ 'status' => 'early', 'time' => 20 ], [ 'status' => 'shipped', 'time' => 30 ] ],
+			Requests::timeline( [ 'shipped' => 30, 'planned' => 10, 'early' => 20 ], 'shipped', 99 )
+		);
+		// Skipped steps stay out, a later step from an old round is ignored, and the current step falls back.
+		$this->assertSame(
+			[ [ 'status' => 'early', 'time' => 40 ] ],
+			Requests::timeline( [ 'shipped' => 30 ], 'early', 40 )
+		);
+		$this->assertSame( [], Requests::timeline( [], 'shipped', 0 ) );
+	}
+
+	public function test_news_check_reads_new_articles_once(): void {
+		$now = 1_800_000_000;
+		$this->assertTrue( NewsCheck::due( $now - 60, $now, false, false ) );
+		$this->assertFalse( NewsCheck::due( $now - 60, $now, true, false ) );
+		$this->assertFalse( NewsCheck::due( $now - 60, $now, false, true ) );
+		$this->assertFalse( NewsCheck::due( $now - 15 * DAY_IN_SECONDS, $now, false, false ) );
+		$this->assertFalse( NewsCheck::due( 0, $now, false, false ) );
 	}
 
 	public function test_approved_and_closed_emails(): void {
