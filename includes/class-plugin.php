@@ -41,7 +41,6 @@ final class Plugin {
 		( new Duplicates( $notifier ) )->register_hooks(); // Its scan runs from cron, so not admin only.
 		( new Tidy() )->register_hooks(); // Same.
 		( new Summary() )->register_hooks();
-		( new Digest() )->register_hooks(); // The newsletter builds its draft from cron.
 
 		if ( is_admin() ) {
 			( new Admin( $settings ) )->register_hooks();

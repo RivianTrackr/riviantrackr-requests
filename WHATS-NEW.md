@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.4.2 - 2026-12-21
+
+- **Out of the newsletter.** RivianTrackr Weekly no longer lists requests from the board. To get them by email, turn on the summary in My account, under Notifications.
+
 ## 1.4.1 - 2026-12-21
 
 - **An easier summary email.** The daily and weekly email now says what happened in a sentence, with less on each request.
