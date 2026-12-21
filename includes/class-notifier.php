@@ -256,9 +256,10 @@ final class Notifier {
 	/**
 	 * Send in the passkeys plugin's branded template, or as plain text.
 	 *
-	 * @param array<string,string> $mail subject, body, link, button, footnote, unsubscribe.
+	 * @param array<string,mixed> $mail subject, body, link, button, footnote, unsubscribe, headers, and what InviteService::render_branded() takes.
 	 */
-	private static function send( string $to, array $mail ): bool {
+	public static function send( string $to, array $mail ): bool {
+		$headers = (array) ( $mail['headers'] ?? [] );
 		if ( class_exists( \RivianTrackr\Passkeys\Plugin::class ) && method_exists( \RivianTrackr\Passkeys\Plugin::class, 'invites' ) ) {
 			try {
 				$invites  = \RivianTrackr\Passkeys\Plugin::instance()->invites();
@@ -268,14 +269,14 @@ final class Notifier {
 						'to'      => $to,
 						'subject' => $rendered['subject'],
 						'message' => $rendered['html'],
-						'headers' => [ 'Content-Type: text/html; charset=UTF-8' ],
+						'headers' => array_merge( [ 'Content-Type: text/html; charset=UTF-8' ], $headers ),
 					]
 				);
 			} catch ( \Throwable $e ) {
 				unset( $e ); // Fall through to plain text.
 			}
 		}
-		return wp_mail( $to, (string) ( $mail['subject'] ?? '' ), self::plain( $mail ) );
+		return wp_mail( $to, (string) ( $mail['subject'] ?? '' ), self::plain( $mail ), $headers );
 	}
 
 	/* ───────────────────────── Owner ───────────────────────── */
