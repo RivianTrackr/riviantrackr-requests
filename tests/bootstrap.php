@@ -52,6 +52,29 @@ function sanitize_textarea_field( $text ) {
 function is_wp_error( $thing ) {
 	return $thing instanceof WP_Error;
 }
+function number_format_i18n( $number ) {
+	return number_format( (float) $number );
+}
+function wp_date( $format, $timestamp = null ) {
+	return ( new DateTimeImmutable( '@' . (int) $timestamp ) )->setTimezone( new DateTimeZone( 'America/New_York' ) )->format( $format );
+}
+function get_option( $name, $default = false ) {
+	return $default;
+}
+function home_url( $path = '' ) {
+	return 'https://riviantrackr.test' . $path;
+}
+function esc_url( $url ) {
+	return htmlspecialchars( (string) $url, ENT_QUOTES, 'UTF-8' );
+}
+function update_user_meta( $user_id, $key, $value ) {
+	$GLOBALS['rtr_test_user_meta'][ $user_id ][ $key ] = $value;
+	return true;
+}
+function delete_user_meta( $user_id, $key ) {
+	unset( $GLOBALS['rtr_test_user_meta'][ $user_id ][ $key ] );
+	return true;
+}
 function get_user_meta( $user_id, $key = '', $single = false ) {
 	return $GLOBALS['rtr_test_user_meta'][ $user_id ][ $key ] ?? '';
 }

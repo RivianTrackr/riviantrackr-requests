@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.0] - 2026-12-21
+
+### Added
+- **Board summary email** (`Summary`). Members pick Off, Daily or Weekly on My account → Notifications (needs passkeys 1.20.0; older versions don't show the row). Off until they choose, kept in user meta `riviantrackr_requests_summary`. At 8 AM site time a cron job covers the day before, and on Mondays the week before, Monday through Sunday.
+  - What counts: requests added, moved to Planned, put in early access or shipped in that time, read from `Requests::history()`. Votes and comments don't. With nothing to report, nothing is sent.
+  - Sections in that order of news: shipped, early access, planned, new. Most votes first, five rows a day or three a week, then a link to the rest on the board. A request posted and planned in the same window is listed once, as planned.
+  - Footer links switch between daily and weekly or stop it. They are signed, show a button first (mail scanners open links) and work as one-click unsubscribe.
+  - Sent 50 at a time, once per member and period (`_rtr_summary_sent`), so a rerun never sends twice. The next run is booked each time, so it stays 8 AM when the clocks change.
+- `Notifier::send()` is public and takes extra mail headers.
+
 ## [1.4.0] - 2026-12-21
 
 ### Added
