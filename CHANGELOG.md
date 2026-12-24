@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.3] - 2026-12-24
+
+### Changed
+- The vehicle picker on the board stays a 14px chip on desktop and goes to 16px on touch screens, so iPhones don't zoom in when it opens.
+
 ## [1.4.2] - 2026-12-21
 
 ### Removed

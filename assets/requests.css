@@ -1879,3 +1879,8 @@ html:has(.rtr-dialog[open]) {
 		transition: none;
 	}
 }
+
+/* The vehicle picker is drawn as a 14px chip. On touch screens it goes to 16px so iOS doesn't zoom when it opens. */
+@media (pointer: coarse) {
+	.rtr-vsel select { font-size: 16px; }
+}
