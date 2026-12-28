@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.5.0 - 2026-12-28
+
+- **The week on the board, by email.** Members now get one email on Mondays with what was added, planned and shipped. Quiet weeks are skipped, and you can switch to daily or turn it off in My account, under Notifications, or from the email.
+
 ## 1.4.2 - 2026-12-21
 
 - **Out of the newsletter.** RivianTrackr Weekly no longer lists requests from the board. To get them by email, turn on the summary in My account, under Notifications.

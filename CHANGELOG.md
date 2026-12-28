@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0] - 2026-12-28
+
+### Changed
+- **The summary email is weekly for every member until they choose.** It was off until they turned it on. Members who turned off emails about their requests don't get it by default. The weekly footer says why they get it.
+
+### Fixed
+- Off is saved as a choice. Before, it was the same as never choosing.
+
 ## [1.4.3] - 2026-12-24
 
 ### Changed
