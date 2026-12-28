@@ -13,7 +13,7 @@ A board on riviantrackr.com where owners post Rivian software bugs and feature w
 - **News check**: when a `news` article or blog post from the last 14 days is saved, a cron job a minute later asks Claude once which open requests it confirms Rivian is working on, each with a word-for-word quote and an "According to …" label. Matches join Release matches; Approve marks the request Planned with the article as its source.
 - **Moderation**: a member's first request is held for approval, Akismet checks every request, 3 requests a day per member, and a Report link on requests and their comments.
 - **Emails**: one email to the author, voters and followers the first time a request is Planned or In early access, and one when it ships, in the passkeys plugin's branded template (plain text without it) (members can turn it off). Alerts to the owner for held requests, reports and release matches.
-- **Board summary**: an opt-in email a day (8 AM site time, the day before) or a week (Mondays, the week before) with what was added, planned, put in early access or shipped. Votes and comments don't count, and nothing is sent when there is nothing to report. Members pick Off, Daily or Weekly on the Notifications tab (passkeys 1.20.0), or switch and stop from the email's footer.
+- **Board summary**: an email a week (Mondays at 8 AM site time, the week before) or a day (the day before) with what was added, planned, put in early access or shipped. Votes and comments don't count, and nothing is sent when there is nothing to report. Every member gets it weekly until they pick Off, Daily or Weekly on the Notifications tab (passkeys 1.20.0), or switch and stop from the email's footer.
 - **My account**: a Requests tab on the passkeys account page listing what the member posted and voted for, with the email setting.
 - **SEO**: the board is indexed. Requests are noindex until they have 10 votes (setting), and closed ones stay noindex.
 - **What's new** at `/requests/whats-new/` (`[riviantrackr_requests_whats_new]`) from `WHATS-NEW.md`.
@@ -32,7 +32,7 @@ Works with riviantrackr-passkeys (account tab, comment section, sign-in pages), 
 - Post type `rt_request`. Meta: `_rtr_type` (bug, wish), `_rtr_status` (open, planned, early, shipped, closed), `_rtr_votes`, `_rtr_vehicle`, `_rtr_update_id`, `_rtr_source_url`, `_rtr_source_label`, `_rtr_closed_reason`, `_rtr_closed_note`, `_rtr_duplicate_of`, `_rtr_check`, `_rtr_reports`, `_rtr_report_why`, `_rtr_official`, `_rtr_followers`, `_rtr_planned_at`, `_rtr_history`, `_rtr_planned_mailed`.
 - Table `{prefix}riviantrackr_request_votes` (request_id, user_id, created; unique per pair).
 - On update posts and articles: `_rtr_suggestions`, `_rtr_release_hash`, `_rtr_news_checked`.
-- User meta: `riviantrackr_requests_email_off`, `riviantrackr_requests_summary` (daily or weekly; missing means off), `_rtr_summary_sent`, `_rtr_following`, `_rtr_hits_*` (rate limits).
+- User meta: `riviantrackr_requests_email_off`, `riviantrackr_requests_summary` (daily, weekly or off; missing means weekly, or off with `riviantrackr_requests_email_off` set), `_rtr_summary_sent`, `_rtr_following`, `_rtr_hits_*` (rate limits).
 - Option `riviantrackr_requests_options`.
 
 ## REST

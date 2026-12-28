@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
+use RivianTrackr\Requests\Notifier;
 use RivianTrackr\Requests\Summary;
 
 final class SummaryTest extends TestCase {
@@ -112,12 +113,28 @@ final class SummaryTest extends TestCase {
 		$this->assertContains( 'List-Unsubscribe: <https://riviantrackr.test/stop>', $mail['headers'] );
 	}
 
-	public function test_off_until_chosen(): void {
+	public function test_weekly_until_chosen_and_off_sticks(): void {
 		$GLOBALS['rtr_test_user_meta'] = [];
-		$this->assertSame( 'off', Summary::choice( 7 ) );
-		Summary::set_choice( 7, 'weekly' );
 		$this->assertSame( 'weekly', Summary::choice( 7 ) );
+		Summary::set_choice( 7, 'daily' );
+		$this->assertSame( 'daily', Summary::choice( 7 ) );
+		Summary::set_choice( 7, 'off' );
+		$this->assertSame( 'off', Summary::choice( 7 ), 'off is saved, not the same as never choosing' );
 		Summary::set_choice( 7, 'hourly' );
 		$this->assertSame( 'off', Summary::choice( 7 ), 'anything unknown is off' );
+	}
+
+	public function test_request_emails_off_means_no_summary_by_default(): void {
+		$GLOBALS['rtr_test_user_meta'] = [ 7 => [ Notifier::OPT_OUT_META => '1' ] ];
+		$this->assertSame( 'off', Summary::choice( 7 ) );
+		Summary::set_choice( 7, 'weekly' );
+		$this->assertSame( 'weekly', Summary::choice( 7 ), 'their own choice wins' );
+	}
+
+	public function test_weekly_footer_says_why(): void {
+		$sections = Summary::sections( [ 'new' => [ self::view( 'A', 3 ) ] ], 'weekly', 'x' );
+		$mail     = Summary::mail( $sections, 'weekly', 'Dec 28, 2026 to Jan 3, 2027', 'switch', 'stop' );
+		$this->assertStringContainsString( 'because you have a RivianTrackr account', $mail['footer'] );
+		$this->assertSame( 'Switch to daily', $mail['manage'] );
 	}
 }

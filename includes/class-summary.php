@@ -8,19 +8,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The board summary: one opt-in email a day or a week with what was added,
- * planned, put in early access or shipped.
+ * The board summary: one email a day or a week with what was added, planned,
+ * put in early access or shipped.
  *
- * Members pick Off, Daily or Weekly on My account → Notifications (passkeys
- * 1.20.0 and later); it is off until they do. At 8 AM site time a cron job
+ * Every member gets it weekly until they pick Off, Daily or Weekly on
+ * My account → Notifications (passkeys 1.20.0 and later). At 8 AM site time a cron job
  * covers the day before, and on Mondays the week before. Votes and comments
  * are not activity, so a day with nothing else sends nothing. The links in
  * the footer are signed, so changing or stopping it needs no sign-in.
  */
 final class Summary {
 
-	/** User meta: 'daily' or 'weekly'. Missing means off. */
+	/** User meta: 'daily', 'weekly' or 'off'. Missing means DEFAULT. */
 	public const META = 'riviantrackr_requests_summary';
+	/** What members get until they choose. */
+	public const DEFAULT = 'weekly';
 	/** User meta: the last one sent, "weekly:{end}", so a rerun never sends twice. */
 	public const SENT_META = '_rtr_summary_sent';
 	public const EVENT     = 'riviantrackr_requests_summary';
@@ -46,17 +48,45 @@ final class Summary {
 
 	public static function choice( int $user_id ): string {
 		$value = (string) get_user_meta( $user_id, self::META, true );
+		if ( '' === $value ) {
+			// Someone who turned off emails about their requests doesn't start with this one.
+			return '' === (string) get_user_meta( $user_id, Notifier::OPT_OUT_META, true ) ? self::DEFAULT : 'off';
+		}
 		return isset( self::SHOWN[ $value ] ) ? $value : 'off';
 	}
 
 	/** Save Off, Daily or Weekly for a member. */
 	public static function set_choice( int $user_id, string $value ): bool {
-		if ( isset( self::SHOWN[ $value ] ) ) {
-			update_user_meta( $user_id, self::META, $value );
-		} else {
-			delete_user_meta( $user_id, self::META );
-		}
+		update_user_meta( $user_id, self::META, isset( self::SHOWN[ $value ] ) ? $value : 'off' );
 		return true;
+	}
+
+	/**
+	 * Members after $after who get this period, by choice or by default.
+	 *
+	 * @return array<int,int>
+	 */
+	public static function recipients( string $period, int $after, int $limit ): array {
+		global $wpdb;
+		return array_map(
+			'intval',
+			$wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WP_User_Query can't page by ID.
+				$wpdb->prepare(
+					"SELECT DISTINCT u.ID FROM {$wpdb->users} u
+					LEFT JOIN {$wpdb->usermeta} c ON c.user_id = u.ID AND c.meta_key = %s
+					LEFT JOIN {$wpdb->usermeta} o ON o.user_id = u.ID AND o.meta_key = %s AND o.meta_value <> ''
+					WHERE u.ID > %d AND ( c.meta_value = %s OR ( %s = %s AND COALESCE( c.meta_value, '' ) = '' AND o.umeta_id IS NULL ) )
+					ORDER BY u.ID LIMIT %d",
+					self::META,
+					Notifier::OPT_OUT_META,
+					$after,
+					$period,
+					$period,
+					self::DEFAULT,
+					$limit
+				)
+			)
+		);
 	}
 
 	/**
@@ -135,15 +165,9 @@ final class Summary {
 		}
 	}
 
-	/** One batch: members after $after who picked this period, then book the next batch. */
+	/** One batch: members after $after who get this period, then book the next batch. */
 	public function send( string $period, int $start, int $end, int $after ): void {
-		global $wpdb;
-		$ids = array_map(
-			'intval',
-			$wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WP_User_Query can't page by ID.
-				$wpdb->prepare( "SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value = %s AND user_id > %d ORDER BY user_id LIMIT %d", self::META, $period, $after, self::BATCH )
-			)
-		);
+		$ids = self::recipients( $period, $after, self::BATCH );
 		if ( [] === $ids ) {
 			return;
 		}
@@ -408,7 +432,7 @@ final class Summary {
 			'button'      => $all ? sprintf( __( 'See all %s new requests', 'riviantrackr-requests' ), number_format_i18n( $new['count'] ) ) : __( 'See all requests', 'riviantrackr-requests' ),
 			'fallback'    => false, // Every title is a link already.
 			'footer'      => $weekly
-				? __( 'Sent on Mondays from the RivianTrackr Owner requests board. Quiet weeks are skipped.', 'riviantrackr-requests' )
+				? __( 'You get this on Mondays because you have a RivianTrackr account. Quiet weeks are skipped.', 'riviantrackr-requests' )
 				: __( 'Sent daily from the RivianTrackr Owner requests board. Quiet days are skipped.', 'riviantrackr-requests' ),
 			'manage'      => $weekly ? __( 'Switch to daily', 'riviantrackr-requests' ) : __( 'Switch to weekly', 'riviantrackr-requests' ),
 			'manage_url'  => $switch_url,
