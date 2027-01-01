@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.5.2] - 2027-01-01
+
+### Fixed
+- **Requests list on an open foldable, tablets and small laptops.** Between 783px and about 1280px wide the title column had no width left, so titles ran one letter per line and the table ran past its card. Columns now tighten first, then Author and Date, the Vehicle column and Similar step aside as the list gets narrower. Where the Vehicle column is hidden, the models sit under the type. The list measures its own width, so it works with the WordPress menu open or folded.
+
 ## [1.5.1] - 2026-12-29
 
 ### Fixed

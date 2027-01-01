@@ -455,6 +455,8 @@ final class Admin {
 			);
 		} elseif ( 'rtr_type' === $col ) {
 			echo esc_html( Requests::TYPES[ Requests::type( $id ) ] );
+			// Takes over from the Vehicle column where the list is too narrow for both.
+			echo '<span class="rtra-type-vehicle">' . esc_html( Requests::vehicle_label( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ) ) . '</span>';
 		} elseif ( 'rtr_vehicle' === $col ) {
 			echo esc_html( Requests::vehicle_label( (string) get_post_meta( $id, Requests::META_VEHICLE, true ) ) );
 		} elseif ( 'rtr_check' === $col ) {
