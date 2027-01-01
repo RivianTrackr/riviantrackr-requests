@@ -2,6 +2,10 @@
 
 The changes readers can see on the board, newest first, in plain language.
 
+## 1.5.2 - 2027-01-01
+
+- **Bug fixes and improvements.**
+
 ## 1.5.1 - 2026-12-29
 
 - **Bug fixes and improvements.**

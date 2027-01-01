@@ -787,7 +787,9 @@ body.post-type-rt_request.edit-php .row-actions .rtr_approve a {
 	font-weight: 600;
 }
 
-body.post-type-rt_request.edit-php .column-title { width: 32%; }
+/* The title takes what the fixed columns leave. The list measures itself, so an open or folded sidebar both work. */
+body.post-type-rt_request.edit-php #wpbody-content .wrap { container: rtra-list / inline-size; }
+body.post-type-rt_request.edit-php .column-title { width: auto; }
 body.post-type-rt_request.edit-php .column-rtr_votes { width: 64px; }
 body.post-type-rt_request.edit-php .column-rtr_status { width: 130px; }
 body.post-type-rt_request.edit-php .column-rtr_type { width: 90px; }
@@ -801,6 +803,58 @@ body.post-type-rt_request.edit-php .column-date,
 body.post-type-rt_request.edit-php .column-rtr_check {
 	color: var(--rtra-text-secondary);
 	font-size: 13px;
+}
+
+/* Shown in the Type column when the Vehicle column is hidden. */
+.rtra-type-vehicle {
+	display: none;
+	color: var(--rtra-text-secondary);
+	font-size: 13px;
+}
+
+/* Tablets, an open foldable and small laptops: keep the title readable by
+   tightening columns first, then leaving out the ones that matter least. */
+@media (min-width: 783px) {
+	@container rtra-list (max-width: 1320px) {
+		body.post-type-rt_request.edit-php .wp-list-table :is(thead, tbody) > tr > :is(th, td):not(.check-column):not(.colspanchange) {
+			padding-right: 12px;
+			padding-left: 12px;
+		}
+
+		body.post-type-rt_request.edit-php .column-rtr_votes { width: 56px; }
+		body.post-type-rt_request.edit-php .column-rtr_status { width: 108px; }
+		body.post-type-rt_request.edit-php .column-rtr_type { width: 64px; }
+		body.post-type-rt_request.edit-php .column-rtr_vehicle { width: 84px; }
+		body.post-type-rt_request.edit-php .column-rtr_check { width: 116px; }
+		body.post-type-rt_request.edit-php .column-author { width: 116px; }
+		body.post-type-rt_request.edit-php .column-date { width: 120px; }
+		body.post-type-rt_request.edit-php .rtra-pill--dupe { white-space: normal; }
+	}
+
+	@container rtra-list (max-width: 1080px) {
+		body.post-type-rt_request.edit-php .wp-list-table .column-author,
+		body.post-type-rt_request.edit-php .wp-list-table .column-date {
+			display: none;
+		}
+	}
+
+	@container rtra-list (max-width: 860px) {
+		body.post-type-rt_request.edit-php .wp-list-table .column-rtr_vehicle {
+			display: none;
+		}
+
+		body.post-type-rt_request.edit-php .column-rtr_type { width: 84px; }
+
+		.rtra-type-vehicle {
+			display: block;
+		}
+	}
+
+	@container rtra-list (max-width: 660px) {
+		body.post-type-rt_request.edit-php .wp-list-table .column-rtr_check {
+			display: none;
+		}
+	}
 }
 
 .rtra-votes {
